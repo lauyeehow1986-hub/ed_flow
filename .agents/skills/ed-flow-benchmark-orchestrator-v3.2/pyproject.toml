@@ -1,0 +1,42 @@
+[project]
+name = "ed-flow-benchmark-v3"
+version = "0.4.2"
+requires-python = ">=3.11"
+dependencies = [
+  "fastmcp>=2.10.0", "duckdb>=1.4.0", "polars>=1.20.0", "pandas>=2.2.0", "pyarrow>=18.0.0",
+  "pydantic>=2.10.0", "httpx>=0.28.0",
+  "numpy>=2.0.0", "scipy>=1.15.0", "scikit-learn>=1.6.0", "statsmodels>=0.14.4",
+  "lightgbm>=4.6.0", "catboost>=1.2.7", "xgboost>=3.0.0", "lifelines>=0.30.0",
+  "pycox>=0.3.0", "simpy>=4.1.1", "pm4py>=2.7.20", "mapie>=0.9.0", "d3rlpy>=2.8.0",
+  "matplotlib>=3.9.0", "tabulate>=0.9.0", "pytest>=8.3.0"
+]
+
+[project.optional-dependencies]
+tsfm = [
+  "chronos-forecasting>=2.0",
+  "pygam>=0.9.1"
+]
+deep = [
+  "neuralforecast>=3.0.0",
+  "pytorch-forecasting>=1.2.0",
+  "tabpfn>=2.0.0"
+]
+nlp = [
+  "transformers>=4.50.0",
+  "sentence-transformers>=4.0.0"
+]
+all = [
+  "chronos-forecasting>=2.0",
+  "pygam>=0.9.1",
+  "neuralforecast>=3.0.0",
+  "pytorch-forecasting>=1.2.0",
+  "tabpfn>=2.0.0",
+  "transformers>=4.50.0",
+  "sentence-transformers>=4.0.0",
+  "scikit-survival>=0.24.0",
+  "ciw>=3.2.7",
+  "gymnasium>=1.1.0",
+  "optuna>=4.2.0",
+  "mlflow>=3.0.0",
+  "shap>=0.47.0"
+]

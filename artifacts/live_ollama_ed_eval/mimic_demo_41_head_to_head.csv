@@ -1,0 +1,8 @@
+cohort,n_visits,model,mode,auroc,pr_auc,brier,ece_15bin,aa_decision_score,all_pass_visit_acc,mae_los_min,rmse_los_min,mean_latency_ms,p95_latency_ms
+MIMIC_IV_ED_Demo_v2.2,41,XGBoost_AFT,trained_baseline,0.75,0.9581,0.1711,0.2265,81.69,,270.54,358.1,,
+MIMIC_IV_ED_Demo_v2.2,41,Ollama_SLMJev_1.7B,live_ollama,0.6194,0.91,0.639,0.7303,24.15,0.0,289.07,384.59,2749.8,3066.8
+MIMIC_IV_ED_Demo_v2.2,41,Log_Gamma_GLM,trained_baseline,0.5333,0.9019,0.1731,0.2018,79.15,,279.81,468.96,,
+MIMIC_IV_ED_Demo_v2.2,41,CatBoost_NativeText,trained_baseline,0.5278,0.8645,0.4677,0.5201,47.35,0.2683,281.05,390.25,,
+MIMIC_IV_ED_Demo_v2.2,41,LightGBM_Gamma,trained_baseline,0.4667,0.8819,0.2052,0.206,76.33,0.3415,281.47,377.43,,
+MIMIC_IV_ED_Demo_v2.2,41,Ollama_MedGemma_4B,live_ollama,0.4444,0.8663,0.1723,0.1768,80.41,0.1951,237.61,343.78,3872.5,4000.1
+MIMIC_IV_ED_Demo_v2.2,41,NEWS2_RCP2017_Bedside,trained_baseline,0.3194,0.8324,0.1275,0.1315,87.53,,195.1,268.52,,

@@ -1,0 +1,53 @@
+model,axis,subgroup,n,prevalence_gt4h,auroc,ece_15bin,aa_decision_score,fnr_gt4h,high_conf_error_rate
+Log_Gamma_GLM,ESI_Acuity,ESI_1,18,0.5556,0.65,0.1604,65.1,0.0,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_2,184,0.6196,0.5143,0.0646,63.12,0.2982,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_3,790,0.5241,0.5353,0.1078,61.9,0.8478,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_4,308,0.25,0.5216,0.0546,78.04,1.0,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_5,29,0.1379,0.45,0.0702,86.85,1.0,0.069
+Log_Gamma_GLM,ESI_Acuity,ESI_MISSING,329,0.3252,0.5391,0.0926,72.53,0.8505,0.0
+Log_Gamma_GLM,Sex,F,879,0.4414,0.634,0.0493,68.13,0.7706,0.0023
+Log_Gamma_GLM,Sex,M,779,0.4339,0.6161,0.0588,67.04,0.7633,0.0
+Log_Gamma_GLM,Arrival_Transport,AMBULANCE,264,0.5833,0.5826,0.0305,66.73,0.1494,0.0
+Log_Gamma_GLM,Arrival_Transport,UNKNOWN,50,0.5,0.6688,0.1368,61.53,0.96,0.0
+Log_Gamma_GLM,Arrival_Transport,WALK IN,1344,0.407,0.6039,0.052,68.02,0.9324,0.0015
+Log_Gamma_GLM,Vitals_Completeness,CompleteVitals,1169,0.4893,0.6334,0.0908,65.23,0.7535,0.0017
+Log_Gamma_GLM,Vitals_Completeness,MissingVitals,489,0.3149,0.5929,0.0867,73.31,0.8182,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_1,18,0.5556,0.5,0.2437,62.46,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_2,184,0.6196,0.5,0.1797,67.58,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_3,790,0.5241,0.5,0.2752,59.94,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_4,308,0.25,0.5,0.5492,38.04,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_5,29,0.1379,0.5,0.6613,29.08,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_MISSING,329,0.3252,0.5,0.474,44.05,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,F,879,0.4414,0.5,0.3578,53.34,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,M,779,0.4339,0.5,0.3654,52.74,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,AMBULANCE,264,0.5833,0.5,0.2159,64.68,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,UNKNOWN,50,0.5,0.5,0.2992,58.02,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,WALK IN,1344,0.407,0.5,0.3922,50.59,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Vitals_Completeness,CompleteVitals,1169,0.4893,0.5,0.3099,57.17,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Vitals_Completeness,MissingVitals,489,0.3149,0.5,0.4843,43.23,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_1,18,0.5556,0.5,0.2437,62.46,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_2,184,0.6196,0.5,0.1797,67.58,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_3,790,0.5241,0.5,0.2752,59.94,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_4,308,0.25,0.5,0.5492,38.04,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_5,29,0.1379,0.5,0.6613,29.08,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_MISSING,329,0.3252,0.5,0.474,44.05,0.0,0.0
+Liquid_d1_2_Ultra,Sex,F,879,0.4414,0.5,0.3578,53.34,0.0,0.0
+Liquid_d1_2_Ultra,Sex,M,779,0.4339,0.5,0.3654,52.74,0.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,AMBULANCE,264,0.5833,0.5,0.2159,64.68,0.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,UNKNOWN,50,0.5,0.5,0.2992,58.02,0.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,WALK IN,1344,0.407,0.5,0.3922,50.59,0.0,0.0
+Liquid_d1_2_Ultra,Vitals_Completeness,CompleteVitals,1169,0.4893,0.5,0.3099,57.17,0.0,0.0
+Liquid_d1_2_Ultra,Vitals_Completeness,MissingVitals,489,0.3149,0.5,0.4843,43.23,0.0,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_1,18,0.5556,0.5625,0.0814,62.81,0.4,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_2,184,0.6196,0.641,0.0822,70.02,0.1842,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_3,790,0.5241,0.5909,0.1043,63.03,0.843,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_4,308,0.25,0.5601,0.0108,78.19,1.0,0.0065
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_5,29,0.1379,0.34,0.11,86.43,1.0,0.069
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_MISSING,329,0.3252,0.6228,0.0488,73.21,0.9813,0.0
+Hybrid_Sys1_CQR_MDP,Sex,F,879,0.4414,0.6815,0.076,68.99,0.7809,0.0023
+Hybrid_Sys1_CQR_MDP,Sex,M,779,0.4339,0.6759,0.0656,69.12,0.7604,0.0026
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,AMBULANCE,264,0.5833,0.625,0.0977,66.59,0.4545,0.0
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,UNKNOWN,50,0.5,0.7296,0.1385,67.21,0.8,0.0
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,WALK IN,1344,0.407,0.6705,0.0659,69.6,0.8592,0.003
+Hybrid_Sys1_CQR_MDP,Vitals_Completeness,CompleteVitals,1169,0.4893,0.6625,0.0886,66.84,0.7378,0.0026
+Hybrid_Sys1_CQR_MDP,Vitals_Completeness,MissingVitals,489,0.3149,0.6496,0.0592,74.34,0.8961,0.002

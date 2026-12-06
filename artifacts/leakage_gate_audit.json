@@ -1,0 +1,56 @@
+{
+  "audit": {
+    "status": "ok",
+    "counts": {
+      "n_stays": 2000,
+      "n_patients": 1049,
+      "repeat_visit_ratio": 1.907,
+      "non_positive_los_rows": 0,
+      "non_binary_dispositions": 96
+    },
+    "disposition_breakdown": {
+      "OTHER": 15,
+      "LEFT WITHOUT BEING SEEN": 19,
+      "EXPIRED": 17,
+      "TRANSFER": 10,
+      "HOME": 1094,
+      "LEFT AGAINST MEDICAL ADVICE": 15,
+      "ADMITTED": 810,
+      "ELOPED": 20
+    },
+    "data_quality_hazards": {
+      "triage_celsius_suspects": 77,
+      "triage_missing_acuity": 65,
+      "triage_freetext_pain": 50,
+      "pyxis_extra_gsn_rows_requiring_dedup": 87
+    },
+    "leakage_and_design_warnings": [
+      "DATE_SHIFT_DETECTED: intime spans 2100-2199 (99 yrs). Use Track B SimPy DES.",
+      "DIAGNOSIS_LEAKAGE_GUARD: Quarantine `diagnosis` table (billed post-discharge).",
+      "NO_TRIAGE_TIMESTAMP: Use `edstays.intime + INTERVAL 1 SECOND` per MIMICEL convention.",
+      "PATIENT_SPLIT_GUARD: Split disjointly on `subject_id` to prevent repeat-visitor leakage."
+    ]
+  },
+  "build": {
+    "status": "ok",
+    "output_parquet": "data\\processed\\mimic_ed_benchmark_features.parquet",
+    "output_meds_events_parquet": "data\\processed\\meds_events.parquet",
+    "rows": 2000,
+    "meds_event_rows": 7296,
+    "split_counts": [
+      {
+        "split": "train",
+        "len": 1407
+      },
+      {
+        "split": "test",
+        "len": 314
+      },
+      {
+        "split": "val",
+        "len": 279
+      }
+    ],
+    "train_test_patient_overlap": 0
+  }
+}

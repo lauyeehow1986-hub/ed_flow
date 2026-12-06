@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ED Flow Benchmark Orchestrator v3.2 — Interactive Report</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    .surface-card {
+      background-color: var(--card);
+      color: var(--card-foreground);
+      border: 1px solid var(--border);
+    }
+    .surface-muted {
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      color: var(--muted-foreground);
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--foreground);
+      background-color: color-mix(in srgb, var(--muted) 75%, transparent);
+    }
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-good {
+      background-color: color-mix(in srgb, var(--chart-2) 16%, transparent);
+      color: var(--chart-2);
+      border: 1px solid color-mix(in srgb, var(--chart-2) 40%, transparent);
+    }
+    .pill-warn {
+      background-color: color-mix(in srgb, var(--chart-4) 18%, transparent);
+      color: var(--chart-4);
+      border: 1px solid color-mix(in srgb, var(--chart-4) 40%, transparent);
+    }
+    .pill-bad {
+      background-color: color-mix(in srgb, var(--destructive) 16%, transparent);
+      color: var(--destructive);
+      border: 1px solid color-mix(in srgb, var(--destructive) 40%, transparent);
+    }
+    .pill-info {
+      background-color: color-mix(in srgb, var(--chart-1) 16%, transparent);
+      color: var(--chart-1);
+      border: 1px solid color-mix(in srgb, var(--chart-1) 40%, transparent);
+    }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid var(--border); text-align: left; }
+    th {
+      color: var(--muted-foreground);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+    tr:hover td {
+      background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+    }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    input, select {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    .svg-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 50;
+      display: none;
+      max-width: 280px;
+    }
+  </style>
+</head>
+<body>
+  <div id="tooltip" class="svg-tooltip"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- Header -->
+    <header class="surface-card rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="pill-info text-xs font-semibold px-2.5 py-0.5 rounded-full">ed-flow-benchmark-orchestrator-v3.2</span>
+          <span class="pill-good text-xs font-semibold px-2.5 py-0.5 rounded-full">TRIPOD+AI Audited</span>
+          <span class="surface-muted text-xs px-2.5 py-0.5 rounded-full">On-Prem PHI-Safe Track</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Emergency Department Waiting Time, Crowding &amp; System-1 Benchmark</h1>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">
+          Open-source validation across <strong>CDC NHAMCS 2022 ED</strong> (15,321 visits; 51 calibrated beds) &amp; <strong>MIMIC-IV-ED Demo v2.2</strong> (222 stays), plus live on-prem <strong>Ollama</strong> evaluations (<code class="mono">MedGemma 4B</code> &amp; <code class="mono">SLMJev 1.7B</code>).
+        </p>
+      </div>
+      <div class="surface-muted rounded-lg p-3 text-xs max-w-sm">
+        <div class="font-semibold text-[var(--foreground)] mb-1">Real-Time Interactive MCP App Ready</div>
+        <div class="text-[var(--muted-foreground)]">
+          For live custom patient scoring, SimPy bed capacity what-if runs, and diagnostic PNG plots, launch the <strong>ED Flow Benchmark</strong> MCP App (<code class="mono">open_ed_benchmark_reviewer</code>) from Antigravity's pane menu or sidebar.
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="surface-card rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Peak NHAMCS AUROC</div>
+        <div class="text-2xl font-bold mono mt-1">0.6882</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">CatBoost_NativeText</code> · AA 70.4</div>
+      </div>
+      <div class="surface-card rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Peak MIMIC Demo AUROC</div>
+        <div class="text-2xl font-bold mono mt-1">0.7500</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">XGBoost_AFT</code> · PR-AUC 0.9581</div>
+      </div>
+      <div class="surface-card rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Track B Wait MSE Lift</div>
+        <div class="text-2xl font-bold mono mt-1" style="color: var(--chart-2)">-72.3%</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">Q_Lasso</code> vs 3h Rolling Avg</div>
+      </div>
+      <div class="surface-card rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Calibrated ED Capacity</div>
+        <div class="text-2xl font-bold mono mt-1">51 beds</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">&rho;=0.82 · 20.6m mean wait</div>
+      </div>
+      <div class="surface-card rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Live Ollama AA-Symmetry</div>
+        <div class="text-2xl font-bold mono mt-1" style="color: var(--chart-4)">63.9–72.2</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">vs 98.3–100.0 in mock baselines</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="surface-card rounded-xl p-1.5 flex flex-wrap gap-1.5" role="tablist">
+      <button class="tab-btn active px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="overview">1. Overview &amp; Capacity</button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="leaderboard">2. 32-Model Leaderboard &amp; Pareto</button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="ollama">3. Live Ollama &amp; AA-Symmetry</button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="fairness">4. WAITTIME, Fairness &amp; Track B</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Core Empirical Findings</h2>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex gap-2.5">
+              <span class="pill-info text-xs font-semibold px-2 py-0.5 rounded h-fit shrink-0">1</span>
+              <span><strong>Structural Tabular ML leads calibrated NHAMCS LOS&gt;4h:</strong> <code class="mono">CatBoost_NativeText</code> reaches <strong>0.6882</strong> AUROC and <strong>70.4</strong> AA Decision Score (on-prem, 84.6 ms), outperforming uncalibrated System-1 surrogates (<code class="mono">0.614–0.617</code>) and bedside <code class="mono">NEWS2</code> (<code class="mono">0.5428</code>).</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="pill-good text-xs font-semibold px-2 py-0.5 rounded h-fit shrink-0">2</span>
+              <span><strong>SimPy bed calibration is critical:</strong> Running NHAMCS arrivals through an under-provisioned 32-bed twin caused unstable queueing saturation (4,781.7m simulated baseline wait, DES MAE 7,802.6m). Empirical capacity calibration to <code class="mono">target_rho=0.82</code> scaled to <strong>51 beds</strong>, lowering baseline wait to <strong>20.6m</strong> (LWBS 7.38%).</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="pill-warn text-xs font-semibold px-2 py-0.5 rounded h-fit shrink-0">3</span>
+              <span><strong>Mock vs Live System-1 Reality Gap:</strong> Live local <code class="mono">Ollama</code> runs exposed severe prompt-symmetry fragility masked by mock surrogates: <code class="mono">SLMJev 1.7B</code> flipped under negation <strong>90–100%</strong> of the time, while <code class="mono">MedGemma 4B</code> flipped <strong>50–66.7%</strong> under choice reversal.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="pill-good text-xs font-semibold px-2 py-0.5 rounded h-fit shrink-0">4</span>
+              <span><strong>Conformal CQR preserves surge coverage:</strong> <code class="mono">MAPIE_CQR</code> (90% nominal) achieved <strong>91.38%</strong> overall and <strong>92.07%</strong> Surge Decile-10 empirical coverage, whereas uncalibrated native <code class="mono">p10-p90</code> quantiles collapsed to <strong>47.35–47.53%</strong> overall and <strong>34.15%</strong> during surges.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">Erlang-R Diurnal Offered Load &amp; QED Staffing (24h)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Peak S<sub>t</sub>=38 · Trough S<sub>t</sub>=19</span>
+          </div>
+          <div id="erlang-chart-wrap" class="w-full"></div>
+          <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+            <div class="surface-muted rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">Arrival / Service</div>
+              <div class="font-semibold mono mt-0.5">&lambda;=12.32/h · &mu;=0.486/h</div>
+            </div>
+            <div class="surface-muted rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">Erlang-A (Normal &rho;=0.91)</div>
+              <div class="font-semibold mono mt-0.5">ASA 10.87m · LWBS 1.85%</div>
+            </div>
+            <div class="surface-muted rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">Erlang-A (1.6x Surge)</div>
+              <div class="font-semibold mono mt-0.5">ASA 182.07m · LWBS 30.95%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Counterfactual Policy & Offline RL -->
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Counterfactual Fast-Track &amp; Offline RL (DR-OPE)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Evaluating static bed partitioning <code class="mono">[47, 4]</code> vs <code class="mono">d3rlpy_DiscreteCQL_dr_ope</code> on 51 calibrated ED beds.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="text-xs">
+              <thead>
+                <tr>
+                  <th class="py-2 pr-3">Policy</th>
+                  <th class="py-2 pr-3">Mean Wait</th>
+                  <th class="py-2 pr-3">P90 Wait</th>
+                  <th class="py-2 pr-3">LWBS / Reward</th>
+                </tr>
+              </thead>
+              <tbody class="mono">
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Pooled Baseline (51 beds)</td>
+                  <td class="py-2 pr-3">20.60 min</td>
+                  <td class="py-2 pr-3">82.57 min</td>
+                  <td class="py-2 pr-3">7.38% LWBS</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Static Split [47 Main, 4 Fast-Track]</td>
+                  <td class="py-2 pr-3">32.00 min</td>
+                  <td class="py-2 pr-3">108.25 min</td>
+                  <td class="py-2 pr-3">9.69% LWBS (pooling loss)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Behavioral Policy (DR-OPE Value)</td>
+                  <td class="py-2 pr-3">—</td>
+                  <td class="py-2 pr-3">—</td>
+                  <td class="py-2 pr-3">-34.778 reward</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Discrete CQL Policy (DR-OPE)</td>
+                  <td class="py-2 pr-3" style="color: var(--chart-2)">+0.630 lift</td>
+                  <td class="py-2 pr-3">ESI 1–2 safety: 0.0%</td>
+                  <td class="py-2 pr-3">-34.148 reward</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Formal Statistical Tests -->
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Formal Hypothesis Tests (NHAMCS Calibrated Test, n=1,658)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Strict separation of non-nested Sun &amp; Xu DeLong, nested Likelihood Ratio / Wald, and Modified Diebold-Mariano HLN.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="text-xs">
+              <thead>
+                <tr>
+                  <th class="py-2 pr-3">Comparison</th>
+                  <th class="py-2 pr-3">Test</th>
+                  <th class="py-2 pr-3">Statistic</th>
+                  <th class="py-2">p-value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-2 pr-3">OpenJev-4B vs Log-Gamma GLM</td>
+                  <td class="py-2 pr-3">DeLong (non-nested)</td>
+                  <td class="py-2 pr-3 mono">z = -0.8032 (&Delta; -0.0101)</td>
+                  <td class="py-2 mono">0.4218</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3">OpenJev-4B vs Jev 1.14</td>
+                  <td class="py-2 pr-3">DeLong (non-nested)</td>
+                  <td class="py-2 pr-3 mono">z = +0.8880 (&Delta; +0.0009)</td>
+                  <td class="py-2 mono">0.3746</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3">+OpenJev-4B onto Hybrid Base</td>
+                  <td class="py-2 pr-3">Nested LRT / Wald</td>
+                  <td class="py-2 pr-3 mono">&chi;&sup2; = 0.2783 / z = 0.5273</td>
+                  <td class="py-2 mono">0.5978</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3">AR(1) vs Hybrid (MSE<sub>all</sub>)</td>
+                  <td class="py-2 pr-3">Modified DM-HLN</td>
+                  <td class="py-2 pr-3 mono">t = +8.5362 (&Delta; 29,578.2)</td>
+                  <td class="py-2 mono" style="color: var(--chart-2)">&lt;0.0001</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3">Log-Gamma GLM vs Hybrid (MSE<sub>all</sub>)</td>
+                  <td class="py-2 pr-3">Modified DM-HLN</td>
+                  <td class="py-2 pr-3 mono">t = +0.0143 (&Delta; 31.38)</td>
+                  <td class="py-2 mono">0.9886</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD & PARETO -->
+    <section id="tab-leaderboard" class="tab-panel hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <label for="cohort-select" class="text-xs font-semibold text-[var(--muted-foreground)]">Cohort Run</label>
+          <select id="cohort-select" class="rounded-lg px-2.5 py-1.5 text-sm">
+            <option value="nhamcs">CDC NHAMCS 2022 Calibrated (n_test=1,658)</option>
+            <option value="mimic">MIMIC-IV-ED Demo v2.2 (n_test=41)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="paradigm-select" class="text-xs font-semibold text-[var(--muted-foreground)]">Paradigm</label>
+          <select id="paradigm-select" class="rounded-lg px-2.5 py-1.5 text-sm">
+            <option value="ALL">All Paradigms (32 models)</option>
+          </select>
+        </div>
+        <input id="search-input" type="search" placeholder="Search model name..." class="rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[180px]" />
+        <label class="flex items-center gap-1.5 text-xs cursor-pointer select-none">
+          <input id="phi-only" type="checkbox" class="rounded" />
+          <span>On-Prem PHI-Safe Only</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-xs cursor-pointer select-none">
+          <input id="hide-mock" type="checkbox" class="rounded" />
+          <span>Hide Mock Surrogates</span>
+        </label>
+      </div>
+
+      <!-- Pareto SVG -->
+      <div class="surface-card rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold">Latency vs. Clinical Discrimination &amp; Decision Score Pareto</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Hover any point for full metrics. Switch Y-axis between AUROC and AA Decision Score.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">Y-Axis:</span>
+            <select id="pareto-y" class="rounded-lg px-2 py-1 text-xs">
+              <option value="auroc">AUROC (higher is better)</option>
+              <option value="aa">AA Decision Score (0–100)</option>
+            </select>
+          </div>
+        </div>
+        <div id="pareto-svg-wrap" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- Sortable 32-Model Table -->
+      <div class="surface-card rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-semibold">Full 32-Model Benchmark Leaderboard (<span id="row-count">32</span> visible)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Click column headers to sort</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="text-xs" id="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="model">Model</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="paradigm">Paradigm</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="mode">Mode</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="auroc">AUROC</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="pr_auc">PR-AUC</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="aa">AA Score</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="brier_cal">Brier (Cal)</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="ece_cal">ECE (Cal)</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="mae_all">MAE All (m)</th>
+                <th class="py-2 pr-2 cursor-pointer" data-sort="mae_surge">MAE D10 (m)</th>
+                <th class="py-2 cursor-pointer" data-sort="latency">Latency (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE OLLAMA & AA-SYMMETRY -->
+    <section id="tab-ollama" class="tab-panel hidden space-y-4">
+      <div class="surface-card rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Live On-Premises Ollama Inference vs. Trained Baselines</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Zero-PHI-leakage local Ollama runtime (<code class="mono">alibayram/medgemma:4b</code> &amp; <code class="mono">slmjev-judge-p5:latest</code>) evaluated head-to-head on identical visits.</p>
+          </div>
+          <span class="pill-info text-xs font-semibold px-2.5 py-1 rounded-full">DeLong p&lt;0.01 vs CatBoost on NHAMCS</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+          <div>
+            <h3 class="text-sm font-semibold mb-2">CDC NHAMCS 2022 Subsample (n=100 visits)</h3>
+            <div class="overflow-x-auto">
+              <table class="text-xs">
+                <thead>
+                  <tr>
+                    <th class="py-2 pr-2">Model</th>
+                    <th class="py-2 pr-2">Mode</th>
+                    <th class="py-2 pr-2">AUROC</th>
+                    <th class="py-2 pr-2">Brier</th>
+                    <th class="py-2 pr-2">AA Score</th>
+                    <th class="py-2">Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="ollama-nhamcs-tbody" class="mono"></tbody>
+              </table>
+            </div>
+            <div class="mt-2 text-xs text-[var(--muted-foreground)]">
+              Non-nested DeLong vs <code class="mono">CatBoost_NativeText</code> (AUROC 0.7042): <code class="mono">MedGemma 4B</code> &Delta;=-0.1671 (<strong>p=0.008995</strong>); <code class="mono">SLMJev 1.7B</code> &Delta;=-0.2216 (<strong>p=0.004975</strong>).
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold mb-2">MIMIC-IV-ED Demo v2.2 Test Split (n=41 visits)</h3>
+            <div class="overflow-x-auto">
+              <table class="text-xs">
+                <thead>
+                  <tr>
+                    <th class="py-2 pr-2">Model</th>
+                    <th class="py-2 pr-2">Mode</th>
+                    <th class="py-2 pr-2">AUROC</th>
+                    <th class="py-2 pr-2">Brier</th>
+                    <th class="py-2 pr-2">AA Score</th>
+                    <th class="py-2">Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="ollama-mimic-tbody" class="mono"></tbody>
+              </table>
+            </div>
+            <div class="mt-2 text-xs text-[var(--muted-foreground)]">
+              On MIMIC Demo (87.8% LOS&gt;4h base rate), <code class="mono">SLMJev 1.7B</code> predicted constant-negative extreme logits (Brier 0.639, AA 24.15, All-Pass 0.0), while <code class="mono">MedGemma 4B</code> mostly echoed majority class (Brier 0.1723, AUROC 0.4444).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Symmetry Audit Section -->
+      <div class="surface-card rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Live vs. Mock AA-Symmetry &amp; Cross-Question Batch Drift Audits</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Measures invariance under NOUL negation flipping, Yes/No choice reversal, JSON key shuffling, repeat calls, and cross-question batch mixing.</p>
+          </div>
+        </div>
+        <div id="symmetry-bars" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div class="overflow-x-auto pt-2">
+          <table class="text-xs">
+            <thead>
+              <tr>
+                <th class="py-2 pr-2">Cohort / Mode</th>
+                <th class="py-2 pr-2">Model</th>
+                <th class="py-2 pr-2">n</th>
+                <th class="py-2 pr-2">AA-Symmetry</th>
+                <th class="py-2 pr-2">Negation Flip</th>
+                <th class="py-2 pr-2">Choice Reversal</th>
+                <th class="py-2 pr-2">Key Shuffle</th>
+                <th class="py-2">Max Batch Drift</th>
+              </tr>
+            </thead>
+            <tbody id="symmetry-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WAITTIME, FAIRNESS & TRACK B -->
+    <section id="tab-fairness" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Observed CDC NHAMCS WAITTIME &gt; 60m Benchmark (n<sub>test</sub>=1,334)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Evaluated directly on 13,083 observed door-to-provider visits (mean 33.15m, median 12.0m, 14.02% wait &gt; 60m).</p>
+          <div class="overflow-x-auto">
+            <table class="text-xs">
+              <thead>
+                <tr>
+                  <th class="py-2 pr-2">Model</th>
+                  <th class="py-2 pr-2">AUROC &gt;60m</th>
+                  <th class="py-2 pr-2">PR-AUC</th>
+                  <th class="py-2 pr-2">Brier Cal</th>
+                  <th class="py-2 pr-2">MAE (m)</th>
+                  <th class="py-2">RMSE (m)</th>
+                </tr>
+              </thead>
+              <tbody id="waittime-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Uncertainty Quantification: MAPIE CQR vs. Native p10–p90</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Empirical coverage overall and during Surge Congestion Decile 10 (top 10% crowded arrivals).</p>
+          <div class="overflow-x-auto">
+            <table class="text-xs">
+              <thead>
+                <tr>
+                  <th class="py-2 pr-2">Interval Method</th>
+                  <th class="py-2 pr-2">Nominal</th>
+                  <th class="py-2 pr-2">Cov All</th>
+                  <th class="py-2 pr-2">Width All</th>
+                  <th class="py-2 pr-2">Cov Surge D10</th>
+                  <th class="py-2">Width D10</th>
+                </tr>
+              </thead>
+              <tbody class="mono">
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-medium">MAPIE_CQR (mapie_v1_CQR)</td>
+                  <td class="py-2 pr-2">90.0%</td>
+                  <td class="py-2 pr-2" style="color: var(--chart-2)">91.38%</td>
+                  <td class="py-2 pr-2">1,024.46 m</td>
+                  <td class="py-2 pr-2" style="color: var(--chart-2)">92.07%</td>
+                  <td class="py-2">982.32 m</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid d1 2B)</td>
+                  <td class="py-2 pr-2">80.0%</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">47.35%</td>
+                  <td class="py-2 pr-2">289.89 m</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">34.15%</td>
+                  <td class="py-2">348.21 m</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid d1.2 Ultra)</td>
+                  <td class="py-2 pr-2">80.0%</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">47.53%</td>
+                  <td class="py-2 pr-2">288.37 m</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">34.15%</td>
+                  <td class="py-2">345.91 m</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="text-sm font-semibold pt-2">Track B Operational Heuristics &amp; Hourly TSFMs</h3>
+          <div id="trackb-summary" class="text-xs space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Subgroup Fairness -->
+      <div class="surface-card rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Subgroup Equity &amp; Fairness Audit (NHAMCS Calibrated Test, n=1,658)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Inspect false-negative miss rates on LOS&gt;4h and ECE calibration across acuity, sex, transport mode, and vitals completeness.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <select id="fairness-model" class="rounded-lg px-2.5 py-1.5">
+              <option value="Hybrid_Sys1_CQR_MDP">Hybrid_Sys1_CQR_MDP</option>
+              <option value="Log_Gamma_GLM">Log_Gamma_GLM</option>
+              <option value="OpenJev_Qwen3_4B_Pointer">OpenJev_Qwen3_4B_Pointer</option>
+              <option value="Liquid_d1_2_Ultra">Liquid_d1_2_Ultra</option>
+            </select>
+            <select id="fairness-axis" class="rounded-lg px-2.5 py-1.5">
+              <option value="ALL">All Axes</option>
+              <option value="ESI_Acuity">ESI Acuity</option>
+              <option value="Arrival_Transport">Arrival Transport</option>
+              <option value="Vitals_Completeness">Vitals Completeness</option>
+              <option value="Sex">Sex</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="text-xs">
+            <thead>
+              <tr>
+                <th class="py-2 pr-2">Axis</th>
+                <th class="py-2 pr-2">Subgroup</th>
+                <th class="py-2 pr-2">n</th>
+                <th class="py-2 pr-2">Prev &gt;4h</th>
+                <th class="py-2 pr-2">AUROC</th>
+                <th class="py-2 pr-2">ECE (15-bin)</th>
+                <th class="py-2 pr-2">AA Score</th>
+                <th class="py-2 pr-2">FNR (&gt;4h Miss)</th>
+                <th class="py-2">High-Conf Error</th>
+              </tr>
+            </thead>
+            <tbody id="fairness-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = {
+      nhamcs: [
+        {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6882,pr_auc:0.6074,brier_cal:0.2211,ece_cal:0.0423,aa:70.4,all_pass:0.3323,mae_all:193.87,mae_surge:206.91,latency:84.637},
+        {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.6798,pr_auc:0.6033,brier_cal:0.2278,ece_cal:0.067,aa:69.01,all_pass:null,mae_all:196.04,mae_surge:216.75,latency:0.0},
+        {model:"LightGBM_Gamma",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6501,pr_auc:0.5729,brier_cal:0.2308,ece_cal:0.0348,aa:68.86,all_pass:0.3197,mae_all:193.73,mae_surge:217.61,latency:7.3979},
+        {model:"Hybrid_Sys1_CQR_MDP",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.6785,pr_auc:0.6015,brier_cal:0.228,ece_cal:0.0662,aa:68.82,all_pass:null,mae_all:195.81,mae_surge:216.75,latency:5.5849},
+        {model:"Clinical_ModernBERT_Control",paradigm:"8_ClinicalNLP",mode:"fallback",phi:true,auroc:0.6439,pr_auc:0.5723,brier_cal:0.2312,ece_cal:0.0327,aa:68.69,all_pass:null,mae_all:196.47,mae_surge:210.35,latency:1.7303},
+        {model:"XGBoost_AFT",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6319,pr_auc:0.5575,brier_cal:0.2335,ece_cal:0.0214,aa:68.42,all_pass:null,mae_all:186.55,mae_surge:201.96,latency:3.1732},
+        {model:"Spline_Gamma_GAM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.6208,pr_auc:0.5489,brier_cal:0.2363,ece_cal:0.0306,aa:67.98,all_pass:null,mae_all:199.45,mae_surge:225.37,latency:0.25},
+        {model:"CoxianPhaseType_2Phase",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6072,pr_auc:0.5056,brier_cal:0.234,ece_cal:0.0175,aa:67.79,all_pass:null,mae_all:196.07,mae_surge:221.45,latency:0.1362},
+        {model:"CTMC_Expm",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6069,pr_auc:0.5039,brier_cal:0.2341,ece_cal:0.0113,aa:67.79,all_pass:null,mae_all:197.5,mae_surge:223.19,latency:0.1362},
+        {model:"DTMC_15min",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6069,pr_auc:0.5039,brier_cal:0.2342,ece_cal:0.015,aa:67.78,all_pass:null,mae_all:197.5,mae_surge:223.19,latency:0.1362},
+        {model:"ESI_5Level_TriageOnly",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.6072,pr_auc:0.5056,brier_cal:0.2359,ece_cal:0.0444,aa:67.7,all_pass:null,mae_all:197.8,mae_surge:222.94,latency:0.05},
+        {model:"Hawkes_CrowdingSDE",paradigm:"5_PointProcessSDE",mode:"native",phi:true,auroc:0.6145,pr_auc:0.5326,brier_cal:0.2361,ece_cal:0.0493,aa:67.69,all_pass:null,mae_all:197.85,mae_surge:225.3,latency:0.4688},
+        {model:"CoxPH_Survival",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6338,pr_auc:0.5555,brier_cal:0.2352,ece_cal:0.054,aa:67.67,all_pass:null,mae_all:197.17,mae_surge:220.37,latency:1.2715},
+        {model:"Log_Gamma_GLM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.6255,pr_auc:0.5498,brier_cal:0.2351,ece_cal:0.0474,aa:67.62,all_pass:null,mae_all:195.72,mae_surge:216.12,latency:0.25},
+        {model:"FineGray_CompetingRisks",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.5846,pr_auc:0.5122,brier_cal:0.2415,ece_cal:0.0303,aa:66.75,all_pass:null,mae_all:195.72,mae_surge:216.12,latency:0.25},
+        {model:"SimPy_DES_PM4Py",paradigm:"4_QueueingDES",mode:"native",phi:true,auroc:0.6105,pr_auc:0.509,brier_cal:0.2411,ece_cal:0.0703,aa:66.05,all_pass:null,mae_all:190.24,mae_surge:206.6,latency:6.4215},
+        {model:"DeepHit_CompetingRisks",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6612,pr_auc:0.5868,brier_cal:0.2417,ece_cal:0.0994,aa:66.02,all_pass:null,mae_all:196.05,mae_surge:220.34,latency:36.3286},
+        {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.5428,pr_auc:0.4658,brier_cal:0.2462,ece_cal:0.0178,aa:65.8,all_pass:null,mae_all:204.16,mae_surge:228.26,latency:0.05},
+        {model:"SARIMAX(1,0,1)(1,0,1,24)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.516,pr_auc:0.4564,brier_cal:0.2464,ece_cal:0.0177,aa:65.79,all_pass:null,mae_all:193.93,mae_surge:212.03,latency:10.1531},
+        {model:"AR(1)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.5041,pr_auc:0.4316,brier_cal:0.2464,ece_cal:0.0173,aa:65.79,all_pass:null,mae_all:198.71,mae_surge:212.95,latency:0.3236},
+        {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4285,brier_cal:0.2465,ece_cal:0.0183,aa:65.78,all_pass:null,mae_all:194.16,mae_surge:211.49,latency:0.8277},
+        {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4314,brier_cal:0.2465,ece_cal:0.0173,aa:65.78,all_pass:null,mae_all:193.77,mae_surge:213.18,latency:0.7764},
+        {model:"Liquid_d1_2_Ultra",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.6165,pr_auc:0.5206,brier_cal:0.2465,ece_cal:0.0827,aa:65.12,all_pass:0.2467,mae_all:203.13,mae_surge:255.18,latency:135.0},
+        {model:"OpenJev_DiffusionGemma_26B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6142,pr_auc:0.5196,brier_cal:0.2465,ece_cal:0.0827,aa:65.09,all_pass:0.2491,mae_all:203.4,mae_surge:256.25,latency:94.0},
+        {model:"Baseten_Mammoth_27B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6156,pr_auc:0.5203,brier_cal:0.2466,ece_cal:0.0826,aa:65.08,all_pass:0.2479,mae_all:203.42,mae_surge:255.95,latency:112.0},
+        {model:"Verdict_1.4_151M_CPU",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6154,pr_auc:0.519,brier_cal:0.2467,ece_cal:0.0826,aa:65.08,all_pass:0.24,mae_all:204.35,mae_surge:259.18,latency:14.0},
+        {model:"Liquid_d1_2B_Open",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6152,pr_auc:0.5207,brier_cal:0.2467,ece_cal:0.0826,aa:65.08,all_pass:0.2485,mae_all:203.56,mae_surge:256.36,latency:18.6},
+        {model:"Perplexity_Decider_v1_3",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6155,pr_auc:0.5204,brier_cal:0.2466,ece_cal:0.0826,aa:65.08,all_pass:0.2467,mae_all:203.67,mae_surge:256.79,latency:118.0},
+        {model:"OpenJev_Qwen3_4B_Pointer",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6154,pr_auc:0.519,brier_cal:0.2466,ece_cal:0.0826,aa:65.08,all_pass:0.2491,mae_all:203.34,mae_surge:255.63,latency:28.0},
+        {model:"Jev_1.14_SystemOne",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.6145,pr_auc:0.5202,brier_cal:0.2468,ece_cal:0.0825,aa:65.07,all_pass:0.24,mae_all:204.39,mae_surge:258.89,latency:145.0},
+        {model:"Cloudflare_Clef_Flash_9B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6155,pr_auc:0.5204,brier_cal:0.2468,ece_cal:0.083,aa:65.07,all_pass:0.2479,mae_all:203.64,mae_surge:256.4,latency:68.0},
+        {model:"Tiered_Cascade_Verdict_to_Decider",paradigm:"9_System1Cascade",mode:"mock",phi:true,auroc:0.6156,pr_auc:0.5207,brier_cal:0.2468,ece_cal:0.0819,aa:65.07,all_pass:0.2467,mae_all:203.99,mae_surge:257.85,latency:113.42}
+      ],
+      mimic: [
+        {model:"Jev_1.14_SystemOne",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:145.0},
+        {model:"Cloudflare_Clef_Flash_9B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:68.0},
+        {model:"Baseten_Mammoth_27B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:112.0},
+        {model:"Perplexity_Decider_v1_3",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:118.0},
+        {model:"Liquid_d1_2B_Open",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:18.6},
+        {model:"Liquid_d1_2_Ultra",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:135.0},
+        {model:"OpenJev_Qwen3_4B_Pointer",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:28.0},
+        {model:"Tiered_Cascade_Verdict_to_Decider",paradigm:"9_System1Cascade",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:19.76},
+        {model:"Verdict_1.4_151M_CPU",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:14.0},
+        {model:"OpenJev_DiffusionGemma_26B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.5,pr_auc:0.878,brier_cal:0.1133,ece_cal:0.0788,aa:88.24,all_pass:0.4634,mae_all:742.78,mae_surge:1044.0,latency:94.0},
+        {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5444,pr_auc:0.889,brier_cal:0.1242,ece_cal:0.1413,aa:87.69,all_pass:null,mae_all:935.69,mae_surge:1284.0,latency:22.9648},
+        {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5528,pr_auc:0.8917,brier_cal:0.1249,ece_cal:0.1346,aa:87.66,all_pass:null,mae_all:937.26,mae_surge:1284.0,latency:21.9186},
+        {model:"CTMC_Expm",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8673,brier_cal:0.126,ece_cal:0.13,aa:87.6,all_pass:null,mae_all:208.85,mae_surge:383.86,latency:4.2192},
+        {model:"CoxianPhaseType_2Phase",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8673,brier_cal:0.1261,ece_cal:0.1303,aa:87.6,all_pass:null,mae_all:208.04,mae_surge:380.41,latency:4.2192},
+        {model:"DTMC_15min",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8673,brier_cal:0.1262,ece_cal:0.1302,aa:87.59,all_pass:null,mae_all:208.85,mae_surge:383.86,latency:4.2192},
+        {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.3194,pr_auc:0.8324,brier_cal:0.1285,ece_cal:0.1354,aa:87.48,all_pass:null,mae_all:195.1,mae_surge:375.03,latency:0.05},
+        {model:"ESI_5Level_TriageOnly",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.4833,pr_auc:0.8749,brier_cal:0.1299,ece_cal:0.1439,aa:87.41,all_pass:null,mae_all:203.38,mae_surge:379.94,latency:0.05},
+        {model:"DeepHit_CompetingRisks",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.5167,pr_auc:0.8798,brier_cal:0.1318,ece_cal:0.1576,aa:87.31,all_pass:null,mae_all:596.38,mae_surge:1082.18,latency:818.3477},
+        {model:"AR(1)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.2667,pr_auc:0.8542,brier_cal:0.1318,ece_cal:0.1357,aa:87.31,all_pass:null,mae_all:730.23,mae_surge:946.2,latency:10.1784},
+        {model:"SARIMAX(1,0,1)(1,0,1,24)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.4444,pr_auc:0.8961,brier_cal:0.138,ece_cal:0.1508,aa:87.0,all_pass:null,mae_all:752.93,mae_surge:981.87,latency:157.8126},
+        {model:"Clinical_ModernBERT_Control",paradigm:"8_ClinicalNLP",mode:"fallback",phi:true,auroc:0.4222,pr_auc:0.8366,brier_cal:0.1231,ece_cal:0.1346,aa:86.53,all_pass:null,mae_all:200.25,mae_surge:387.09,latency:4.4824},
+        {model:"Hawkes_CrowdingSDE",paradigm:"5_PointProcessSDE",mode:"native",phi:true,auroc:0.7389,pr_auc:0.953,brier_cal:0.152,ece_cal:0.25,aa:83.86,all_pass:null,mae_all:186.85,mae_surge:294.77,latency:15.3186},
+        {model:"SimPy_DES_PM4Py",paradigm:"4_QueueingDES",mode:"native",phi:true,auroc:0.4389,pr_auc:0.8648,brier_cal:0.1529,ece_cal:0.1814,aa:83.82,all_pass:null,mae_all:6681.36,mae_surge:10079.27,latency:227.9893},
+        {model:"FineGray_CompetingRisks",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.5056,pr_auc:0.9037,brier_cal:0.1447,ece_cal:0.1535,aa:83.01,all_pass:null,mae_all:279.81,mae_surge:279.91,latency:0.25},
+        {model:"XGBoost_AFT",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.75,pr_auc:0.9581,brier_cal:0.1727,ece_cal:0.2359,aa:81.61,all_pass:null,mae_all:270.54,mae_surge:290.47,latency:79.7177},
+        {model:"Spline_Gamma_GAM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.5722,pr_auc:0.9217,brier_cal:0.1708,ece_cal:0.1971,aa:80.49,all_pass:null,mae_all:330.96,mae_surge:307.1,latency:0.25},
+        {model:"Log_Gamma_GLM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.5333,pr_auc:0.9019,brier_cal:0.1748,ece_cal:0.2304,aa:79.07,all_pass:null,mae_all:279.81,mae_surge:279.91,latency:0.25},
+        {model:"CoxPH_Survival",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.5278,pr_auc:0.9026,brier_cal:0.1787,ece_cal:0.2352,aa:78.87,all_pass:null,mae_all:253.05,mae_surge:306.04,latency:8.1538},
+        {model:"LightGBM_Gamma",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8819,brier_cal:0.1871,ece_cal:0.2243,aa:77.23,all_pass:0.3415,mae_all:281.47,mae_surge:253.39,latency:60.7301},
+        {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.5722,pr_auc:0.9308,brier_cal:0.2767,ece_cal:0.307,aa:69.09,all_pass:null,mae_all:276.17,mae_surge:450.25,latency:0.0},
+        {model:"Hybrid_Sys1_CQR_MDP",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.55,pr_auc:0.9229,brier_cal:0.2729,ece_cal:0.3745,aa:64.4,all_pass:null,mae_all:276.17,mae_surge:450.25,latency:170.0605},
+        {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.5278,pr_auc:0.8645,brier_cal:0.2837,ece_cal:0.3913,aa:56.55,all_pass:0.2683,mae_all:281.05,mae_surge:437.94,latency:785.521}
+      ],
+      erlangR1: [19.61,17.79,16.38,15.43,15.05,15.22,15.96,17.22,18.9,20.89,23.06,25.26,27.32,29.15,30.55,31.51,31.89,31.72,30.97,29.71,28.04,26.04,23.88,21.68],
+      erlangQed: [25,23,21,20,19,20,20,22,24,26,28,31,33,35,37,38,38,38,37,36,34,32,29,27],
+      ollamaNhamcs: [
+        {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.7042,brier:0.2237,aa:69.82,latency:null},
+        {model:"XGBoost_AFT",mode:"trained_baseline",auroc:0.6089,brier:0.237,aa:68.15,latency:null},
+        {model:"Log_Gamma_GLM",mode:"trained_baseline",auroc:0.581,brier:0.2541,aa:64.79,latency:null},
+        {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.5774,brier:0.2542,aa:64.79,latency:null},
+        {model:"Ollama_MedGemma_4B",mode:"live_ollama",auroc:0.5372,brier:0.3079,aa:60.1,latency:3987.0},
+        {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.5053,brier:0.2538,aa:64.81,latency:null},
+        {model:"Ollama_SLMJev_1.7B",mode:"live_ollama",auroc:0.4826,brier:0.3231,aa:61.34,latency:2762.0}
+      ],
+      ollamaMimic: [
+        {model:"XGBoost_AFT",mode:"trained_baseline",auroc:0.75,brier:0.1711,aa:81.69,latency:null},
+        {model:"Ollama_SLMJev_1.7B",mode:"live_ollama",auroc:0.6194,brier:0.639,aa:24.15,latency:2749.8},
+        {model:"Log_Gamma_GLM",mode:"trained_baseline",auroc:0.5333,brier:0.1731,aa:79.15,latency:null},
+        {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.5278,brier:0.4677,aa:47.35,latency:null},
+        {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.4667,brier:0.2052,aa:76.33,latency:null},
+        {model:"Ollama_MedGemma_4B",mode:"live_ollama",auroc:0.4444,brier:0.1723,aa:80.41,latency:3872.5},
+        {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.3194,brier:0.1275,aa:87.53,latency:null}
+      ],
+      symmetry: [
+        {cohort:"Live Ollama (NHAMCS)",model:"ollama-slmjev-1.7b",n:12,score:63.89,neg:1.0,rev:0.0833,key:0.0,drift:0.7},
+        {cohort:"Live Ollama (NHAMCS)",model:"ollama-medgemma-4b",n:12,score:72.22,neg:0.0833,rev:0.6667,key:0.0833,drift:0.5},
+        {cohort:"Live Ollama (MIMIC Demo)",model:"ollama-slmjev-1.7b",n:10,score:66.67,neg:0.9,rev:0.1,key:0.0,drift:0.849},
+        {cohort:"Live Ollama (MIMIC Demo)",model:"ollama-medgemma-4b",n:10,score:66.67,neg:0.1,rev:0.5,key:0.4,drift:0.0},
+        {cohort:"Mock Baselines (Range, 9 models)",model:"jev-1.14 .. verdict-1.4",n:80,score:99.64,neg:0.0,rev:0.0125,key:0.0,drift:0.00555}
+      ],
+      waittime: [
+        {model:"CatBoost_NativeText",auroc:0.6138,pr:0.2131,brier:0.1227,mae:35.38,rmse:64.2},
+        {model:"XGBoost_Gamma",auroc:0.5785,pr:0.1812,brier:0.1242,mae:32.44,rmse:64.59},
+        {model:"LightGBM_Gamma",auroc:0.5643,pr:0.1811,brier:0.1237,mae:31.44,rmse:64.36},
+        {model:"NEWS2_RCP2017_Bedside",auroc:0.5124,pr:0.1425,brier:0.1225,mae:36.26,rmse:64.66},
+        {model:"Log_Gamma_GLM",auroc:0.5,pr:0.1402,brier:0.1217,mae:32.4,rmse:72.14},
+        {model:"ESI_5Level_TriageOnly",auroc:0.4597,pr:0.1306,brier:0.1235,mae:36.36,rmse:64.92}
+      ],
+      trackbHeuristics: [
+        {model:"Q_Lasso (Ang_MSOM_2016)",mae:35.5,rmse:70.87,mse:5023.21,surge:110.31,bias:1.97},
+        {model:"Queue_Length_Fluid (QLs)",mae:48.72,rmse:100.8,mse:10161.54,surge:206.53,bias:14.73},
+        {model:"Head_of_Line (HOL)",mae:65.93,rmse:126.47,mse:15994.17,surge:227.73,bias:20.79},
+        {model:"Exponential_Smoothing_0.3 (ES)",mae:57.67,rmse:130.55,mse:17042.15,surge:214.84,bias:-19.73},
+        {model:"Rolling_Average_3h (RA)",mae:62.41,rmse:134.66,mse:18134.23,surge:211.07,bias:-21.68},
+        {model:"Last_to_Enter_Service (LES)",mae:59.58,rmse:134.77,mse:18162.05,surge:220.72,bias:-20.09},
+        {model:"Percentile_95_3h (95P_HK)",mae:75.81,rmse:147.49,mse:21754.61,surge:220.37,bias:14.81}
+      ],
+      fairness: [
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_1",n:18,p:0.5556,a:0.65,e:0.1604,aa:65.1,fnr:0.0,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_2",n:184,p:0.6196,a:0.5143,e:0.0646,aa:63.12,fnr:0.2982,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_3",n:790,p:0.5241,a:0.5353,e:0.1078,aa:61.9,fnr:0.8478,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_4",n:308,p:0.25,a:0.5216,e:0.0546,aa:78.04,fnr:1.0,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_5",n:29,p:0.1379,a:0.45,e:0.0702,aa:86.85,fnr:1.0,hc:0.069},
+        {m:"Log_Gamma_GLM",ax:"ESI_Acuity",s:"ESI_MISSING",n:329,p:0.3252,a:0.5391,e:0.0926,aa:72.53,fnr:0.8505,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"Sex",s:"F",n:879,p:0.4414,a:0.634,e:0.0493,aa:68.13,fnr:0.7706,hc:0.0023},
+        {m:"Log_Gamma_GLM",ax:"Sex",s:"M",n:779,p:0.4339,a:0.6161,e:0.0588,aa:67.04,fnr:0.7633,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"Arrival_Transport",s:"AMBULANCE",n:264,p:0.5833,a:0.5826,e:0.0305,aa:66.73,fnr:0.1494,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"Arrival_Transport",s:"UNKNOWN",n:50,p:0.5,a:0.6688,e:0.1368,aa:61.53,fnr:0.96,hc:0.0},
+        {m:"Log_Gamma_GLM",ax:"Arrival_Transport",s:"WALK IN",n:1344,p:0.407,a:0.6039,e:0.052,aa:68.02,fnr:0.9324,hc:0.0015},
+        {m:"Log_Gamma_GLM",ax:"Vitals_Completeness",s:"CompleteVitals",n:1169,p:0.4893,a:0.6334,e:0.0908,aa:65.23,fnr:0.7535,hc:0.0017},
+        {m:"Log_Gamma_GLM",ax:"Vitals_Completeness",s:"MissingVitals",n:489,p:0.3149,a:0.5929,e:0.0867,aa:73.31,fnr:0.8182,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_1",n:18,p:0.5556,a:0.5437,e:0.0591,aa:65.27,fnr:0.0,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_2",n:184,p:0.6196,a:0.464,e:0.1068,aa:68.63,fnr:0.0088,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_3",n:790,p:0.5241,a:0.5218,e:0.0116,aa:64.64,fnr:0.0193,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_4",n:308,p:0.25,a:0.4937,e:0.2244,aa:72.18,fnr:0.8571,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_5",n:29,p:0.1379,a:0.355,e:0.2867,aa:82.86,fnr:1.0,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"ESI_Acuity",s:"ESI_MISSING",n:329,p:0.3252,a:0.5456,e:0.1976,aa:55.92,fnr:0.0093,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Sex",s:"F",n:879,p:0.4414,a:0.6067,e:0.0798,aa:65.3,fnr:0.1057,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Sex",s:"M",n:779,p:0.4339,a:0.6253,e:0.088,aa:64.83,fnr:0.1154,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Arrival_Transport",s:"AMBULANCE",n:264,p:0.5833,a:0.553,e:0.0618,aa:68.54,fnr:0.039,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Arrival_Transport",s:"UNKNOWN",n:50,p:0.5,a:0.7384,e:0.2044,aa:68.07,fnr:0.0,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Arrival_Transport",s:"WALK IN",n:1344,p:0.407,a:0.5977,e:0.1076,aa:64.29,fnr:0.1353,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Vitals_Completeness",s:"CompleteVitals",n:1169,p:0.4893,a:0.6273,e:0.0597,aa:68.03,fnr:0.1224,hc:0.0},
+        {m:"OpenJev_Qwen3_4B_Pointer",ax:"Vitals_Completeness",s:"MissingVitals",n:489,p:0.3149,a:0.5662,e:0.2043,aa:58.02,fnr:0.0649,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_1",n:18,p:0.5556,a:0.55,e:0.0693,aa:65.26,fnr:0.0,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_2",n:184,p:0.6196,a:0.4649,e:0.0932,aa:68.63,fnr:0.0088,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_3",n:790,p:0.5241,a:0.525,e:0.0124,aa:64.64,fnr:0.0193,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_4",n:308,p:0.25,a:0.4976,e:0.2231,aa:72.36,fnr:0.8701,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_5",n:29,p:0.1379,a:0.33,e:0.284,aa:82.93,fnr:1.0,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"ESI_Acuity",s:"ESI_MISSING",n:329,p:0.3252,a:0.5475,e:0.1977,aa:55.92,fnr:0.0093,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Sex",s:"F",n:879,p:0.4414,a:0.6081,e:0.0799,aa:65.42,fnr:0.1057,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Sex",s:"M",n:779,p:0.4339,a:0.6268,e:0.0867,aa:64.77,fnr:0.1183,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Arrival_Transport",s:"AMBULANCE",n:264,p:0.5833,a:0.5539,e:0.0634,aa:68.55,fnr:0.039,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Arrival_Transport",s:"UNKNOWN",n:50,p:0.5,a:0.7488,e:0.2038,aa:68.08,fnr:0.0,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Arrival_Transport",s:"WALK IN",n:1344,p:0.407,a:0.5994,e:0.1075,aa:64.33,fnr:0.1371,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Vitals_Completeness",s:"CompleteVitals",n:1169,p:0.4893,a:0.6294,e:0.0595,aa:68.08,fnr:0.1241,hc:0.0},
+        {m:"Liquid_d1_2_Ultra",ax:"Vitals_Completeness",s:"MissingVitals",n:489,p:0.3149,a:0.5652,e:0.2044,aa:58.03,fnr:0.0649,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_1",n:18,p:0.5556,a:0.6,e:0.0587,aa:68.64,fnr:0.2,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_2",n:184,p:0.6196,a:0.6258,e:0.0724,aa:69.58,fnr:0.1579,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_3",n:790,p:0.5241,a:0.6056,e:0.1053,aa:62.33,fnr:0.8841,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_4",n:308,p:0.25,a:0.53,e:0.0279,aa:78.14,fnr:1.0,hc:0.0227},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_5",n:29,p:0.1379,a:0.58,e:0.0804,aa:86.87,fnr:1.0,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"ESI_Acuity",s:"ESI_MISSING",n:329,p:0.3252,a:0.643,e:0.051,aa:73.65,fnr:0.9533,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Sex",s:"F",n:879,p:0.4414,a:0.6854,e:0.0753,aa:68.86,fnr:0.7861,hc:0.0046},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Sex",s:"M",n:779,p:0.4339,a:0.6711,e:0.056,aa:68.76,fnr:0.7811,hc:0.0039},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Arrival_Transport",s:"AMBULANCE",n:264,p:0.5833,a:0.6029,e:0.0949,aa:65.82,fnr:0.474,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Arrival_Transport",s:"UNKNOWN",n:50,p:0.5,a:0.7136,e:0.1163,aa:68.3,fnr:0.8,hc:0.0},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Arrival_Transport",s:"WALK IN",n:1344,p:0.407,a:0.6744,e:0.0608,aa:69.42,fnr:0.8702,hc:0.0052},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Vitals_Completeness",s:"CompleteVitals",n:1169,p:0.4893,a:0.6707,e:0.0902,aa:66.5,fnr:0.7552,hc:0.0043},
+        {m:"Hybrid_Sys1_CQR_MDP",ax:"Vitals_Completeness",s:"MissingVitals",n:489,p:0.3149,a:0.6511,e:0.061,aa:74.35,fnr:0.8896,hc:0.0041}
+      ]
+    };
+
+    const tooltip = document.getElementById("tooltip");
+    let sortKey = "auroc";
+    let sortAsc = false;
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = "tab-" + btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          p.classList.toggle("hidden", p.id !== target);
+        });
+      });
+    });
+
+    function modeBadge(mode) {
+      if (mode === "native") return '<span class="pill-good px-2 py-0.5 rounded text-[11px] font-medium">native</span>';
+      if (mode === "fallback") return '<span class="pill-warn px-2 py-0.5 rounded text-[11px] font-medium">fallback</span>';
+      if (mode === "live_ollama") return '<span class="pill-info px-2 py-0.5 rounded text-[11px] font-medium">live_ollama</span>';
+      return '<span class="surface-muted px-2 py-0.5 rounded text-[11px]">' + mode + '</span>';
+    }
+
+    function renderErlangChart() {
+      const wrap = document.getElementById("erlang-chart-wrap");
+      const W = 540, H = 200, padL = 36, padR = 14, padT = 16, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxY = 42;
+      const xAt = i => padL + (i / 23) * plotW;
+      const yAt = v => padT + plotH - (v / maxY) * plotH;
+      const r1Pts = DATA.erlangR1.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+      const qedPts = DATA.erlangQed.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+      let grid = "";
+      [10, 20, 30, 40].forEach(g => {
+        const y = yAt(g).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+        grid += `<text x="${padL-6}" y="${Number(y)+3}" text-anchor="end" font-size="10" fill="var(--muted-foreground)">${g}</text>`;
+      });
+      [0, 6, 12, 18, 23].forEach(h => {
+        const x = xAt(h).toFixed(1);
+        grid += `<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${String(h).padStart(2,'0')}:00</text>`;
+      });
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          ${grid}
+          <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" points="${r1Pts}" />
+          <polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-dasharray="5 3" points="${qedPts}" />
+          <circle cx="${padL+10}" cy="12" r="4" fill="var(--chart-1)" />
+          <text x="${padL+18}" y="15" font-size="10" fill="var(--foreground)">Offered Load R1(t)</text>
+          <circle cx="${padL+125}" cy="12" r="4" fill="var(--chart-2)" />
+          <text x="${padL+133}" y="15" font-size="10" fill="var(--foreground)">QED Staffing S(t)</text>
+        </svg>`;
+    }
+
+    function populateParadigms() {
+      const sel = document.getElementById("paradigm-select");
+      const uniq = Array.from(new Set(DATA.nhamcs.map(r => r.paradigm))).sort();
+      uniq.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        sel.appendChild(opt);
+      });
+    }
+
+    function getFilteredRows() {
+      const cohort = document.getElementById("cohort-select").value;
+      const paradigm = document.getElementById("paradigm-select").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const phiOnly = document.getElementById("phi-only").checked;
+      const hideMock = document.getElementById("hide-mock").checked;
+      const rows = DATA[cohort].filter(r => {
+        if (paradigm !== "ALL" && r.paradigm !== paradigm) return false;
+        if (q && !r.model.toLowerCase().includes(q) && !r.paradigm.toLowerCase().includes(q)) return false;
+        if (phiOnly && !r.phi) return false;
+        if (hideMock && r.mode === "mock") return false;
+        return true;
+      });
+      rows.sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? (va - vb) : (vb - va);
+      });
+      return rows;
+    }
+
+    function renderPareto(rows) {
+      const wrap = document.getElementById("pareto-svg-wrap");
+      const yKey = document.getElementById("pareto-y").value;
+      const W = 820, H = 260, padL = 48, padR = 24, padT = 20, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xs = rows.map(r => Math.log10(Math.max(0.05, r.latency) + 0.1));
+      const ys = rows.map(r => r[yKey]);
+      const minX = Math.min(-0.9, ...xs), maxX = Math.max(2.9, ...xs);
+      const minY = yKey === "auroc" ? Math.min(0.25, ...ys) - 0.03 : Math.min(55, ...ys) - 2;
+      const maxY = yKey === "auroc" ? Math.max(0.76, ...ys) + 0.03 : Math.max(90, ...ys) + 2;
+      const px = x => padL + ((x - minX) / (maxX - minX || 1)) * plotW;
+      const py = y => padT + plotH - ((y - minY) / (maxY - minY || 1)) * plotH;
+
+      let grid = "";
+      [0.1, 1, 10, 100, 500].forEach(ms => {
+        const lx = Math.log10(ms + 0.1);
+        if (lx >= minX && lx <= maxX) {
+          const x = px(lx).toFixed(1);
+          grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+          grid += `<text x="${x}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${ms}ms</text>`;
+        }
+      });
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const v = minY + (i / ySteps) * (maxY - minY);
+        const y = py(v).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+        grid += `<text x="${padL-6}" y="${Number(y)+3}" text-anchor="end" font-size="10" fill="var(--muted-foreground)">${yKey==="auroc"?v.toFixed(2):v.toFixed(0)}</text>`;
+      }
+
+      let pts = "";
+      rows.forEach((r, idx) => {
+        const cx = px(Math.log10(Math.max(0.05, r.latency) + 0.1)).toFixed(1);
+        const cy = py(r[yKey]).toFixed(1);
+        const col = r.mode === "mock" ? "var(--chart-4)" : (r.mode === "fallback" ? "var(--chart-3)" : "var(--chart-1)");
+        pts += `<circle class="pareto-dot cursor-pointer" data-idx="${idx}" cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="var(--background)" stroke-width="1.5" />`;
+      });
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto">
+          ${grid}
+          ${pts}
+          <text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">Latency (log10 ms)</text>
+          <circle cx="${padL+10}" cy="10" r="4" fill="var(--chart-1)" /><text x="${padL+18}" y="13" font-size="10" fill="var(--foreground)">native</text>
+          <circle cx="${padL+75}" cy="10" r="4" fill="var(--chart-3)" /><text x="${padL+83}" y="13" font-size="10" fill="var(--foreground)">fallback</text>
+          <circle cx="${padL+150}" cy="10" r="4" fill="var(--chart-4)" /><text x="${padL+158}" y="13" font-size="10" fill="var(--foreground)">mock</text>
+        </svg>`;
+
+      wrap.querySelectorAll(".pareto-dot").forEach(dot => {
+        dot.addEventListener("mouseenter", e => {
+          const r = rows[Number(dot.dataset.idx)];
+          tooltip.innerHTML = `
+            <div class="font-semibold">${r.model}</div>
+            <div class="text-[var(--muted-foreground)]">${r.paradigm} · ${r.mode}</div>
+            <div class="mono mt-1">AUROC: <strong>${r.auroc.toFixed(4)}</strong> | AA: <strong>${r.aa.toFixed(2)}</strong></div>
+            <div class="mono">MAE: ${r.mae_all.toFixed(1)}m | Lat: ${r.latency.toFixed(2)}ms</div>`;
+          tooltip.style.display = "block";
+        });
+        dot.addEventListener("mousemove", e => {
+          tooltip.style.left = (e.clientX + 12) + "px";
+          tooltip.style.top = (e.clientY + 12) + "px";
+        });
+        dot.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+      });
+    }
+
+    function renderLeaderboard() {
+      const rows = getFilteredRows();
+      document.getElementById("row-count").textContent = String(rows.length);
+      const tbody = document.getElementById("leaderboard-tbody");
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-medium">${r.model}</td>
+          <td class="py-2 pr-2 text-[var(--muted-foreground)]">${r.paradigm}</td>
+          <td class="py-2 pr-2">${modeBadge(r.mode)}</td>
+          <td class="py-2 pr-2 mono font-semibold">${r.auroc.toFixed(4)}</td>
+          <td class="py-2 pr-2 mono">${r.pr_auc.toFixed(4)}</td>
+          <td class="py-2 pr-2 mono">${r.aa.toFixed(2)}</td>
+          <td class="py-2 pr-2 mono">${r.brier_cal.toFixed(4)}</td>
+          <td class="py-2 pr-2 mono">${r.ece_cal.toFixed(4)}</td>
+          <td class="py-2 pr-2 mono">${r.mae_all.toFixed(2)}</td>
+          <td class="py-2 pr-2 mono">${r.mae_surge.toFixed(2)}</td>
+          <td class="py-2 mono">${r.latency.toFixed(2)}</td>
+        </tr>`).join("");
+      renderPareto(rows);
+    }
+
+    function renderOllamaTab() {
+      const fill = (id, list) => {
+        document.getElementById(id).innerHTML = list.map(r => `
+          <tr>
+            <td class="py-2 pr-2 font-sans font-medium">${r.model}</td>
+            <td class="py-2 pr-2 font-sans">${modeBadge(r.mode)}</td>
+            <td class="py-2 pr-2 font-semibold">${r.auroc.toFixed(4)}</td>
+            <td class="py-2 pr-2">${r.brier.toFixed(4)}</td>
+            <td class="py-2 pr-2">${r.aa.toFixed(2)}</td>
+            <td class="py-2">${r.latency ? r.latency.toFixed(1) + " ms" : "—"}</td>
+          </tr>`).join("");
+      };
+      fill("ollama-nhamcs-tbody", DATA.ollamaNhamcs);
+      fill("ollama-mimic-tbody", DATA.ollamaMimic);
+
+      const bars = document.getElementById("symmetry-bars");
+      bars.innerHTML = DATA.symmetry.slice(0, 4).map(s => `
+        <div class="surface-muted rounded-lg p-3 space-y-2">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>${s.model} <span class="font-normal text-[var(--muted-foreground)]">(${s.cohort}, n=${s.n})</span></span>
+            <span class="mono">AA-Symmetry: ${s.score.toFixed(2)} / 100</span>
+          </div>
+          <div class="space-y-1 text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="w-28 text-[var(--muted-foreground)]">Negation Flip</span>
+              <div class="flex-1 h-2 rounded bg-[var(--background)] overflow-hidden">
+                <div style="width:${(s.neg*100).toFixed(0)}%;background:var(--destructive);height:100%"></div>
+              </div>
+              <span class="w-12 text-right mono">${(s.neg*100).toFixed(1)}%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-28 text-[var(--muted-foreground)]">Choice Reversal</span>
+              <div class="flex-1 h-2 rounded bg-[var(--background)] overflow-hidden">
+                <div style="width:${(s.rev*100).toFixed(0)}%;background:var(--chart-4);height:100%"></div>
+              </div>
+              <span class="w-12 text-right mono">${(s.rev*100).toFixed(1)}%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-28 text-[var(--muted-foreground)]">Max Batch Drift</span>
+              <div class="flex-1 h-2 rounded bg-[var(--background)] overflow-hidden">
+                <div style="width:${(s.drift*100).toFixed(0)}%;background:var(--chart-1);height:100%"></div>
+              </div>
+              <span class="w-12 text-right mono">${s.drift.toFixed(3)}</span>
+            </div>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("symmetry-tbody").innerHTML = DATA.symmetry.map(s => `
+        <tr>
+          <td class="py-2 pr-2 font-sans">${s.cohort}</td>
+          <td class="py-2 pr-2 font-sans font-medium">${s.model}</td>
+          <td class="py-2 pr-2">${s.n}</td>
+          <td class="py-2 pr-2 font-semibold">${s.score.toFixed(2)}</td>
+          <td class="py-2 pr-2">${(s.neg*100).toFixed(2)}%</td>
+          <td class="py-2 pr-2">${(s.rev*100).toFixed(2)}%</td>
+          <td class="py-2 pr-2">${(s.key*100).toFixed(2)}%</td>
+          <td class="py-2">${s.drift.toFixed(4)}</td>
+        </tr>`).join("");
+    }
+
+    function renderFairnessAndTrackB() {
+      document.getElementById("waittime-tbody").innerHTML = DATA.waittime.map(w => `
+        <tr>
+          <td class="py-2 pr-2 font-sans font-medium">${w.model}</td>
+          <td class="py-2 pr-2 font-semibold">${w.auroc.toFixed(4)}</td>
+          <td class="py-2 pr-2">${w.pr.toFixed(4)}</td>
+          <td class="py-2 pr-2">${w.brier.toFixed(4)}</td>
+          <td class="py-2 pr-2">${w.mae.toFixed(2)}</td>
+          <td class="py-2">${w.rmse.toFixed(2)}</td>
+        </tr>`).join("");
+
+      document.getElementById("trackb-summary").innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="text-xs">
+            <thead>
+              <tr>
+                <th class="py-1.5 pr-2">Wait Estimator</th>
+                <th class="py-1.5 pr-2">MAE (m)</th>
+                <th class="py-1.5 pr-2">MSE (m&sup2;)</th>
+                <th class="py-1.5">Surge MAE</th>
+              </tr>
+            </thead>
+            <tbody class="mono">
+              ${DATA.trackbHeuristics.map(t => `
+                <tr>
+                  <td class="py-1.5 pr-2 font-sans">${t.model}</td>
+                  <td class="py-1.5 pr-2 font-semibold">${t.mae.toFixed(2)}</td>
+                  <td class="py-1.5 pr-2">${t.mse.toLocaleString()}</td>
+                  <td class="py-1.5">${t.surge.toFixed(2)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="surface-muted rounded-lg p-2.5 text-xs">
+          <strong>Hourly TSFM Forecast (n=217 test hours):</strong>
+          <code class="mono">TimesFM 3.0</code> (fallback) MAE <strong>13.20m</strong> (92.63% p10–p90 cov) vs
+          <code class="mono">VAR(5)</code> MAE <strong>15.00m</strong> vs
+          <code class="mono">Chronos-2</code> (fallback) MAE <strong>15.00m</strong> (86.18% cov).
+        </div>`;
+    }
+
+    function renderFairnessTable() {
+      const m = document.getElementById("fairness-model").value;
+      const ax = document.getElementById("fairness-axis").value;
+      const rows = DATA.fairness.filter(r => r.m === m && (ax === "ALL" || r.ax === ax));
+      document.getElementById("fairness-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-sans text-[var(--muted-foreground)]">${r.ax}</td>
+          <td class="py-2 pr-2 font-sans font-medium">${r.s}</td>
+          <td class="py-2 pr-2">${r.n}</td>
+          <td class="py-2 pr-2">${(r.p*100).toFixed(1)}%</td>
+          <td class="py-2 pr-2 font-semibold">${r.a.toFixed(4)}</td>
+          <td class="py-2 pr-2">${r.e.toFixed(4)}</td>
+          <td class="py-2 pr-2">${r.aa.toFixed(2)}</td>
+          <td class="py-2 pr-2" style="color:${r.fnr>0.7?'var(--destructive)':'var(--foreground)'}">${(r.fnr*100).toFixed(1)}%</td>
+          <td class="py-2">${(r.hc*100).toFixed(2)}%</td>
+        </tr>`).join("");
+    }
+
+    document.querySelectorAll("#leaderboard-table th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortAsc = !sortAsc;
+        else { sortKey = k; sortAsc = k === "model" || k === "paradigm" || k === "mode"; }
+        renderLeaderboard();
+      });
+    });
+
+    ["cohort-select","paradigm-select","search-input","phi-only","hide-mock","pareto-y"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderLeaderboard);
+      document.getElementById(id).addEventListener("change", renderLeaderboard);
+    });
+    ["fairness-model","fairness-axis"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderFairnessTable);
+    });
+
+    populateParadigms();
+    renderErlangChart();
+    renderLeaderboard();
+    renderOllamaTab();
+    renderFairnessAndTrackB();
+    renderFairnessTable();
+  </script>
+</body>
+</html>

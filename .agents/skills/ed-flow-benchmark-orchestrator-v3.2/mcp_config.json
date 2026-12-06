@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "ed-flow-benchmark-v3": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        ".",
+        "python",
+        "scripts/ed_flow_bench_mcp.py"
+      ],
+      "env": {
+        "TYPESAFE_API_KEY": "${TYPESAFE_API_KEY}",
+        "LIQUID_API_KEY": "${LIQUID_API_KEY}",
+        "PERPLEXITY_API_KEY": "${PERPLEXITY_API_KEY}",
+        "BASETEN_API_KEY": "${BASETEN_API_KEY}",
+        "OPENJEV_BASE_URL": "http://localhost:8000/v1/systemone",
+        "OPENJEV_POINTER_URL": "http://localhost:8001/v1/systemone",
+        "CLEF_BASE_URL": "http://localhost:8004/v1/systemone",
+        "MLFLOW_TRACKING_URI": "sqlite:///mlflow.db"
+      }
+    }
+  }
+}

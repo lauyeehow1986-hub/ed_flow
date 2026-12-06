@@ -1,0 +1,488 @@
+{
+  "n_val": 16,
+  "n_test": 41,
+  "interval_comparison": [
+    {
+      "method": "MAPIE_CQR (exact_split_CQR_fallback)",
+      "nominal_coverage": 0.9,
+      "empirical_coverage_all": 1.0,
+      "mean_width_min_all": 4343.0,
+      "empirical_coverage_surge_d10": 1.0,
+      "mean_width_min_surge_d10": 4343.0
+    },
+    {
+      "method": "Native_p10_p90 (Liquid_d1_2B_Open)",
+      "nominal_coverage": 0.8,
+      "empirical_coverage_all": 0.1707,
+      "mean_width_min_all": 749.59,
+      "empirical_coverage_surge_d10": 0.0,
+      "mean_width_min_surge_d10": 709.2
+    },
+    {
+      "method": "Native_p10_p90 (Liquid_d1_2_Ultra)",
+      "nominal_coverage": 0.8,
+      "empirical_coverage_all": 0.1707,
+      "mean_width_min_all": 749.59,
+      "empirical_coverage_surge_d10": 0.0,
+      "mean_width_min_surge_d10": 709.2
+    }
+  ],
+  "symmetry_and_batch_audits": [
+    {
+      "model_id": "jev-1.14.0",
+      "mechanism": "proprietary_system1",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "openjev-diffusiongemma-26b",
+      "mechanism": "discrete_diffusion_canvas",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "openjev-qwen3-4b",
+      "mechanism": "pointer_head_order_invariant",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "liquid-d1.2-ultra",
+      "mechanism": "lfm_omnimodal_decision",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "liquid-d1-2b",
+      "mechanism": "lfm3_vl_2b_edge",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "perplexity-decider-v1.3",
+      "mechanism": "marker_head_27b",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "baseten-mammoth-27b",
+      "mechanism": "qwen35_27b_abstention_symmetry",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "cloudflare-clef-flash",
+      "mechanism": "joint_schema_head_brier_rl",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    },
+    {
+      "model_id": "verdict-1.4-151m",
+      "mechanism": "modernbert_151m_cpu",
+      "n_visits_audited": 41,
+      "aa_symmetry_score_0_100": 100.0,
+      "noul_negation_flip_rate": 0.0,
+      "choice_reversal_flip_rate": 0.0,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.0,
+      "mean_abs_dp_choice_reversal": 0.0,
+      "mean_abs_dp_key_shuffle": 0.0,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    }
+  ],
+  "tiered_cascade": {
+    "stage1_model": "verdict-1.4-151m",
+    "stage2_model": "perplexity-decider-v1.3",
+    "thresholds": [
+      0.25,
+      0.75
+    ],
+    "escalation_rate": 0.0488,
+    "mean_expected_latency_ms": 19.76,
+    "latency_savings_vs_stage2_pct": 83.26,
+    "estimated_cost_usd_per_10k": 0.00355,
+    "cost_savings_vs_stage2_pct": 86.57
+  },
+  "statistical_hypothesis_tests": {
+    "non_nested_delong_OpenJev4B_vs_LogGammaGLM": {
+      "auc_a": 0.5333,
+      "auc_b": 0.5,
+      "diff_b_minus_a": -0.0333,
+      "z_stat": -0.2172,
+      "p_value": 0.828024
+    },
+    "non_nested_delong_OpenJev4B_vs_Jev114": {
+      "auc_a": 0.5,
+      "auc_b": 0.5,
+      "diff_b_minus_a": 0.0,
+      "z_stat": 0.0,
+      "p_value": 1.0
+    },
+    "nested_LRT_Wald_OpenJev4B_added_to_HybridBase": {
+      "ll_base": -15.074,
+      "ll_full": -15.074,
+      "lrt_chi2_df1": 0.0,
+      "lrt_p_value": 1.0,
+      "added_marker_coef": 0.0,
+      "wald_z": 0.0,
+      "wald_p_value": 1.0
+    },
+    "modified_DM_MSE_all_AR1_vs_Hybrid": {
+      "loss": "mse",
+      "mean_loss_diff_a_minus_b": 497894.3705,
+      "dm_hln_stat": 6.8222,
+      "p_value": 0.0
+    },
+    "modified_DM_MSE_all_LogGammaGLM_vs_Hybrid": {
+      "loss": "mse",
+      "mean_loss_diff_a_minus_b": 105405.5428,
+      "dm_hln_stat": 1.0888,
+      "p_value": 0.282752
+    }
+  },
+  "counterfactual_policy_and_ope": {
+    "baseline_32_main_beds": {
+      "mean_wait_min": 4935.46,
+      "p90_wait_min": 10796.86,
+      "lwbs_rate": 0.0
+    },
+    "fast_track_28_main_4_ft_beds": {
+      "mean_wait_min": 6488.94,
+      "p90_wait_min": 15226.74,
+      "lwbs_rate": 0.0
+    },
+    "offline_rl_dr_ope": {
+      "rl_backend": "d3rlpy_DiscreteCQL_dr_ope",
+      "behavioral_policy_mean_reward": -5168.051,
+      "cql_policy_dr_ope_value": -5080.503,
+      "estimated_reward_lift": 87.548,
+      "fast_track_rate_acuity_4_5": NaN,
+      "fast_track_rate_acuity_1_2_safety_check": 0.924
+    }
+  },
+  "traditional_track_b_summary": {
+    "operational_wait_heuristics_track_b": {
+      "n_test_visits": 2693,
+      "estimated_mean_service_min": 123.45,
+      "q_lasso_mse_reduction_vs_ra_pct": 72.3,
+      "q_lasso_alpha": 0.10839,
+      "metrics_table": [
+        {
+          "model": "Q_Lasso (Ang_MSOM_2016)",
+          "mae_wait_min": 35.5,
+          "rmse_wait_min": 70.87,
+          "mse_wait_min2": 5023.21,
+          "mae_surge_wait_min": 110.31,
+          "bias_min": 1.97
+        },
+        {
+          "model": "Queue_Length_Fluid (QLs)",
+          "mae_wait_min": 48.72,
+          "rmse_wait_min": 100.8,
+          "mse_wait_min2": 10161.54,
+          "mae_surge_wait_min": 206.53,
+          "bias_min": 14.73
+        },
+        {
+          "model": "Head_of_Line (HOL)",
+          "mae_wait_min": 65.93,
+          "rmse_wait_min": 126.47,
+          "mse_wait_min2": 15994.17,
+          "mae_surge_wait_min": 227.73,
+          "bias_min": 20.79
+        },
+        {
+          "model": "Exponential_Smoothing_0.3 (ES)",
+          "mae_wait_min": 57.67,
+          "rmse_wait_min": 130.55,
+          "mse_wait_min2": 17042.15,
+          "mae_surge_wait_min": 214.84,
+          "bias_min": -19.73
+        },
+        {
+          "model": "Rolling_Average_3h (RA)",
+          "mae_wait_min": 62.41,
+          "rmse_wait_min": 134.66,
+          "mse_wait_min2": 18134.23,
+          "mae_surge_wait_min": 211.07,
+          "bias_min": -21.68
+        },
+        {
+          "model": "Last_to_Enter_Service (LES)",
+          "mae_wait_min": 59.58,
+          "rmse_wait_min": 134.77,
+          "mse_wait_min2": 18162.05,
+          "mae_surge_wait_min": 220.72,
+          "bias_min": -20.09
+        },
+        {
+          "model": "Percentile_95_3h (95P_HK)",
+          "mae_wait_min": 75.81,
+          "rmse_wait_min": 147.49,
+          "mse_wait_min2": 21754.61,
+          "mae_surge_wait_min": 220.37,
+          "bias_min": 14.81
+        }
+      ]
+    },
+    "analytical_queueing_erlang_c_a_r": {
+      "empirical_train_rates": {
+        "lambda_per_hour": 12.318,
+        "mu_per_hour_per_bed": 0.486,
+        "estimated_patience_min": 588.2,
+        "empirical_lwbs_rate": 0.0965,
+        "empirical_mean_wait_min": 56.74
+      },
+      "erlang_c_normal_load": {
+        "rho": 0.9052,
+        "stable": true,
+        "p_wait": 0.5065,
+        "wq_min": 23.55,
+        "w_total_min": 147.01
+      },
+      "erlang_c_surge_1.6x": {
+        "rho": 1.4483,
+        "stable": false,
+        "p_wait": 1.0,
+        "wq_min": Infinity,
+        "w_total_min": Infinity
+      },
+      "erlang_a_normal_load": {
+        "offered_rho": 0.9052,
+        "p_wait": 0.4194,
+        "p_abandon_lwbs": 0.0185,
+        "lq_mean_queue": 2.231,
+        "asa_wait_min": 10.87,
+        "expected_system_time_all_arrivals_min": 132.04,
+        "expected_total_los_served_min": 134.32,
+        "unconditional_wait_plus_service_min": 134.32
+      },
+      "erlang_a_surge_1.6x": {
+        "offered_rho": 1.4483,
+        "p_wait": 1.0,
+        "p_abandon_lwbs": 0.3095,
+        "lq_mean_queue": 59.808,
+        "asa_wait_min": 182.07,
+        "expected_system_time_all_arrivals_min": 267.31,
+        "expected_total_los_served_min": 305.52,
+        "unconditional_wait_plus_service_min": 305.52
+      },
+      "erlang_r_diurnal_mol": {
+        "p_reenter": 0.4,
+        "mu_per_hour": 0.8748370201892091,
+        "delta_per_hour": 0.9,
+        "qos_beta": 1.0,
+        "peak_offered_load_R1": 31.89,
+        "trough_offered_load_R1": 15.05,
+        "mean_content_lab_load_R2": 9.12,
+        "peak_qed_staffing_s": 38,
+        "trough_qed_staffing_s": 19,
+        "hourly_R1": [
+          19.61,
+          17.79,
+          16.38,
+          15.43,
+          15.05,
+          15.22,
+          15.96,
+          17.22,
+          18.9,
+          20.89,
+          23.06,
+          25.26,
+          27.32,
+          29.15,
+          30.55,
+          31.51,
+          31.89,
+          31.72,
+          30.97,
+          29.71,
+          28.04,
+          26.04,
+          23.88,
+          21.68
+        ],
+        "hourly_qed_staffing": [
+          25,
+          23,
+          21,
+          20,
+          19,
+          20,
+          20,
+          22,
+          24,
+          26,
+          28,
+          31,
+          33,
+          35,
+          37,
+          38,
+          38,
+          38,
+          37,
+          36,
+          34,
+          32,
+          29,
+          27
+        ]
+      }
+    },
+    "classical_clinical_and_biostat_track_a": [
+      {
+        "model": "NEWS2_RCP2017_Bedside",
+        "family": "ClinicalScore",
+        "mode": "native",
+        "auroc": 0.3194,
+        "pr_auc": 0.8324,
+        "brier": 0.1275,
+        "aa_decision_score": 87.53,
+        "mae_los_min": 195.1,
+        "rmse_los_min": 268.52
+      },
+      {
+        "model": "ESI_5Level_TriageOnly",
+        "family": "ClinicalScore",
+        "mode": "native",
+        "auroc": 0.4833,
+        "pr_auc": 0.8749,
+        "brier": 0.1282,
+        "aa_decision_score": 87.49,
+        "mae_los_min": 203.38,
+        "rmse_los_min": 270.5
+      },
+      {
+        "model": "Log_Gamma_GLM",
+        "family": "ClassicalBiostat",
+        "mode": "native",
+        "auroc": 0.5333,
+        "pr_auc": 0.9019,
+        "brier": 0.1731,
+        "aa_decision_score": 79.15,
+        "mae_los_min": 279.81,
+        "rmse_los_min": 468.96
+      },
+      {
+        "model": "Spline_Gamma_GAM",
+        "family": "ClassicalBiostat",
+        "mode": "native",
+        "auroc": 0.5722,
+        "pr_auc": 0.9217,
+        "brier": 0.1753,
+        "aa_decision_score": 80.26,
+        "mae_los_min": 330.96,
+        "rmse_los_min": 464.97
+      },
+      {
+        "model": "FineGray_CompetingRisks",
+        "family": "ClassicalBiostat",
+        "mode": "native",
+        "auroc": 0.5056,
+        "pr_auc": 0.9037,
+        "brier": 0.1424,
+        "aa_decision_score": 83.12,
+        "mae_los_min": 279.81,
+        "rmse_los_min": 468.96
+      }
+    ],
+    "multivariate_var_and_tsfm_track_b": {
+      "n_test_hours": 217,
+      "var_multivariate": {
+        "selected_lag_order_aic": 5,
+        "mae_wait_min": 15.0,
+        "rmse_wait_min": 29.97
+      },
+      "timesfm_3_0": {
+        "implementation_mode": "fallback",
+        "mae_wait_min": 13.2,
+        "rmse_wait_min": 29.24,
+        "p10_p90_empirical_coverage": 0.9263,
+        "p10_p90_mean_width_min": 53.81
+      },
+      "chronos_2": {
+        "implementation_mode": "fallback",
+        "mae_wait_min": 15.0,
+        "rmse_wait_min": 29.97,
+        "p10_p90_empirical_coverage": 0.8618,
+        "p10_p90_mean_width_min": 42.85
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+model,axis,subgroup,n,prevalence_gt4h,auroc,ece_15bin,aa_decision_score,fnr_gt4h,high_conf_error_rate
+Log_Gamma_GLM,ESI_Acuity,ESI_2,76,0.4079,0.5842,0.1596,66.17,0.9032,0.1053
+Log_Gamma_GLM,ESI_Acuity,ESI_3,148,0.1554,0.5732,0.0599,85.18,1.0,0.1149
+Log_Gamma_GLM,ESI_Acuity,ESI_4,58,0.0,,0.0558,99.75,,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_5,15,0.0,,0.027,99.95,,0.0
+Log_Gamma_GLM,ESI_Acuity,ESI_MISSING,10,0.1,0.6667,0.1359,89.97,1.0,0.1
+Log_Gamma_GLM,Sex,F,155,0.1742,0.6849,0.0542,84.08,0.8889,0.0839
+Log_Gamma_GLM,Sex,M,159,0.195,0.8029,0.085,84.1,0.9032,0.0818
+Log_Gamma_GLM,Arrival_Transport,AMBULANCE,104,0.25,0.7308,0.0933,79.94,0.7692,0.0769
+Log_Gamma_GLM,Arrival_Transport,UNKNOWN,11,0.0909,0.8,0.174,91.63,1.0,0.0
+Log_Gamma_GLM,Arrival_Transport,WALK IN,199,0.1558,0.7337,0.0467,85.84,1.0,0.0905
+Log_Gamma_GLM,Vitals_Completeness,CompleteVitals,304,0.1875,0.7498,0.0559,83.9,0.8947,0.0822
+Log_Gamma_GLM,Vitals_Completeness,MissingVitals,10,0.1,0.6667,0.1359,89.97,1.0,0.1
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_2,76,0.4079,0.4806,0.1178,57.55,0.129,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_3,148,0.1554,0.6143,0.3562,55.75,0.1739,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_4,58,0.0,,0.4927,66.29,,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_5,15,0.0,,0.4813,81.74,,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_MISSING,10,0.1,0.0,0.4171,41.45,1.0,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,F,155,0.1742,0.6367,0.338,58.84,0.1111,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,M,159,0.195,0.6807,0.3142,59.13,0.1935,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,AMBULANCE,104,0.25,0.6967,0.2656,59.93,0.0769,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,UNKNOWN,11,0.0909,0.7,0.3975,69.84,1.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,WALK IN,199,0.1558,0.6282,0.3536,57.89,0.1935,0.0
+OpenJev_Qwen3_4B_Pointer,Vitals_Completeness,CompleteVitals,304,0.1875,0.6776,0.323,59.56,0.1404,0.0
+OpenJev_Qwen3_4B_Pointer,Vitals_Completeness,MissingVitals,10,0.1,0.0,0.4171,41.45,1.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_2,76,0.4079,0.4824,0.1173,57.56,0.129,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_3,148,0.1554,0.6094,0.3559,55.76,0.1739,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_4,58,0.0,,0.4926,66.3,,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_5,15,0.0,,0.4813,81.74,,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_MISSING,10,0.1,0.0,0.4167,41.47,1.0,0.0
+Liquid_d1_2_Ultra,Sex,F,155,0.1742,0.6357,0.3377,58.84,0.1111,0.0
+Liquid_d1_2_Ultra,Sex,M,159,0.195,0.6794,0.314,59.14,0.1935,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,AMBULANCE,104,0.25,0.6933,0.2652,59.93,0.0769,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,UNKNOWN,11,0.0909,0.7,0.3974,69.84,1.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,WALK IN,199,0.1558,0.6271,0.3533,57.9,0.1935,0.0
+Liquid_d1_2_Ultra,Vitals_Completeness,CompleteVitals,304,0.1875,0.6768,0.3227,59.57,0.1404,0.0
+Liquid_d1_2_Ultra,Vitals_Completeness,MissingVitals,10,0.1,0.0,0.4167,41.47,1.0,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_2,76,0.4079,0.4409,0.2748,62.1,0.9032,0.2105
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_3,148,0.1554,0.6654,0.0678,85.45,1.0,0.0676
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_4,58,0.0,,0.0692,99.55,,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_5,15,0.0,,0.0479,99.77,,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_MISSING,10,0.1,0.1111,0.2323,88.42,1.0,0.1
+Hybrid_Sys1_CQR_MDP,Sex,F,155,0.1742,0.6858,0.0821,83.02,0.9259,0.0839
+Hybrid_Sys1_CQR_MDP,Sex,M,159,0.195,0.7092,0.1,82.58,0.9677,0.0881
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,AMBULANCE,104,0.25,0.6568,0.104,76.73,0.9615,0.0962
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,UNKNOWN,11,0.0909,0.8,0.1423,91.06,1.0,0.0909
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,WALK IN,199,0.1558,0.688,0.0711,85.52,0.9355,0.0804
+Hybrid_Sys1_CQR_MDP,Vitals_Completeness,CompleteVitals,304,0.1875,0.7026,0.0542,82.62,0.9474,0.0855
+Hybrid_Sys1_CQR_MDP,Vitals_Completeness,MissingVitals,10,0.1,0.1111,0.2323,88.42,1.0,0.1

@@ -1,0 +1,8 @@
+cohort,n_visits,model,mode,auroc,pr_auc,brier,ece_15bin,aa_decision_score,all_pass_visit_acc,mae_los_min,rmse_los_min,mean_latency_ms,p95_latency_ms
+CDC_NHAMCS_2022_ED,100,CatBoost_NativeText,trained_baseline,0.7042,0.6481,0.2237,0.103,69.82,0.29,212.09,558.3,,
+CDC_NHAMCS_2022_ED,100,XGBoost_AFT,trained_baseline,0.6089,0.6237,0.237,0.1474,68.15,,204.17,577.36,,
+CDC_NHAMCS_2022_ED,100,Log_Gamma_GLM,trained_baseline,0.581,0.5503,0.2541,0.1524,64.79,,222.81,568.6,,
+CDC_NHAMCS_2022_ED,100,LightGBM_Gamma,trained_baseline,0.5774,0.5723,0.2542,0.1707,64.79,0.27,218.03,564.67,,
+CDC_NHAMCS_2022_ED,100,Ollama_MedGemma_4B,live_ollama,0.5372,0.4695,0.3079,0.244,60.1,0.27,227.44,575.54,3987.0,4185.0
+CDC_NHAMCS_2022_ED,100,NEWS2_RCP2017_Bedside,trained_baseline,0.5053,0.4587,0.2538,0.0796,64.81,,224.01,580.22,,
+CDC_NHAMCS_2022_ED,100,Ollama_SLMJev_1.7B,live_ollama,0.4826,0.4435,0.3231,0.2689,61.34,0.07,219.14,599.15,2762.0,2952.1

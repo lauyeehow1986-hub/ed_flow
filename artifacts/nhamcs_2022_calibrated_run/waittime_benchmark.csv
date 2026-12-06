@@ -1,0 +1,7 @@
+model,auroc_wait_gt_60m,pr_auc_wait_gt_60m,brier_raw,brier_cal,ece_15bin_cal,aa_decision_score,mae_wait_min,rmse_wait_min
+CatBoost_NativeText,0.6138,0.2131,0.1188,0.1227,0.0489,86.63,35.38,64.2
+XGBoost_Gamma,0.5785,0.1812,0.123,0.1242,0.0575,86.67,32.44,64.59
+LightGBM_Gamma,0.5643,0.1811,0.1244,0.1237,0.0502,86.7,31.44,64.36
+NEWS2_RCP2017_Bedside,0.5124,0.1425,0.121,0.1225,0.033,86.87,36.26,64.66
+Log_Gamma_GLM,0.5,0.1402,0.121,0.1217,0.0337,86.91,32.4,72.14
+ESI_5Level_TriageOnly,0.4597,0.1306,0.1224,0.1235,0.0553,86.82,36.36,64.92

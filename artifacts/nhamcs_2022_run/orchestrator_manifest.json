@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "seed": 42,
+  "shared_cohort": "data\\processed\\nhamcs_2022_ed\\nhamcs_2022_benchmark_features.parquet",
+  "stage2_execution_mode": "full_03_models_benchmark",
+  "merge_stats": {
+    "n_val_merged": 2362,
+    "n_test_merged": 1658,
+    "n_unified_track_a_models": 32,
+    "merged_dir": "artifacts\\nhamcs_2022_run\\merged_predictions"
+  },
+  "unified_leaderboard_csv": "artifacts\\nhamcs_2022_run\\tripod_report\\benchmark_summary.csv",
+  "unified_report_md": "artifacts\\nhamcs_2022_run\\tripod_report\\tripod_ai_report.md",
+  "figures": [
+    "calibration_curves.png",
+    "decision_curves.png",
+    "error_by_congestion_decile.png",
+    "pareto_latency_vs_decision_score.png"
+  ]
+}

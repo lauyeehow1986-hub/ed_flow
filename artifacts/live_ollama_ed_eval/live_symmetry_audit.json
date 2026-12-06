@@ -1,0 +1,66 @@
+{
+  "mimic_demo_n10": [
+    {
+      "model_id": "ollama-slmjev-1.7b",
+      "mechanism": "qwen3_1.7b_ollama_structured",
+      "n_visits_audited": 10,
+      "aa_symmetry_score_0_100": 66.67,
+      "noul_negation_flip_rate": 0.9,
+      "choice_reversal_flip_rate": 0.1,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.6449,
+      "mean_abs_dp_choice_reversal": 0.085,
+      "mean_abs_dp_key_shuffle": 0.0249,
+      "max_cross_question_batch_drift": 0.849,
+      "mean_cross_question_batch_drift": 0.3179
+    },
+    {
+      "model_id": "ollama-medgemma-4b",
+      "mechanism": "medgemma_4b_ollama_structured",
+      "n_visits_audited": 10,
+      "aa_symmetry_score_0_100": 66.67,
+      "noul_negation_flip_rate": 0.1,
+      "choice_reversal_flip_rate": 0.5,
+      "json_key_shuffle_flip_rate": 0.4,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.25,
+      "mean_abs_dp_choice_reversal": 0.47889,
+      "mean_abs_dp_key_shuffle": 0.2,
+      "max_cross_question_batch_drift": 0.0,
+      "mean_cross_question_batch_drift": 0.0
+    }
+  ],
+  "nhamcs_2022_n12": [
+    {
+      "model_id": "ollama-slmjev-1.7b",
+      "mechanism": "qwen3_1.7b_ollama_structured",
+      "n_visits_audited": 12,
+      "aa_symmetry_score_0_100": 63.89,
+      "noul_negation_flip_rate": 1.0,
+      "choice_reversal_flip_rate": 0.0833,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.71242,
+      "mean_abs_dp_choice_reversal": 0.075,
+      "mean_abs_dp_key_shuffle": 0.04167,
+      "max_cross_question_batch_drift": 0.7,
+      "mean_cross_question_batch_drift": 0.1475
+    },
+    {
+      "model_id": "ollama-medgemma-4b",
+      "mechanism": "medgemma_4b_ollama_structured",
+      "n_visits_audited": 12,
+      "aa_symmetry_score_0_100": 72.22,
+      "noul_negation_flip_rate": 0.0833,
+      "choice_reversal_flip_rate": 0.6667,
+      "json_key_shuffle_flip_rate": 0.0833,
+      "repeat_call_nondeterminism_rate": 0.0833,
+      "mean_abs_dp_negation": 0.25833,
+      "mean_abs_dp_choice_reversal": 0.60667,
+      "mean_abs_dp_key_shuffle": 0.04167,
+      "max_cross_question_batch_drift": 0.5,
+      "mean_cross_question_batch_drift": 0.04167
+    }
+  ]
+}

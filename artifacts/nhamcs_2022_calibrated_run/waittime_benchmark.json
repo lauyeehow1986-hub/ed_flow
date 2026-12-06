@@ -1,0 +1,80 @@
+{
+  "n_valid_waittime_total": 13083,
+  "split_counts": {
+    "train": 9885,
+    "val": 1864,
+    "test": 1334
+  },
+  "threshold_minutes": 60.0,
+  "test_wait_gt_60m_prevalence": 0.1402,
+  "test_mean_wait_min": 33.15,
+  "test_median_wait_min": 12.0,
+  "leaderboard": [
+    {
+      "model": "NEWS2_RCP2017_Bedside",
+      "auroc_wait_gt_60m": 0.5124,
+      "pr_auc_wait_gt_60m": 0.1425,
+      "brier_raw": 0.121,
+      "brier_cal": 0.1225,
+      "ece_15bin_cal": 0.033,
+      "aa_decision_score": 86.87,
+      "mae_wait_min": 36.26,
+      "rmse_wait_min": 64.66
+    },
+    {
+      "model": "ESI_5Level_TriageOnly",
+      "auroc_wait_gt_60m": 0.4597,
+      "pr_auc_wait_gt_60m": 0.1306,
+      "brier_raw": 0.1224,
+      "brier_cal": 0.1235,
+      "ece_15bin_cal": 0.0553,
+      "aa_decision_score": 86.82,
+      "mae_wait_min": 36.36,
+      "rmse_wait_min": 64.92
+    },
+    {
+      "model": "Log_Gamma_GLM",
+      "auroc_wait_gt_60m": 0.5,
+      "pr_auc_wait_gt_60m": 0.1402,
+      "brier_raw": 0.121,
+      "brier_cal": 0.1217,
+      "ece_15bin_cal": 0.0337,
+      "aa_decision_score": 86.91,
+      "mae_wait_min": 32.4,
+      "rmse_wait_min": 72.14
+    },
+    {
+      "model": "LightGBM_Gamma",
+      "auroc_wait_gt_60m": 0.5643,
+      "pr_auc_wait_gt_60m": 0.1811,
+      "brier_raw": 0.1244,
+      "brier_cal": 0.1237,
+      "ece_15bin_cal": 0.0502,
+      "aa_decision_score": 86.7,
+      "mae_wait_min": 31.44,
+      "rmse_wait_min": 64.36
+    },
+    {
+      "model": "XGBoost_Gamma",
+      "auroc_wait_gt_60m": 0.5785,
+      "pr_auc_wait_gt_60m": 0.1812,
+      "brier_raw": 0.123,
+      "brier_cal": 0.1242,
+      "ece_15bin_cal": 0.0575,
+      "aa_decision_score": 86.67,
+      "mae_wait_min": 32.44,
+      "rmse_wait_min": 64.59
+    },
+    {
+      "model": "CatBoost_NativeText",
+      "auroc_wait_gt_60m": 0.6138,
+      "pr_auc_wait_gt_60m": 0.2131,
+      "brier_raw": 0.1188,
+      "brier_cal": 0.1227,
+      "ece_15bin_cal": 0.0489,
+      "aa_decision_score": 86.63,
+      "mae_wait_min": 35.38,
+      "rmse_wait_min": 64.2
+    }
+  ]
+}

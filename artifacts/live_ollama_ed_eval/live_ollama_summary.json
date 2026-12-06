@@ -1,0 +1,404 @@
+{
+  "status": "ok",
+  "models": [
+    "slmjev-judge-p5:latest",
+    "alibayram/medgemma:4b"
+  ],
+  "mimic_demo_n": 41,
+  "nhamcs_counts": {
+    "slmjev": 100,
+    "medgemma": 100
+  },
+  "mimic_head_to_head": [
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "XGBoost_AFT",
+      "mode": "trained_baseline",
+      "auroc": 0.75,
+      "pr_auc": 0.9581,
+      "brier": 0.1711,
+      "ece_15bin": 0.2265,
+      "aa_decision_score": 81.69,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 270.54,
+      "rmse_los_min": 358.1,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "Ollama_SLMJev_1.7B",
+      "mode": "live_ollama",
+      "auroc": 0.6194,
+      "pr_auc": 0.91,
+      "brier": 0.639,
+      "ece_15bin": 0.7303,
+      "aa_decision_score": 24.15,
+      "all_pass_visit_acc": 0.0,
+      "mae_los_min": 289.07,
+      "rmse_los_min": 384.59,
+      "mean_latency_ms": 2749.8,
+      "p95_latency_ms": 3066.8
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "Log_Gamma_GLM",
+      "mode": "trained_baseline",
+      "auroc": 0.5333,
+      "pr_auc": 0.9019,
+      "brier": 0.1731,
+      "ece_15bin": 0.2018,
+      "aa_decision_score": 79.15,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 279.81,
+      "rmse_los_min": 468.96,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "CatBoost_NativeText",
+      "mode": "trained_baseline",
+      "auroc": 0.5278,
+      "pr_auc": 0.8645,
+      "brier": 0.4677,
+      "ece_15bin": 0.5201,
+      "aa_decision_score": 47.35,
+      "all_pass_visit_acc": 0.2683,
+      "mae_los_min": 281.05,
+      "rmse_los_min": 390.25,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "LightGBM_Gamma",
+      "mode": "trained_baseline",
+      "auroc": 0.4667,
+      "pr_auc": 0.8819,
+      "brier": 0.2052,
+      "ece_15bin": 0.206,
+      "aa_decision_score": 76.33,
+      "all_pass_visit_acc": 0.3415,
+      "mae_los_min": 281.47,
+      "rmse_los_min": 377.43,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "Ollama_MedGemma_4B",
+      "mode": "live_ollama",
+      "auroc": 0.4444,
+      "pr_auc": 0.8663,
+      "brier": 0.1723,
+      "ece_15bin": 0.1768,
+      "aa_decision_score": 80.41,
+      "all_pass_visit_acc": 0.1951,
+      "mae_los_min": 237.61,
+      "rmse_los_min": 343.78,
+      "mean_latency_ms": 3872.5,
+      "p95_latency_ms": 4000.1
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "n_visits": 41,
+      "model": "NEWS2_RCP2017_Bedside",
+      "mode": "trained_baseline",
+      "auroc": 0.3194,
+      "pr_auc": 0.8324,
+      "brier": 0.1275,
+      "ece_15bin": 0.1315,
+      "aa_decision_score": 87.53,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 195.1,
+      "rmse_los_min": 268.52,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    }
+  ],
+  "nhamcs_head_to_head": [
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "CatBoost_NativeText",
+      "mode": "trained_baseline",
+      "auroc": 0.7042,
+      "pr_auc": 0.6481,
+      "brier": 0.2237,
+      "ece_15bin": 0.103,
+      "aa_decision_score": 69.82,
+      "all_pass_visit_acc": 0.29,
+      "mae_los_min": 212.09,
+      "rmse_los_min": 558.3,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "XGBoost_AFT",
+      "mode": "trained_baseline",
+      "auroc": 0.6089,
+      "pr_auc": 0.6237,
+      "brier": 0.237,
+      "ece_15bin": 0.1474,
+      "aa_decision_score": 68.15,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 204.17,
+      "rmse_los_min": 577.36,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "Log_Gamma_GLM",
+      "mode": "trained_baseline",
+      "auroc": 0.581,
+      "pr_auc": 0.5503,
+      "brier": 0.2541,
+      "ece_15bin": 0.1524,
+      "aa_decision_score": 64.79,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 222.81,
+      "rmse_los_min": 568.6,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "LightGBM_Gamma",
+      "mode": "trained_baseline",
+      "auroc": 0.5774,
+      "pr_auc": 0.5723,
+      "brier": 0.2542,
+      "ece_15bin": 0.1707,
+      "aa_decision_score": 64.79,
+      "all_pass_visit_acc": 0.27,
+      "mae_los_min": 218.03,
+      "rmse_los_min": 564.67,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "Ollama_MedGemma_4B",
+      "mode": "live_ollama",
+      "auroc": 0.5372,
+      "pr_auc": 0.4695,
+      "brier": 0.3079,
+      "ece_15bin": 0.244,
+      "aa_decision_score": 60.1,
+      "all_pass_visit_acc": 0.27,
+      "mae_los_min": 227.44,
+      "rmse_los_min": 575.54,
+      "mean_latency_ms": 3987.0,
+      "p95_latency_ms": 4185.0
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "NEWS2_RCP2017_Bedside",
+      "mode": "trained_baseline",
+      "auroc": 0.5053,
+      "pr_auc": 0.4587,
+      "brier": 0.2538,
+      "ece_15bin": 0.0796,
+      "aa_decision_score": 64.81,
+      "all_pass_visit_acc": NaN,
+      "mae_los_min": 224.01,
+      "rmse_los_min": 580.22,
+      "mean_latency_ms": NaN,
+      "p95_latency_ms": NaN
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022_ED",
+      "n_visits": 100,
+      "model": "Ollama_SLMJev_1.7B",
+      "mode": "live_ollama",
+      "auroc": 0.4826,
+      "pr_auc": 0.4435,
+      "brier": 0.3231,
+      "ece_15bin": 0.2689,
+      "aa_decision_score": 61.34,
+      "all_pass_visit_acc": 0.07,
+      "mae_los_min": 219.14,
+      "rmse_los_min": 599.15,
+      "mean_latency_ms": 2762.0,
+      "p95_latency_ms": 2952.1
+    }
+  ],
+  "delong_tests": {
+    "mimic_demo": {
+      "Ollama_SLMJev_1.7B": {
+        "vs_CatBoost_NativeText": {
+          "auc_a": 0.5278,
+          "auc_b": 0.6194,
+          "diff_b_minus_a": 0.0917,
+          "z_stat": 0.595,
+          "p_value": 0.551875
+        },
+        "vs_Log_Gamma_GLM": {
+          "auc_a": 0.5333,
+          "auc_b": 0.6194,
+          "diff_b_minus_a": 0.0861,
+          "z_stat": 0.5921,
+          "p_value": 0.553801
+        },
+        "vs_NEWS2_RCP2017_Bedside": {
+          "auc_a": 0.3194,
+          "auc_b": 0.6194,
+          "diff_b_minus_a": 0.3,
+          "z_stat": 1.6214,
+          "p_value": 0.104924
+        }
+      },
+      "Ollama_MedGemma_4B": {
+        "vs_CatBoost_NativeText": {
+          "auc_a": 0.5278,
+          "auc_b": 0.4444,
+          "diff_b_minus_a": -0.0833,
+          "z_stat": -0.4472,
+          "p_value": 0.654717
+        },
+        "vs_Log_Gamma_GLM": {
+          "auc_a": 0.5333,
+          "auc_b": 0.4444,
+          "diff_b_minus_a": -0.0889,
+          "z_stat": -0.5683,
+          "p_value": 0.569807
+        },
+        "vs_NEWS2_RCP2017_Bedside": {
+          "auc_a": 0.3194,
+          "auc_b": 0.4444,
+          "diff_b_minus_a": 0.125,
+          "z_stat": 0.8503,
+          "p_value": 0.395186
+        }
+      }
+    },
+    "nhamcs_2022": {
+      "Ollama_SLMJev_1.7B": {
+        "vs_CatBoost_NativeText": {
+          "auc_a": 0.7042,
+          "auc_b": 0.4826,
+          "diff_b_minus_a": -0.2216,
+          "z_stat": -2.8087,
+          "p_value": 0.004975
+        },
+        "vs_Log_Gamma_GLM": {
+          "auc_a": 0.581,
+          "auc_b": 0.4826,
+          "diff_b_minus_a": -0.0984,
+          "z_stat": -1.0881,
+          "p_value": 0.276537
+        },
+        "vs_NEWS2_RCP2017_Bedside": {
+          "auc_a": 0.5053,
+          "auc_b": 0.4826,
+          "diff_b_minus_a": -0.0226,
+          "z_stat": -0.3059,
+          "p_value": 0.759645
+        }
+      },
+      "Ollama_MedGemma_4B": {
+        "vs_CatBoost_NativeText": {
+          "auc_a": 0.7042,
+          "auc_b": 0.5372,
+          "diff_b_minus_a": -0.1671,
+          "z_stat": -2.6122,
+          "p_value": 0.008995
+        },
+        "vs_Log_Gamma_GLM": {
+          "auc_a": 0.581,
+          "auc_b": 0.5372,
+          "diff_b_minus_a": -0.0438,
+          "z_stat": -0.6255,
+          "p_value": 0.531636
+        },
+        "vs_NEWS2_RCP2017_Bedside": {
+          "auc_a": 0.5053,
+          "auc_b": 0.5372,
+          "diff_b_minus_a": 0.0319,
+          "z_stat": 0.4371,
+          "p_value": 0.662015
+        }
+      }
+    }
+  },
+  "live_symmetry_audits": {
+    "mimic_demo_n10": [
+      {
+        "model_id": "ollama-slmjev-1.7b",
+        "mechanism": "qwen3_1.7b_ollama_structured",
+        "n_visits_audited": 10,
+        "aa_symmetry_score_0_100": 66.67,
+        "noul_negation_flip_rate": 0.9,
+        "choice_reversal_flip_rate": 0.1,
+        "json_key_shuffle_flip_rate": 0.0,
+        "repeat_call_nondeterminism_rate": 0.0,
+        "mean_abs_dp_negation": 0.6449,
+        "mean_abs_dp_choice_reversal": 0.085,
+        "mean_abs_dp_key_shuffle": 0.0249,
+        "max_cross_question_batch_drift": 0.849,
+        "mean_cross_question_batch_drift": 0.3179
+      },
+      {
+        "model_id": "ollama-medgemma-4b",
+        "mechanism": "medgemma_4b_ollama_structured",
+        "n_visits_audited": 10,
+        "aa_symmetry_score_0_100": 66.67,
+        "noul_negation_flip_rate": 0.1,
+        "choice_reversal_flip_rate": 0.5,
+        "json_key_shuffle_flip_rate": 0.4,
+        "repeat_call_nondeterminism_rate": 0.0,
+        "mean_abs_dp_negation": 0.25,
+        "mean_abs_dp_choice_reversal": 0.47889,
+        "mean_abs_dp_key_shuffle": 0.2,
+        "max_cross_question_batch_drift": 0.0,
+        "mean_cross_question_batch_drift": 0.0
+      }
+    ],
+    "nhamcs_2022_n12": [
+      {
+        "model_id": "ollama-slmjev-1.7b",
+        "mechanism": "qwen3_1.7b_ollama_structured",
+        "n_visits_audited": 12,
+        "aa_symmetry_score_0_100": 63.89,
+        "noul_negation_flip_rate": 1.0,
+        "choice_reversal_flip_rate": 0.0833,
+        "json_key_shuffle_flip_rate": 0.0,
+        "repeat_call_nondeterminism_rate": 0.0,
+        "mean_abs_dp_negation": 0.71242,
+        "mean_abs_dp_choice_reversal": 0.075,
+        "mean_abs_dp_key_shuffle": 0.04167,
+        "max_cross_question_batch_drift": 0.7,
+        "mean_cross_question_batch_drift": 0.1475
+      },
+      {
+        "model_id": "ollama-medgemma-4b",
+        "mechanism": "medgemma_4b_ollama_structured",
+        "n_visits_audited": 12,
+        "aa_symmetry_score_0_100": 72.22,
+        "noul_negation_flip_rate": 0.0833,
+        "choice_reversal_flip_rate": 0.6667,
+        "json_key_shuffle_flip_rate": 0.0833,
+        "repeat_call_nondeterminism_rate": 0.0833,
+        "mean_abs_dp_negation": 0.25833,
+        "mean_abs_dp_choice_reversal": 0.60667,
+        "mean_abs_dp_key_shuffle": 0.04167,
+        "max_cross_question_batch_drift": 0.5,
+        "mean_cross_question_batch_drift": 0.04167
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+method,nominal_coverage,empirical_coverage_all,mean_width_min_all,empirical_coverage_surge_d10,mean_width_min_surge_d10
+MAPIE_CQR (mapie_v1_CQR),0.9,0.9138,1024.46,0.9207,982.32
+Native_p10_p90 (Liquid_d1_2B_Open),0.8,0.4735,289.89,0.3415,348.21
+Native_p10_p90 (Liquid_d1_2_Ultra),0.8,0.4753,288.37,0.3415,345.91

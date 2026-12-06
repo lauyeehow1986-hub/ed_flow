@@ -1,0 +1,29 @@
+# Python / Node / Tool caches
+.venv/
+mcp_app/node_modules/
+catboost_info/
+.pytest_cache/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+mlflow.db
+
+# Raw & processed clinical datasets and large binary artifacts
+# Never commit PhysioNet MIMIC-IV-ED, CDC NHAMCS raw files, or local caches
+data/
+*.sqlite
+*.db
+*.parquet
+*.dta
+*.zip
+*.csv.gz
+
+# Machine-local IDE MCP configuration
+.agents/mcp_config.json
+
+# Heavy intermediate benchmark run outputs (keep summary reports, CSVs, JSONs, and PNGs)
+artifacts/**/00_shared_cohort/
+artifacts/**/02b_traditional/
+artifacts/**/03_ml_sys1/
+artifacts/**/merged_predictions/

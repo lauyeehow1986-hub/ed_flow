@@ -1,0 +1,29 @@
+model,axis,subgroup,n,prevalence_gt4h,auroc,ece_15bin,aa_decision_score,fnr_gt4h,high_conf_error_rate
+Log_Gamma_GLM,ESI_Acuity,ESI_2,21,0.8571,0.4815,0.2161,83.16,0.0556,0.0952
+Log_Gamma_GLM,ESI_Acuity,ESI_3,15,0.9333,0.5714,0.2581,82.01,0.1429,0.0
+Log_Gamma_GLM,Sex,F,30,0.8333,0.464,0.277,72.46,0.2,0.1
+Log_Gamma_GLM,Sex,M,11,1.0,,0.2067,97.08,0.0,0.0
+Log_Gamma_GLM,Arrival_Transport,AMBULANCE,24,0.8333,0.6875,0.1424,80.29,0.1,0.0417
+Log_Gamma_GLM,Arrival_Transport,WALK IN,16,0.9375,0.0667,0.3509,81.71,0.1333,0.0625
+Log_Gamma_GLM,Vitals_Completeness,CompleteVitals,37,0.8919,0.4924,0.2245,83.06,0.0909,0.0541
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_2,21,0.8571,0.5,0.0579,86.57,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,ESI_Acuity,ESI_3,15,0.9333,0.5,0.1341,92.66,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,F,30,0.8333,0.5,0.0341,84.66,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Sex,M,11,1.0,,0.2008,97.98,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,AMBULANCE,24,0.8333,0.5,0.0341,84.66,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Arrival_Transport,WALK IN,16,0.9375,0.5,0.1383,92.99,0.0,0.0
+OpenJev_Qwen3_4B_Pointer,Vitals_Completeness,CompleteVitals,37,0.8919,0.5,0.0927,89.34,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_2,21,0.8571,0.5,0.0579,86.57,0.0,0.0
+Liquid_d1_2_Ultra,ESI_Acuity,ESI_3,15,0.9333,0.5,0.1341,92.66,0.0,0.0
+Liquid_d1_2_Ultra,Sex,F,30,0.8333,0.5,0.0341,84.66,0.0,0.0
+Liquid_d1_2_Ultra,Sex,M,11,1.0,,0.2008,97.98,0.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,AMBULANCE,24,0.8333,0.5,0.0341,84.66,0.0,0.0
+Liquid_d1_2_Ultra,Arrival_Transport,WALK IN,16,0.9375,0.5,0.1383,92.99,0.0,0.0
+Liquid_d1_2_Ultra,Vitals_Completeness,CompleteVitals,37,0.8919,0.5,0.0927,89.34,0.0,0.0
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_2,21,0.8571,0.7222,0.273,73.96,0.2778,0.0952
+Hybrid_Sys1_CQR_MDP,ESI_Acuity,ESI_3,15,0.9333,0.2143,0.5457,45.22,0.6429,0.4
+Hybrid_Sys1_CQR_MDP,Sex,F,30,0.8333,0.616,0.3655,66.87,0.32,0.2
+Hybrid_Sys1_CQR_MDP,Sex,M,11,1.0,,0.5253,57.68,0.5455,0.1818
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,AMBULANCE,24,0.8333,0.5813,0.3447,67.13,0.35,0.125
+Hybrid_Sys1_CQR_MDP,Arrival_Transport,WALK IN,16,0.9375,0.4667,0.4502,58.18,0.4667,0.3125
+Hybrid_Sys1_CQR_MDP,Vitals_Completeness,CompleteVitals,37,0.8919,0.5682,0.3747,62.97,0.4242,0.2162
