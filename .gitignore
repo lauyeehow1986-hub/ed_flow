@@ -23,6 +23,7 @@ data/
 .agents/mcp_config.json
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *secret*

@@ -238,3 +238,26 @@ def test_download_tier2_physionet_pure_python_httpx_no_wget(tmp_path: Path) -> N
         dl_mod.download_physionet_files("mc-med", tmp_path / "denied", "demo_user", "NEVER_LEAK_PW", client=deny_client)
     assert "DUA" in str(exc.value)
     assert "NEVER_LEAK_PW" not in str(exc.value)
+
+
+def test_dotenv_loader_and_hf_registry_entries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    da = _load_module("decision_adapters", REPO_ROOT / "scripts" / "decision_adapters.py")
+    assert "liquid-d1-omni-600m" in da.DECISION_MODEL_REGISTRY
+    assert "openjev-qwen3.5-2b" in da.DECISION_MODEL_REGISTRY
+
+    fake_scripts = tmp_path / "repo" / "scripts"
+    fake_scripts.mkdir(parents=True)
+    fake_file = fake_scripts / "decision_adapters.py"
+    fake_file.write_text("# stub", encoding="utf-8")
+    (tmp_path / "repo" / ".env").write_text(
+        "# comment\nTYPESAFE_API_KEY='ts_test_123'\nEXISTING_KEY=should_not_override\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(da, "__file__", str(fake_file))
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "empty_home")
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.setenv("EXISTING_KEY", "keep_me")
+
+    da._load_local_dotenv()
+    assert da.os.environ.get("TYPESAFE_API_KEY") == "ts_test_123"
+    assert da.os.environ.get("EXISTING_KEY") == "keep_me"

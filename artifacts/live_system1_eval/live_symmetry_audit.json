@@ -1,0 +1,47 @@
+{
+  "Verdict_1.4_151M_CPU": {
+    "model_id": "verdict-1.4-151m",
+    "mechanism": "modernbert_151m_cpu",
+    "n_visits_audited": 20,
+    "aa_symmetry_score_0_100": 55.0,
+    "noul_negation_flip_rate": 0.95,
+    "choice_reversal_flip_rate": 0.4,
+    "json_key_shuffle_flip_rate": 0.0,
+    "repeat_call_nondeterminism_rate": 0.0,
+    "mean_abs_dp_negation": 0.18058,
+    "mean_abs_dp_choice_reversal": 0.16932,
+    "mean_abs_dp_key_shuffle": 0.05712,
+    "max_cross_question_batch_drift": 0.0,
+    "mean_cross_question_batch_drift": 0.0
+  },
+  "Liquid_d1_omni_600M": {
+    "model_id": "liquid-d1-omni-600m",
+    "mechanism": "lfm25_350m_omni_system1",
+    "n_visits_audited": 20,
+    "aa_symmetry_score_0_100": 55.0,
+    "noul_negation_flip_rate": 1.0,
+    "choice_reversal_flip_rate": 0.25,
+    "json_key_shuffle_flip_rate": 0.1,
+    "repeat_call_nondeterminism_rate": 0.0,
+    "mean_abs_dp_negation": 0.43226,
+    "mean_abs_dp_choice_reversal": 0.19681,
+    "mean_abs_dp_key_shuffle": 0.08501,
+    "max_cross_question_batch_drift": 0.0038,
+    "mean_cross_question_batch_drift": 0.00125
+  },
+  "OpenJev_Qwen3.5_2B_NLI_v5": {
+    "model_id": "openjev-qwen3.5-2b",
+    "mechanism": "qwen35_2b_nli_cross_encoder",
+    "n_visits_audited": 20,
+    "aa_symmetry_score_0_100": 65.0,
+    "noul_negation_flip_rate": 0.55,
+    "choice_reversal_flip_rate": 0.0,
+    "json_key_shuffle_flip_rate": 0.5,
+    "repeat_call_nondeterminism_rate": 0.0,
+    "mean_abs_dp_negation": 0.18902,
+    "mean_abs_dp_choice_reversal": 0.0,
+    "mean_abs_dp_key_shuffle": 0.02985,
+    "max_cross_question_batch_drift": 0.0089,
+    "mean_cross_question_batch_drift": 0.00301
+  }
+}

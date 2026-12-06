@@ -10,12 +10,38 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import gc
 import os
 import sqlite3
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Literal
+
+
+def _load_local_dotenv() -> None:
+    """Silently load key=value pairs from repo .env and ~/.env without overwriting existing env vars."""
+    candidates = [Path(__file__).resolve().parent.parent / ".env", Path.home() / ".env"]
+    for env_path in candidates:
+        if not env_path.is_file():
+            continue
+        try:
+            text = env_path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[7:].strip()
+            if "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and val and not os.environ.get(key):
+                os.environ[key] = val
 
 import numpy as np
 
@@ -136,6 +162,24 @@ DECISION_MODEL_REGISTRY: dict[str, DecisionModelSpec] = {
         api_key_env="PERPLEXITY_API_KEY", upstream_model_name="perplexity/pplx-decider-v1.3-27b",
         cost_usd_per_1m_input_tokens=0.012, est_vram_gb=28.0, typical_latency_ms=118.0,
         supports_multimodal=True, mock_ece_scale=1.09, mock_flip_sensitivity=0.0027,
+        mock_batch_coupling=0.002, mock_repeat_jitter=0.0,
+    ),
+    "liquid-d1-omni-600m": DecisionModelSpec(
+        model_id="liquid-d1-omni-600m", display_name="Liquid_d1_omni_600M", protocol="local_hf",
+        mechanism="lfm25_350m_omni_system1", license_type="LFM-1.0", on_prem_phi_safe=True,
+        default_base_url=os.environ.get("LIQUID_D1_OMNI_URL", "hf://LiquidAI/d1-omni-600M"),
+        api_key_env="LIQUID_API_KEY", upstream_model_name="LiquidAI/d1-omni-600M",
+        cost_usd_per_1m_input_tokens=0.0005, est_vram_gb=1.5, typical_latency_ms=25.0,
+        supports_multimodal=True, mock_ece_scale=1.08, mock_flip_sensitivity=0.009,
+        mock_batch_coupling=0.003, mock_repeat_jitter=0.0,
+    ),
+    "openjev-qwen3.5-2b": DecisionModelSpec(
+        model_id="openjev-qwen3.5-2b", display_name="OpenJev_Qwen3.5_2B_NLI_v5", protocol="local_hf",
+        mechanism="qwen35_2b_nli_cross_encoder", license_type="MIT", on_prem_phi_safe=True,
+        default_base_url=os.environ.get("OPENJEV_2B_URL", "hf://AlexWortega/openjev/qwen3.5-2b-nli-v5"),
+        api_key_env="OPENJEV_API_KEY", upstream_model_name="AlexWortega/openjev",
+        cost_usd_per_1m_input_tokens=0.001, est_vram_gb=4.5, typical_latency_ms=45.0,
+        supports_multimodal=False, mock_ece_scale=1.07, mock_flip_sensitivity=0.006,
         mock_batch_coupling=0.002, mock_repeat_jitter=0.0,
     ),
     "baseten-mammoth-27b": DecisionModelSpec(
@@ -347,11 +391,12 @@ class DecisionModelAdapter:
     def __init__(self, model_id: str, mode: Literal["mock", "live"] = "mock", cache: SQLiteDecisionCache | None = None, base_url: str | None = None, timeout_sec: float = 20.0, allow_mock_fallback: bool = False, transport: Any = None) -> None:
         if model_id not in DECISION_MODEL_REGISTRY:
             raise KeyError(f"Unknown decision model_id={model_id!r}")
+        _load_local_dotenv()
         self.spec = DECISION_MODEL_REGISTRY[model_id]
         self.base_url = base_url or self.spec.default_base_url
         self.api_key = os.environ.get(self.spec.api_key_env, "")
         if mode == "live":
-            if self.api_key or _is_local_http_url(self.base_url) or self.spec.protocol in ("local_hf", "local_cpu"):
+            if self.api_key or _is_local_http_url(self.base_url) or self.base_url.startswith("hf://") or self.spec.protocol in ("local_hf", "local_cpu"):
                 self.effective_mode: Literal["mock", "live"] = "live"
             elif allow_mock_fallback:
                 self.effective_mode = "mock"
@@ -365,6 +410,19 @@ class DecisionModelAdapter:
         self.cache = cache
         self.timeout_sec = timeout_sec
         self.transport = transport
+        self._hf_bundle: dict[str, Any] | None = None
+
+    def release_local_model(self) -> None:
+        """Unload cached local HuggingFace weights and clear CUDA VRAM between sequential model runs."""
+        self._hf_bundle = None
+        gc.collect()
+        try:
+            import torch  # type: ignore[import-untyped]
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except Exception:
+            pass
 
     def _call_live_http(self, state: dict[str, Any], questions: dict[str, Any]) -> tuple[dict[str, Any], float]:
         if httpx is None:
@@ -386,16 +444,166 @@ class DecisionModelAdapter:
             data["_server_timing"] = resp.headers.get("server-timing", "")
         return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
 
-    def _call_local_hf(self, state: dict[str, Any], questions: dict[str, Any]) -> tuple[dict[str, Any], float]:
-        t0 = time.perf_counter()
-        try:
-            from transformers import AutoModel  # type: ignore[import-untyped]
+    def _load_local_hf_bundle(self) -> dict[str, Any]:
+        if self._hf_bundle is not None:
+            return self._hf_bundle
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+        import torch  # type: ignore[import-untyped]
+        from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer  # type: ignore[import-untyped]
 
-            model = AutoModel.from_pretrained(self.spec.upstream_model_name, trust_remote_code=True, local_files_only=True)
-            if not hasattr(model, "system_one"):
-                raise RuntimeError(f"Loaded local HF model {self.spec.upstream_model_name} has no `system_one` method; serve via HTTP instead.")
-            data = model.system_one(state=state, questions=questions)
-            return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        mid = self.spec.model_id
+        if mid == "verdict-1.4-151m":
+            from gliclass import GLiClassModel, ZeroShotClassificationPipeline  # type: ignore[import-untyped]
+
+            repo_id = "heman10x/rlcd-modernbert-151m"
+            tok = AutoTokenizer.from_pretrained(repo_id)
+            model = GLiClassModel.from_pretrained(repo_id).to(device).eval()
+            pipe_dev = "cuda:0" if device == "cuda" else "cpu"
+            pipe = ZeroShotClassificationPipeline(model, tok, classification_type="multi-label", device=pipe_dev, progress_bar=False)
+            self._hf_bundle = {"kind": "verdict_gliclass", "pipe": pipe, "tok": tok, "device": device}
+        elif mid in ("liquid-d1-omni-600m", "liquid-d1-2b"):
+            dtype = torch.float32 if device == "cpu" else (torch.float16 if "omni" in mid else torch.bfloat16)
+            model = AutoModel.from_pretrained(self.spec.upstream_model_name, trust_remote_code=True, dtype=dtype).to(device).eval()
+            self._hf_bundle = {"kind": "liquid_system1", "model": model, "device": device}
+        elif mid in ("openjev-qwen3.5-2b", "openjev-qwen3-4b"):
+            subfolder = "qwen3.5-2b-nli-v5" if mid == "openjev-qwen3.5-2b" else os.environ.get("OPENJEV_4B_SUBFOLDER", "qwen3.5-4b-nli-v2")
+            tok = AutoTokenizer.from_pretrained(self.spec.upstream_model_name, subfolder=subfolder)
+            if tok.pad_token is None:
+                tok.pad_token = tok.eos_token
+            tok.padding_side = "right"
+            dtype = torch.float32 if device == "cpu" else torch.bfloat16
+            if mid == "openjev-qwen3.5-2b":
+                model = AutoModelForSequenceClassification.from_pretrained(self.spec.upstream_model_name, subfolder=subfolder, dtype=dtype).to(device).eval()
+            else:
+                model = AutoModelForSequenceClassification.from_pretrained(self.spec.upstream_model_name, subfolder=subfolder, dtype=dtype, device_map="auto", low_cpu_mem_usage=True).eval()
+            tpl = getattr(model.config, "nli_template", None) or "Premise: {premise}\nHypothesis: {hypothesis}"
+            self._hf_bundle = {"kind": "openjev_nli", "model": model, "tok": tok, "template": tpl, "device": device}
+        else:
+            model = AutoModel.from_pretrained(self.spec.upstream_model_name, trust_remote_code=True).to(device).eval()
+            self._hf_bundle = {"kind": "liquid_system1", "model": model, "device": device}
+        return self._hf_bundle
+
+    def _call_local_hf(self, state: dict[str, Any], questions: dict[str, Any]) -> tuple[dict[str, Any], float]:
+        try:
+            import torch  # type: ignore[import-untyped]
+
+            bundle = self._load_local_hf_bundle()
+            t0 = time.perf_counter()
+            kind = bundle["kind"]
+            if kind == "liquid_system1":
+                raw = bundle["model"].system_one(state, questions)
+                ans = dict(raw.get("answers", {}))
+                if "los_severity_band" in ans:
+                    sb = dict(ans["los_severity_band"])
+                    probs = sb.get("probabilities", {})
+                    if isinstance(probs, dict) and probs:
+                        mids = {"0": 75.0, "1": 180.0, "2": 340.0, "3": 560.0}
+                        sb["implied_los_min"] = round(sum(float(probs.get(k, 0.0)) * mids[k] for k in mids), 2)
+                    else:
+                        sb["implied_los_min"] = round(60.0 + 140.0 * float(sb.get("score", 1.5)), 2)
+                    ans["los_severity_band"] = sb
+                data = {
+                    "model": self.spec.upstream_model_name,
+                    "protocol": self.spec.protocol,
+                    "mechanism": self.spec.mechanism,
+                    "answers": ans,
+                    "usage": raw.get("usage", {"input_tokens": 220, "output_tokens": 0}),
+                }
+                return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
+
+            if kind == "verdict_gliclass":
+                pipe = bundle["pipe"]
+                state_str = ", ".join(f"{k}: {v}" for k, v in state.items())
+                answers: dict[str, Any] = {}
+                for q_key, q_spec in questions.items():
+                    q_type = q_spec.get("type", "noul")
+                    if q_type == "noul":
+                        if q_key == "exceeds_4hr_stay":
+                            is_neg = _is_negated_noul_question(q_spec)
+                            pos_lbl = "ED stay is 240 minutes or less" if is_neg else "ED stay exceeds 240 minutes"
+                            neg_lbl = "ED stay exceeds 240 minutes" if is_neg else "ED stay is 240 minutes or less"
+                        else:
+                            pos_lbl = f"Yes: {q_spec.get('instructions', q_key)}"
+                            neg_lbl = f"No: not {q_spec.get('instructions', q_key)}"
+                        res = pipe(state_str, [pos_lbl, neg_lbl], threshold=0.0)[0]
+                        by_lbl = {str(item["label"]): float(item["score"]) for item in res}
+                        sp = max(1e-6, by_lbl.get(pos_lbl, 0.5))
+                        sn = max(1e-6, by_lbl.get(neg_lbl, 0.5))
+                        answers[q_key] = {"type": "noul", "noul": round(float(np.clip(sp / (sp + sn), 0.001, 0.999)), 6)}
+                    elif q_type == "choice":
+                        crit = q_spec.get("criteria", COMPETING_CLASSES)
+                        crit_map = crit if isinstance(crit, dict) else {c: c for c in crit}
+                        lbls = [f"{opt}: {desc}" for opt, desc in crit_map.items()]
+                        lbl_to_opt = {f"{opt}: {desc}": opt for opt, desc in crit_map.items()}
+                        res = pipe(state_str, lbls, threshold=0.0)[0]
+                        raw_scores = {lbl_to_opt[str(item["label"])]: max(1e-6, float(item["score"])) for item in res if str(item["label"]) in lbl_to_opt}
+                        tot = max(1e-9, sum(raw_scores.get(opt, 1e-6) for opt in crit_map))
+                        probs = {opt: round(raw_scores.get(opt, 1e-6) / tot, 6) for opt in crit_map}
+                        top_opt = max(probs, key=probs.get)
+                        answers[q_key] = {"type": "choice", "choice": top_opt, "probabilities": probs}
+                    elif q_type == "score":
+                        crit_list = list(q_spec.get("criteria", ["Under 2 hours", "2 to 4 hours", "4 to 8 hours", "Over 8 hours"]))
+                        res = pipe(state_str, crit_list, threshold=0.0)[0]
+                        by_lbl = {str(item["label"]): max(1e-6, float(item["score"])) for item in res}
+                        raw_p = [by_lbl.get(c, 1e-6) for c in crit_list]
+                        tot = max(1e-9, sum(raw_p))
+                        norm_p = [x / tot for x in raw_p]
+                        mids = [75.0, 180.0, 340.0, 560.0]
+                        exp_score = sum(i * p_i for i, p_i in enumerate(norm_p))
+                        exp_los = sum(mids[min(i, 3)] * p_i for i, p_i in enumerate(norm_p))
+                        answers[q_key] = {"type": "score", "score": round(exp_score, 4), "implied_los_min": round(exp_los, 2)}
+                data = {"model": "heman10x/rlcd-modernbert-151m", "protocol": self.spec.protocol, "mechanism": self.spec.mechanism, "answers": answers, "usage": {"input_tokens": len(bundle["tok"].encode(state_str)), "output_tokens": 0}}
+                return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
+
+            if kind == "openjev_nli":
+                model, tok, tpl = bundle["model"], bundle["tok"], bundle["template"]
+                premise = json.dumps(state, ensure_ascii=False)
+                pair_texts: list[str] = []
+                slices: list[tuple[str, str, list[str]]] = []
+                for q_key, q_spec in questions.items():
+                    q_type = q_spec.get("type", "noul")
+                    instr = str(q_spec.get("instructions", q_key))
+                    if q_type == "noul":
+                        opts = ["no", "yes"]
+                        crits = {"no": "no", "yes": "yes"}
+                    elif q_type == "choice":
+                        crit = q_spec.get("criteria", COMPETING_CLASSES)
+                        crits = {str(k): str(v) for k, v in (crit.items() if isinstance(crit, dict) else [(c, c) for c in crit])}
+                        opts = list(crits.keys())
+                    else:
+                        crit_list = list(q_spec.get("criteria", ["Under 2 hours", "2 to 4 hours", "4 to 8 hours", "Over 8 hours"]))
+                        crits = {str(i): str(desc) for i, desc in enumerate(crit_list)}
+                        opts = list(crits.keys())
+                    slices.append((q_key, q_type, opts))
+                    for opt in opts:
+                        hyp = f'The answer to "{instr}" is {opt}: {crits[opt]}'
+                        pair_texts.append(tpl.format(premise=premise.strip(), hypothesis=hyp.strip()))
+                enc = tok(pair_texts, truncation=True, max_length=768, padding=True, return_tensors="pt")
+                target_dev = next(model.parameters()).device
+                enc = {k: v.to(target_dev) for k, v in enc.items()}
+                with torch.no_grad():
+                    ent_probs = torch.softmax(model(**enc).logits.float(), dim=-1)[:, 1].cpu().numpy()
+                answers = {}
+                offset = 0
+                for q_key, q_type, opts in slices:
+                    raw_ent = np.maximum(ent_probs[offset : offset + len(opts)].astype(float), 1e-9)
+                    offset += len(opts)
+                    norm_p = raw_ent / float(raw_ent.sum())
+                    if q_type == "noul":
+                        answers[q_key] = {"type": "noul", "noul": round(float(np.clip(norm_p[1], 0.001, 0.999)), 6)}
+                    elif q_type == "choice":
+                        pmap = {opt: round(float(p), 6) for opt, p in zip(opts, norm_p)}
+                        answers[q_key] = {"type": "choice", "choice": max(pmap, key=pmap.get), "probabilities": pmap}
+                    else:
+                        mids = [75.0, 180.0, 340.0, 560.0]
+                        exp_score = sum(i * float(p_i) for i, p_i in enumerate(norm_p))
+                        exp_los = sum(mids[min(i, 3)] * float(p_i) for i, p_i in enumerate(norm_p))
+                        answers[q_key] = {"type": "score", "score": round(exp_score, 4), "implied_los_min": round(exp_los, 2)}
+                data = {"model": self.spec.upstream_model_name, "protocol": self.spec.protocol, "mechanism": self.spec.mechanism, "answers": answers, "usage": {"input_tokens": int(enc["input_ids"].shape[0] * enc["input_ids"].shape[1]), "output_tokens": 0}}
+                return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
+
+            raise RuntimeError(f"Unsupported local HF bundle kind: {kind}")
         except Exception as exc:
             raise RuntimeError(
                 f"Local HF inference failed for {self.spec.upstream_model_name!r} ({exc}). "
@@ -650,7 +858,7 @@ class DecisionModelAdapter:
         if self.effective_mode == "live":
             if self.spec.protocol == "ollama_local":
                 return self._call_ollama_local(state, questions)
-            if self.spec.protocol == "local_hf" and not _is_local_http_url(self.base_url):
+            if self.base_url.startswith("hf://") or (self.spec.protocol == "local_hf" and not _is_local_http_url(self.base_url)):
                 return self._call_local_hf(state, questions)
             return self._call_live_http(state, questions)
         t0 = time.perf_counter()
