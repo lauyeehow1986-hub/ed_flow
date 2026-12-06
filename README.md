@@ -2,7 +2,7 @@
 
 Leak-free, multi-paradigm Emergency Department (ED) waiting time, crowding, and clinical decision benchmark spanning **1917 analytical Erlang queueing (C/A/R)** through **2026 Time-Series Foundation Models** and **non-autoregressive / local LLM System-1 decision models**, audited under **TRIPOD+AI**.
 
-**Live GitHub Pages Report:** https://lauyeehow1986-hub.github.io/ed-flow-benchmark/ *(served from [`docs/`](docs/index.html) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml))*
+**Interactive GitHub Pages Report:** [`docs/index.html`](docs/index.html) *(automatically published from `docs/` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml))*
 
 > **Disclaimer:** Research and capacity-planning benchmark only — **not** for clinical diagnosis or patient triage decision-making.
 

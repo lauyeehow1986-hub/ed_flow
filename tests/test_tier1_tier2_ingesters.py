@@ -12,8 +12,10 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+import httpx
 import numpy as np
 import pandas as pd
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -188,3 +190,51 @@ def test_mc_med_ingest_mrn_disjoint_and_landmark_quarantine() -> None:
     assert audit_t60["n_orders_kept_pre_landmark"] == 30
     assert any("Troponin" in txt for txt in feat_t60["chiefcomplaint"])
     assert not any("BedRequest_Leakage" in txt for txt in feat_t60["chiefcomplaint"])
+
+
+def test_download_tier2_physionet_pure_python_httpx_no_wget(tmp_path: Path) -> None:
+    dl_mod = _load_module("download_tier2_physionet", REPO_ROOT / "scripts" / "download_tier2_physionet.py")
+
+    requested_urls: list[str] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        requested_urls.append(str(request.url))
+        # Simulate PhysioNet mc-med layout under /data/visits.csv & /data/orders.csv
+        if request.url.path.endswith("/data/visits.csv"):
+            return httpx.Response(200, content=b"MRN,CSN,LOS\nM1,101,4.0\n")
+        if request.url.path.endswith("/data/orders.csv"):
+            return httpx.Response(200, content=b"CSN,Order_type\n101,Troponin\n")
+        if request.url.path.endswith("/ed/edstays.csv.gz") or "/ed/" in request.url.path:
+            return httpx.Response(200, content=b"stub_gz_bytes")
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(_handler)
+    client = httpx.Client(transport=transport)
+    mc_dir = tmp_path / "mc_med"
+    saved = dl_mod.download_physionet_files("mc-med", mc_dir, "demo_user", "super_secret_pw", client=client)
+    assert len(saved) == 2
+    assert (mc_dir / "visits.csv").exists()
+    assert (mc_dir / "orders.csv").exists()
+    assert dl_mod.verify_local_dataset("mc-med", mc_dir) == []
+
+    # Verify re-running skips existing files without issuing network requests
+    count_before = len(requested_urls)
+    dl_mod.download_physionet_files("mc-med", mc_dir, "demo_user", "super_secret_pw", client=client)
+    assert len(requested_urls) == count_before
+
+    # Verify mimic-iv-ed saves directly by basename
+    mimic_dir = tmp_path / "mimic"
+    saved_mimic = dl_mod.download_physionet_files("mimic-iv-ed", mimic_dir, "demo_user", "super_secret_pw", client=client)
+    assert len(saved_mimic) == 6
+    assert (mimic_dir / "edstays.csv.gz").exists()
+    assert dl_mod.verify_local_dataset("mimic-iv-ed", mimic_dir) == []
+
+    # Verify HTTP 403 raises PermissionError with CITI/DUA message and zero password leakage
+    def _deny_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403)
+
+    deny_client = httpx.Client(transport=httpx.MockTransport(_deny_handler))
+    with pytest.raises(PermissionError) as exc:
+        dl_mod.download_physionet_files("mc-med", tmp_path / "denied", "demo_user", "NEVER_LEAK_PW", client=deny_client)
+    assert "DUA" in str(exc.value)
+    assert "NEVER_LEAK_PW" not in str(exc.value)

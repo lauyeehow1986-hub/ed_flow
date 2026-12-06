@@ -19,8 +19,16 @@ data/
 *.zip
 *.csv.gz
 
-# Machine-local IDE MCP configuration
+# Machine-local IDE MCP configuration & secrets
 .agents/mcp_config.json
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credentials*
+*.token
+*.part
 
 # Heavy intermediate benchmark run outputs (keep summary reports, CSVs, JSONs, and PNGs)
 artifacts/**/00_shared_cohort/
