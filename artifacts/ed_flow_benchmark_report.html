@@ -153,6 +153,7 @@
       <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="leaderboard">2. 32-Model Leaderboard &amp; Pareto</button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="ollama">3. Live Ollama &amp; AA-Symmetry</button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="fairness">4. WAITTIME, Fairness &amp; Track B</button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer" data-tab="isfahan">5. Tier 1B: Isfahan 143k EHR</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW -->
@@ -208,13 +209,13 @@
         <div class="surface-card rounded-xl p-5 space-y-3">
           <h2 class="text-base font-semibold">Counterfactual Fast-Track &amp; Offline RL (DR-OPE)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">
-            Evaluating static bed partitioning <code class="mono">[47, 4]</code> vs <code class="mono">d3rlpy_DiscreteCQL_dr_ope</code> on 51 calibrated ED beds.
+            Evaluating static bed splits vs <code class="mono">d3rlpy_DiscreteCQL_dr_ope</code> on calibrated <strong>51 beds</strong> (NHAMCS 2022) and <strong>45 beds</strong> (Pooled 63k, <code class="mono">rho=0.82</code>).
           </p>
           <div class="overflow-x-auto">
             <table class="text-xs">
               <thead>
                 <tr>
-                  <th class="py-2 pr-3">Policy</th>
+                  <th class="py-2 pr-3">Policy / Cohort</th>
                   <th class="py-2 pr-3">Mean Wait</th>
                   <th class="py-2 pr-3">P90 Wait</th>
                   <th class="py-2 pr-3">LWBS / Reward</th>
@@ -222,28 +223,40 @@
               </thead>
               <tbody class="mono">
                 <tr>
-                  <td class="py-2 pr-3 font-sans font-medium">Pooled Baseline (51 beds)</td>
+                  <td class="py-2 pr-3 font-sans font-medium">Pooled Baseline (2022, 51 beds)</td>
                   <td class="py-2 pr-3">20.60 min</td>
                   <td class="py-2 pr-3">82.57 min</td>
                   <td class="py-2 pr-3">7.38% LWBS</td>
                 </tr>
                 <tr>
-                  <td class="py-2 pr-3 font-sans font-medium">Static Split [47 Main, 4 Fast-Track]</td>
+                  <td class="py-2 pr-3 font-sans font-medium">Static Split [47 Main, 4 FT] (2022)</td>
                   <td class="py-2 pr-3">32.00 min</td>
                   <td class="py-2 pr-3">108.25 min</td>
                   <td class="py-2 pr-3">9.69% LWBS (pooling loss)</td>
                 </tr>
                 <tr>
-                  <td class="py-2 pr-3 font-sans font-medium">Behavioral Policy (DR-OPE Value)</td>
-                  <td class="py-2 pr-3">—</td>
-                  <td class="py-2 pr-3">—</td>
-                  <td class="py-2 pr-3">-34.778 reward</td>
+                  <td class="py-2 pr-3 font-sans font-medium">Discrete CQL DR-OPE (2022, 51 beds)</td>
+                  <td class="py-2 pr-3" style="color: var(--chart-2)">+0.630 lift</td>
+                  <td class="py-2 pr-3">ESI 1–2 FT: 0.0%</td>
+                  <td class="py-2 pr-3">-34.148 vs -34.778</td>
                 </tr>
                 <tr>
-                  <td class="py-2 pr-3 font-sans font-medium">Discrete CQL Policy (DR-OPE)</td>
-                  <td class="py-2 pr-3" style="color: var(--chart-2)">+0.630 lift</td>
-                  <td class="py-2 pr-3">ESI 1–2 safety: 0.0%</td>
-                  <td class="py-2 pr-3">-34.148 reward</td>
+                  <td class="py-2 pr-3 font-sans font-medium">Pooled 63k Baseline (45 beds)</td>
+                  <td class="py-2 pr-3">26.13 min</td>
+                  <td class="py-2 pr-3">111.00 min</td>
+                  <td class="py-2 pr-3">8.22% LWBS</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Static Split [41 Main, 4 FT] (63k)</td>
+                  <td class="py-2 pr-3">47.89 min</td>
+                  <td class="py-2 pr-3">159.81 min</td>
+                  <td class="py-2 pr-3">7.90% LWBS (pooling loss)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-sans font-medium">Discrete CQL DR-OPE (63k, 45 beds)</td>
+                  <td class="py-2 pr-3" style="color: var(--chart-2)">+0.269 lift</td>
+                  <td class="py-2 pr-3">ESI 1–2 FT: 0.0%</td>
+                  <td class="py-2 pr-3">-41.970 vs -42.239</td>
                 </tr>
               </tbody>
             </table>
@@ -252,9 +265,9 @@
 
         <!-- Formal Statistical Tests -->
         <div class="surface-card rounded-xl p-5 space-y-3">
-          <h2 class="text-base font-semibold">Formal Hypothesis Tests (NHAMCS Calibrated Test, n=1,658)</h2>
+          <h2 class="text-base font-semibold">Formal Hypothesis Tests (Tier 1A Pooled 63k Test, n=15,321)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">
-            Strict separation of non-nested Sun &amp; Xu DeLong, nested Likelihood Ratio / Wald, and Modified Diebold-Mariano HLN.
+            Strict separation of non-nested Sun &amp; Xu DeLong, nested LRT/Wald, and Modified Diebold-Mariano HLN (2019–2022 temporal test).
           </p>
           <div class="overflow-x-auto">
             <table class="text-xs">
@@ -270,32 +283,32 @@
                 <tr>
                   <td class="py-2 pr-3">OpenJev-4B vs Log-Gamma GLM</td>
                   <td class="py-2 pr-3">DeLong (non-nested)</td>
-                  <td class="py-2 pr-3 mono">z = -0.8032 (&Delta; -0.0101)</td>
-                  <td class="py-2 mono">0.4218</td>
+                  <td class="py-2 pr-3 mono">z = -4.1683 (&Delta; -0.0186)</td>
+                  <td class="py-2 mono" style="color: var(--destructive)">0.000031</td>
                 </tr>
                 <tr>
                   <td class="py-2 pr-3">OpenJev-4B vs Jev 1.14</td>
                   <td class="py-2 pr-3">DeLong (non-nested)</td>
-                  <td class="py-2 pr-3 mono">z = +0.8880 (&Delta; +0.0009)</td>
-                  <td class="py-2 mono">0.3746</td>
+                  <td class="py-2 pr-3 mono">z = -0.3661 (&Delta; -0.0001)</td>
+                  <td class="py-2 mono">0.7143</td>
                 </tr>
                 <tr>
                   <td class="py-2 pr-3">+OpenJev-4B onto Hybrid Base</td>
                   <td class="py-2 pr-3">Nested LRT / Wald</td>
-                  <td class="py-2 pr-3 mono">&chi;&sup2; = 0.2783 / z = 0.5273</td>
-                  <td class="py-2 mono">0.5978</td>
+                  <td class="py-2 pr-3 mono">&chi;&sup2; = 0.7512 / z = 0.8666</td>
+                  <td class="py-2 mono">0.3861</td>
                 </tr>
                 <tr>
                   <td class="py-2 pr-3">AR(1) vs Hybrid (MSE<sub>all</sub>)</td>
                   <td class="py-2 pr-3">Modified DM-HLN</td>
-                  <td class="py-2 pr-3 mono">t = +8.5362 (&Delta; 29,578.2)</td>
+                  <td class="py-2 pr-3 mono">t = +20.2007 (&Delta; 30,130.8)</td>
                   <td class="py-2 mono" style="color: var(--chart-2)">&lt;0.0001</td>
                 </tr>
                 <tr>
                   <td class="py-2 pr-3">Log-Gamma GLM vs Hybrid (MSE<sub>all</sub>)</td>
                   <td class="py-2 pr-3">Modified DM-HLN</td>
-                  <td class="py-2 pr-3 mono">t = +0.0143 (&Delta; 31.38)</td>
-                  <td class="py-2 mono">0.9886</td>
+                  <td class="py-2 pr-3 mono">t = +9.6524 (&Delta; 7,819.4)</td>
+                  <td class="py-2 mono" style="color: var(--chart-2)">&lt;0.0001</td>
                 </tr>
               </tbody>
             </table>
@@ -470,18 +483,20 @@
     <section id="tab-fairness" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="surface-card rounded-xl p-5 space-y-3">
-          <h2 class="text-base font-semibold">Observed CDC NHAMCS WAITTIME &gt; 60m Benchmark (n<sub>test</sub>=1,334)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Evaluated directly on 13,083 observed door-to-provider visits (mean 33.15m, median 12.0m, 14.02% wait &gt; 60m).</p>
+          <h2 class="text-base font-semibold">Observed CDC NHAMCS WAITTIME &gt; 60m (Pooled 55,697 vs 2022 13,083)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Pooled temporal test (<code class="mono">n_test=13,083</code>, 16.18% &gt;60m, mean 36.05m, median 15.0m) shown alongside single-year 2022 (<code class="mono">n_test=1,334</code>, 14.02% &gt;60m).
+          </p>
           <div class="overflow-x-auto">
             <table class="text-xs">
               <thead>
                 <tr>
                   <th class="py-2 pr-2">Model</th>
-                  <th class="py-2 pr-2">AUROC &gt;60m</th>
-                  <th class="py-2 pr-2">PR-AUC</th>
+                  <th class="py-2 pr-2">AUROC (63k / 2022)</th>
+                  <th class="py-2 pr-2">PR-AUC (63k)</th>
                   <th class="py-2 pr-2">Brier Cal</th>
-                  <th class="py-2 pr-2">MAE (m)</th>
-                  <th class="py-2">RMSE (m)</th>
+                  <th class="py-2 pr-2">MAE (63k)</th>
+                  <th class="py-2">RMSE (63k)</th>
                 </tr>
               </thead>
               <tbody id="waittime-tbody" class="mono"></tbody>
@@ -491,7 +506,7 @@
 
         <div class="surface-card rounded-xl p-5 space-y-3">
           <h2 class="text-base font-semibold">Uncertainty Quantification: MAPIE CQR vs. Native p10–p90</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Empirical coverage overall and during Surge Congestion Decile 10 (top 10% crowded arrivals).</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Empirical coverage overall and during Surge Congestion Decile 10 (63k Pooled vs 2022 Calibrated).</p>
           <div class="overflow-x-auto">
             <table class="text-xs">
               <thead>
@@ -500,13 +515,29 @@
                   <th class="py-2 pr-2">Nominal</th>
                   <th class="py-2 pr-2">Cov All</th>
                   <th class="py-2 pr-2">Width All</th>
-                  <th class="py-2 pr-2">Cov Surge D10</th>
+                  <th class="py-2 pr-2">Cov D10</th>
                   <th class="py-2">Width D10</th>
                 </tr>
               </thead>
               <tbody class="mono">
                 <tr>
-                  <td class="py-2 pr-2 font-sans font-medium">MAPIE_CQR (mapie_v1_CQR)</td>
+                  <td class="py-2 pr-2 font-sans font-medium">MAPIE_CQR (Pooled 63k)</td>
+                  <td class="py-2 pr-2">90.0%</td>
+                  <td class="py-2 pr-2" style="color: var(--chart-2)">87.95%</td>
+                  <td class="py-2 pr-2">678.65 m</td>
+                  <td class="py-2 pr-2" style="color: var(--chart-2)">85.57%</td>
+                  <td class="py-2">709.01 m</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid 2B, 63k)</td>
+                  <td class="py-2 pr-2">80.0%</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">44.02%</td>
+                  <td class="py-2 pr-2">306.24 m</td>
+                  <td class="py-2 pr-2" style="color: var(--destructive)">33.29%</td>
+                  <td class="py-2">381.27 m</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-medium">MAPIE_CQR (2022 Cluster)</td>
                   <td class="py-2 pr-2">90.0%</td>
                   <td class="py-2 pr-2" style="color: var(--chart-2)">91.38%</td>
                   <td class="py-2 pr-2">1,024.46 m</td>
@@ -514,20 +545,12 @@
                   <td class="py-2">982.32 m</td>
                 </tr>
                 <tr>
-                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid d1 2B)</td>
+                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid 2B, 2022)</td>
                   <td class="py-2 pr-2">80.0%</td>
                   <td class="py-2 pr-2" style="color: var(--destructive)">47.35%</td>
                   <td class="py-2 pr-2">289.89 m</td>
                   <td class="py-2 pr-2" style="color: var(--destructive)">34.15%</td>
                   <td class="py-2">348.21 m</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-2 font-sans font-medium">Native p10–p90 (Liquid d1.2 Ultra)</td>
-                  <td class="py-2 pr-2">80.0%</td>
-                  <td class="py-2 pr-2" style="color: var(--destructive)">47.53%</td>
-                  <td class="py-2 pr-2">288.37 m</td>
-                  <td class="py-2 pr-2" style="color: var(--destructive)">34.15%</td>
-                  <td class="py-2">345.91 m</td>
                 </tr>
               </tbody>
             </table>
@@ -576,6 +599,49 @@
               </tr>
             </thead>
             <tbody id="fairness-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TIER 1B ISFAHAN 143K -->
+    <section id="tab-isfahan" class="tab-panel hidden space-y-4">
+      <div class="surface-card rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Tier 1B: Isfahan Teaching Hospital Open EHR (143,516 Stays · 143,280 Patients)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Strictly <code class="mono">PatientCode</code>-disjoint (<code class="mono">100,465</code> train / <code class="mono">21,522</code> val / <code class="mono">21,529</code> test). All post-admission service counts and outcomes are quarantined.</p>
+          </div>
+          <span class="pill-good text-xs font-semibold px-2.5 py-1 rounded-full">DeLong +0.2305 / +0.1731 vs TriageOnly (p&lt;0.0001)</span>
+        </div>
+        <div class="surface-muted rounded-lg p-3 text-xs">
+          <strong>Data Granularity Note:</strong> <code class="mono">DischargeDate_hour</code> is <code class="mono">0</code> across all 143,516 records in the public release, so exact sub-day 4h ED LOS is not recorded. Evaluated exact EHR targets: <strong>Inpatient Admission</strong> (<code class="mono">DischargeFromED == 0</code>, 49.45%) and <strong>Multi-Day Stay</strong> (<code class="mono">ResidentDay &ge; 1</code>, 65.52%).
+        </div>
+        <div class="overflow-x-auto">
+          <table class="text-xs">
+            <thead>
+              <tr>
+                <th class="py-2 pr-2">Outcome Target</th>
+                <th class="py-2 pr-2">Model</th>
+                <th class="py-2 pr-2">AUROC</th>
+                <th class="py-2 pr-2">PR-AUC</th>
+                <th class="py-2 pr-2">Brier (Cal)</th>
+                <th class="py-2 pr-2">15-Bin ECE</th>
+                <th class="py-2">AA Score</th>
+              </tr>
+            </thead>
+            <tbody class="mono">
+              <tr><td class="py-2 pr-2 font-sans">Inpatient Admission (49.45%)</td><td class="py-2 pr-2 font-sans font-semibold">LightGBM_Triage</td><td class="py-2 pr-2 font-bold" style="color: var(--chart-2)">0.8592</td><td class="py-2 pr-2">0.8423</td><td class="py-2 pr-2">0.1523</td><td class="py-2 pr-2">0.0089</td><td class="py-2">81.44</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Inpatient Admission (49.45%)</td><td class="py-2 pr-2 font-sans font-semibold">CatBoost_NativeText</td><td class="py-2 pr-2 font-bold">0.8583</td><td class="py-2 pr-2">0.8425</td><td class="py-2 pr-2">0.1530</td><td class="py-2 pr-2">0.0108</td><td class="py-2">81.23</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Inpatient Admission (49.45%)</td><td class="py-2 pr-2 font-sans font-semibold">XGBoost_Triage</td><td class="py-2 pr-2">0.8571</td><td class="py-2 pr-2">0.8406</td><td class="py-2 pr-2">0.1535</td><td class="py-2 pr-2">0.0102</td><td class="py-2">81.33</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Inpatient Admission (49.45%)</td><td class="py-2 pr-2 font-sans">Logistic_TFIDF_Baseline</td><td class="py-2 pr-2">0.8214</td><td class="py-2 pr-2">0.7978</td><td class="py-2 pr-2">0.1722</td><td class="py-2 pr-2">0.0205</td><td class="py-2">78.91</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Inpatient Admission (49.45%)</td><td class="py-2 pr-2 font-sans">TriageGrade_Only</td><td class="py-2 pr-2">0.6278</td><td class="py-2 pr-2">0.5686</td><td class="py-2 pr-2">0.2327</td><td class="py-2 pr-2">0.0584</td><td class="py-2">68.97</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Multi-Day Stay &ge;24h (65.52%)</td><td class="py-2 pr-2 font-sans font-semibold">CatBoost_NativeText</td><td class="py-2 pr-2 font-bold" style="color: var(--chart-2)">0.8867</td><td class="py-2 pr-2">0.9331</td><td class="py-2 pr-2">0.1260</td><td class="py-2 pr-2">0.0081</td><td class="py-2">84.87</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Multi-Day Stay &ge;24h (65.52%)</td><td class="py-2 pr-2 font-sans font-semibold">XGBoost_Triage</td><td class="py-2 pr-2 font-bold">0.8865</td><td class="py-2 pr-2">0.9332</td><td class="py-2 pr-2">0.1264</td><td class="py-2 pr-2">0.0086</td><td class="py-2">84.75</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Multi-Day Stay &ge;24h (65.52%)</td><td class="py-2 pr-2 font-sans font-semibold">LightGBM_Triage</td><td class="py-2 pr-2">0.8851</td><td class="py-2 pr-2">0.9317</td><td class="py-2 pr-2">0.1269</td><td class="py-2 pr-2">0.0091</td><td class="py-2">84.70</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Multi-Day Stay &ge;24h (65.52%)</td><td class="py-2 pr-2 font-sans">Logistic_TFIDF_Baseline</td><td class="py-2 pr-2">0.8640</td><td class="py-2 pr-2">0.9175</td><td class="py-2 pr-2">0.1388</td><td class="py-2 pr-2">0.0088</td><td class="py-2">83.04</td></tr>
+              <tr><td class="py-2 pr-2 font-sans">Multi-Day Stay &ge;24h (65.52%)</td><td class="py-2 pr-2 font-sans">TriageGrade_Only</td><td class="py-2 pr-2">0.7136</td><td class="py-2 pr-2">0.7742</td><td class="py-2 pr-2">0.1868</td><td class="py-2 pr-2">0.0194</td><td class="py-2">77.09</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -714,12 +780,12 @@
         {cohort:"Mock Baselines (Range, 9 models)",model:"jev-1.14 .. verdict-1.4",n:80,score:99.64,neg:0.0,rev:0.0125,key:0.0,drift:0.00555}
       ],
       waittime: [
-        {model:"CatBoost_NativeText",auroc:0.6138,pr:0.2131,brier:0.1227,mae:35.38,rmse:64.2},
-        {model:"XGBoost_Gamma",auroc:0.5785,pr:0.1812,brier:0.1242,mae:32.44,rmse:64.59},
-        {model:"LightGBM_Gamma",auroc:0.5643,pr:0.1811,brier:0.1237,mae:31.44,rmse:64.36},
-        {model:"NEWS2_RCP2017_Bedside",auroc:0.5124,pr:0.1425,brier:0.1225,mae:36.26,rmse:64.66},
-        {model:"Log_Gamma_GLM",auroc:0.5,pr:0.1402,brier:0.1217,mae:32.4,rmse:72.14},
-        {model:"ESI_5Level_TriageOnly",auroc:0.4597,pr:0.1306,brier:0.1235,mae:36.36,rmse:64.92}
+        {model:"CatBoost_NativeText",auroc:"0.5908 / 0.6138",pr:0.2073,brier:0.1345,mae:34.62,rmse:64.96},
+        {model:"XGBoost_Gamma",auroc:"0.5778 / 0.5785",pr:0.2002,brier:0.1347,mae:33.22,rmse:65.21},
+        {model:"LightGBM_Gamma",auroc:"0.5713 / 0.5643",pr:0.1996,brier:0.1348,mae:32.83,rmse:65.3},
+        {model:"ESI_5Level_TriageOnly",auroc:"0.5248 / 0.4597",pr:0.1691,brier:0.1357,mae:35.24,rmse:65.12},
+        {model:"Log_Gamma_GLM",auroc:"0.5000 / 0.5000",pr:0.1618,brier:0.1359,mae:35.21,rmse:73.94},
+        {model:"NEWS2_RCP2017_Bedside",auroc:"0.4972 / 0.5124",pr:0.161,brier:0.1359,mae:35.19,rmse:65.23}
       ],
       trackbHeuristics: [
         {model:"Q_Lasso (Ang_MSOM_2016)",mae:35.5,rmse:70.87,mse:5023.21,surge:110.31,bias:1.97},
@@ -1023,7 +1089,7 @@
       document.getElementById("waittime-tbody").innerHTML = DATA.waittime.map(w => `
         <tr>
           <td class="py-2 pr-2 font-sans font-medium">${w.model}</td>
-          <td class="py-2 pr-2 font-semibold">${w.auroc.toFixed(4)}</td>
+          <td class="py-2 pr-2 font-semibold">${w.auroc}</td>
           <td class="py-2 pr-2">${w.pr.toFixed(4)}</td>
           <td class="py-2 pr-2">${w.brier.toFixed(4)}</td>
           <td class="py-2 pr-2">${w.mae.toFixed(2)}</td>

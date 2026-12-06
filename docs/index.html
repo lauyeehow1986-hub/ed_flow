@@ -296,24 +296,26 @@
       <div class="two-col">
         <div class="surface-card">
           <h2>Counterfactual Fast-Track &amp; Offline RL (DR-OPE)</h2>
-          <p class="xs muted-text" style="margin-bottom:8px;">Static bed partition <code class="mono">[47, 4]</code> vs <code class="mono">d3rlpy_DiscreteCQL_dr_ope</code> on 51 calibrated ED beds.</p>
+          <p class="xs muted-text" style="margin-bottom:8px;">Static splits vs <code class="mono">d3rlpy_DiscreteCQL_dr_ope</code> on <strong>51 beds</strong> (2022) and <strong>45 beds</strong> (Pooled 63k, <code class="mono">rho=0.82</code>).</p>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Policy</th><th>Mean Wait</th><th>P90 Wait</th><th>LWBS / Reward</th></tr>
+                <tr><th>Policy / Cohort</th><th>Mean Wait</th><th>P90 Wait</th><th>LWBS / Reward</th></tr>
               </thead>
               <tbody class="mono">
-                <tr><td style="font-family:inherit;font-weight:600;">Pooled Baseline (51 beds)</td><td>20.60 min</td><td>82.57 min</td><td>7.38% LWBS</td></tr>
-                <tr><td style="font-family:inherit;font-weight:600;">Static Split [47 Main, 4 FT]</td><td>32.00 min</td><td>108.25 min</td><td>9.69% LWBS</td></tr>
-                <tr><td style="font-family:inherit;font-weight:600;">Behavioral Policy (DR-OPE)</td><td>—</td><td>—</td><td>-34.778 reward</td></tr>
-                <tr><td style="font-family:inherit;font-weight:600;">Discrete CQL Policy (DR-OPE)</td><td style="color:var(--chart-2)">+0.630 lift</td><td>ESI 1–2 FT: 0.0%</td><td>-34.148 reward</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Pooled Baseline (2022, 51 beds)</td><td>20.60 min</td><td>82.57 min</td><td>7.38% LWBS</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Static Split [47, 4] (2022)</td><td>32.00 min</td><td>108.25 min</td><td>9.69% LWBS</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Discrete CQL (2022, 51 beds)</td><td style="color:var(--chart-2)">+0.630 lift</td><td>ESI 1–2 FT: 0.0%</td><td>-34.148 vs -34.778</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Pooled 63k Baseline (45 beds)</td><td>26.13 min</td><td>111.00 min</td><td>8.22% LWBS</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Static Split [41, 4] (63k)</td><td>47.89 min</td><td>159.81 min</td><td>7.90% LWBS</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Discrete CQL (63k, 45 beds)</td><td style="color:var(--chart-2)">+0.269 lift</td><td>ESI 1–2 FT: 0.0%</td><td>-41.970 vs -42.239</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="surface-card">
-          <h2>Formal Hypothesis Tests (NHAMCS Test, n=1,658)</h2>
+          <h2>Formal Hypothesis Tests (Tier 1A Pooled 63k Test, n=15,321)</h2>
           <p class="xs muted-text" style="margin-bottom:8px;">Separating non-nested Sun &amp; Xu DeLong, nested LRT/Wald, and Modified DM-HLN.</p>
           <div class="table-wrap">
             <table>
@@ -321,11 +323,11 @@
                 <tr><th>Comparison</th><th>Test</th><th>Statistic</th><th>p-value</th></tr>
               </thead>
               <tbody>
-                <tr><td>OpenJev-4B vs Log-Gamma GLM</td><td>DeLong</td><td class="mono">z = -0.8032 (&Delta; -0.0101)</td><td class="mono">0.4218</td></tr>
-                <tr><td>OpenJev-4B vs Jev 1.14</td><td>DeLong</td><td class="mono">z = +0.8880 (&Delta; +0.0009)</td><td class="mono">0.3746</td></tr>
-                <tr><td>+OpenJev-4B onto Hybrid Base</td><td>Nested LRT / Wald</td><td class="mono">&chi;&sup2; = 0.2783 / z = 0.5273</td><td class="mono">0.5978</td></tr>
-                <tr><td>AR(1) vs Hybrid (MSE<sub>all</sub>)</td><td>Modified DM-HLN</td><td class="mono">t = +8.5362 (&Delta; 29,578.2)</td><td class="mono" style="color:var(--chart-2)">&lt;0.0001</td></tr>
-                <tr><td>Log-Gamma GLM vs Hybrid (MSE<sub>all</sub>)</td><td>Modified DM-HLN</td><td class="mono">t = +0.0143 (&Delta; 31.38)</td><td class="mono">0.9886</td></tr>
+                <tr><td>OpenJev-4B vs Log-Gamma GLM</td><td>DeLong</td><td class="mono">z = -4.1683 (&Delta; -0.0186)</td><td class="mono" style="color:var(--destructive)">0.000031</td></tr>
+                <tr><td>OpenJev-4B vs Jev 1.14</td><td>DeLong</td><td class="mono">z = -0.3661 (&Delta; -0.0001)</td><td class="mono">0.7143</td></tr>
+                <tr><td>+OpenJev-4B onto Hybrid Base</td><td>Nested LRT / Wald</td><td class="mono">&chi;&sup2; = 0.7512 / z = 0.8666</td><td class="mono">0.3861</td></tr>
+                <tr><td>AR(1) vs Hybrid (MSE<sub>all</sub>)</td><td>Modified DM-HLN</td><td class="mono">t = +20.2007 (&Delta; 30,130.8)</td><td class="mono" style="color:var(--chart-2)">&lt;0.0001</td></tr>
+                <tr><td>Log-Gamma GLM vs Hybrid (MSE<sub>all</sub>)</td><td>Modified DM-HLN</td><td class="mono">t = +9.6524 (&Delta; 7,819.4)</td><td class="mono" style="color:var(--chart-2)">&lt;0.0001</td></tr>
               </tbody>
             </table>
           </div>
@@ -453,11 +455,11 @@
     <section id="tab-fairness" class="tab-panel hidden">
       <div class="two-col">
         <div class="surface-card">
-          <h2>Observed CDC NHAMCS WAITTIME &gt; 60m (n<sub>test</sub>=1,334)</h2>
-          <p class="xs muted-text" style="margin-bottom:8px;">Direct door-to-provider evaluation (n_valid=13,083; mean 33.15m; median 12.0m; 14.02% &gt; 60m). Note <code class="mono">ESI</code> inverts (0.4597 AUROC) because high-acuity arrivals jump the queue.</p>
+          <h2>Observed CDC NHAMCS WAITTIME &gt; 60m (Pooled 55,697 vs 2022 13,083)</h2>
+          <p class="xs muted-text" style="margin-bottom:8px;">Pooled temporal test (<code class="mono">n_test=13,083</code>, 16.18% &gt;60m, mean 36.05m, median 15.0m) shown alongside single-year 2022 (<code class="mono">n_test=1,334</code>).</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Model</th><th>AUROC &gt;60m</th><th>PR-AUC</th><th>Brier Cal</th><th>MAE (m)</th><th>RMSE (m)</th></tr></thead>
+              <thead><tr><th>Model</th><th>AUROC (63k / 2022)</th><th>PR-AUC (63k)</th><th>Brier Cal</th><th>MAE (63k)</th><th>RMSE (63k)</th></tr></thead>
               <tbody id="waittime-tbody" class="mono"></tbody>
             </table>
           </div>
@@ -469,9 +471,10 @@
             <table>
               <thead><tr><th>Interval Method</th><th>Nominal</th><th>Cov All</th><th>Width All</th><th>Cov D10</th><th>Width D10</th></tr></thead>
               <tbody class="mono">
-                <tr><td style="font-family:inherit;font-weight:600;">MAPIE_CQR</td><td>90.0%</td><td style="color:var(--chart-2)">91.38%</td><td>1,024.46 m</td><td style="color:var(--chart-2)">92.07%</td><td>982.32 m</td></tr>
-                <tr><td style="font-family:inherit;font-weight:600;">Native p10–p90 (Liquid 2B)</td><td>80.0%</td><td style="color:var(--destructive)">47.35%</td><td>289.89 m</td><td style="color:var(--destructive)">34.15%</td><td>348.21 m</td></tr>
-                <tr><td style="font-family:inherit;font-weight:600;">Native p10–p90 (Liquid Ultra)</td><td>80.0%</td><td style="color:var(--destructive)">47.53%</td><td>288.37 m</td><td style="color:var(--destructive)">34.15%</td><td>345.91 m</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">MAPIE_CQR (Pooled 63k)</td><td>90.0%</td><td style="color:var(--chart-2)">87.95%</td><td>678.65 m</td><td style="color:var(--chart-2)">85.57%</td><td>709.01 m</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Native p10–p90 (Liquid 2B, 63k)</td><td>80.0%</td><td style="color:var(--destructive)">44.02%</td><td>306.24 m</td><td style="color:var(--destructive)">33.29%</td><td>381.27 m</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">MAPIE_CQR (2022 Cluster)</td><td>90.0%</td><td style="color:var(--chart-2)">91.38%</td><td>1,024.46 m</td><td style="color:var(--chart-2)">92.07%</td><td>982.32 m</td></tr>
+                <tr><td style="font-family:inherit;font-weight:600;">Native p10–p90 (Liquid 2B, 2022)</td><td>80.0%</td><td style="color:var(--destructive)">47.35%</td><td>289.89 m</td><td style="color:var(--destructive)">34.15%</td><td>348.21 m</td></tr>
               </tbody>
             </table>
           </div>
@@ -515,20 +518,20 @@
     <section id="tab-roadmap" class="tab-panel hidden">
       <div class="two-col">
         <div class="surface-card">
-          <h3>Calibration Curves (Pre/Post Temperature Scaling)</h3>
-          <img class="plot-img" src="assets/calibration_curves.png" alt="Calibration curves" loading="lazy" />
+          <h3>Calibration Curves — Pooled 63k Temporal Test (n=15,321)</h3>
+          <img class="plot-img" src="assets/pooled_calibration_curves.png" alt="Pooled calibration curves" loading="lazy" />
         </div>
         <div class="surface-card">
-          <h3>Error by Congestion Decile (Normal vs Surge D10)</h3>
-          <img class="plot-img" src="assets/error_by_congestion_decile.png" alt="Error by congestion decile" loading="lazy" />
+          <h3>Error by Congestion Decile — Pooled 63k (Normal vs Surge D10)</h3>
+          <img class="plot-img" src="assets/pooled_error_by_congestion_decile.png" alt="Pooled error by congestion decile" loading="lazy" />
         </div>
         <div class="surface-card">
-          <h3>Clinical Decision Curve Analysis (Net Benefit)</h3>
-          <img class="plot-img" src="assets/decision_curves.png" alt="Decision curves" loading="lazy" />
+          <h3>Clinical Decision Curve Analysis — Pooled 63k</h3>
+          <img class="plot-img" src="assets/pooled_decision_curves.png" alt="Pooled decision curves" loading="lazy" />
         </div>
         <div class="surface-card">
-          <h3>Latency vs AA Decision Score Pareto</h3>
-          <img class="plot-img" src="assets/pareto_latency_vs_decision_score.png" alt="Pareto latency vs decision score" loading="lazy" />
+          <h3>Latency vs AA Decision Score Pareto — Pooled 63k</h3>
+          <img class="plot-img" src="assets/pooled_pareto_latency_vs_decision_score.png" alt="Pooled Pareto latency vs decision score" loading="lazy" />
         </div>
       </div>
 
@@ -710,12 +713,12 @@
         {cohort:"Mock Baselines (Range, 9 models)",model:"jev-1.14 .. verdict-1.4",n:80,score:99.64,neg:0.0,rev:0.0125,key:0.0,drift:0.00555}
       ],
       waittime: [
-        {model:"CatBoost_NativeText",auroc:0.6138,pr:0.2131,brier:0.1227,mae:35.38,rmse:64.2},
-        {model:"XGBoost_Gamma",auroc:0.5785,pr:0.1812,brier:0.1242,mae:32.44,rmse:64.59},
-        {model:"LightGBM_Gamma",auroc:0.5643,pr:0.1811,brier:0.1237,mae:31.44,rmse:64.36},
-        {model:"NEWS2_RCP2017_Bedside",auroc:0.5124,pr:0.1425,brier:0.1225,mae:36.26,rmse:64.66},
-        {model:"Log_Gamma_GLM",auroc:0.5,pr:0.1402,brier:0.1217,mae:32.4,rmse:72.14},
-        {model:"ESI_5Level_TriageOnly",auroc:0.4597,pr:0.1306,brier:0.1235,mae:36.36,rmse:64.92}
+        {model:"CatBoost_NativeText",auroc:"0.5908 / 0.6138",pr:0.2073,brier:0.1345,mae:34.62,rmse:64.96},
+        {model:"XGBoost_Gamma",auroc:"0.5778 / 0.5785",pr:0.2002,brier:0.1347,mae:33.22,rmse:65.21},
+        {model:"LightGBM_Gamma",auroc:"0.5713 / 0.5643",pr:0.1996,brier:0.1348,mae:32.83,rmse:65.3},
+        {model:"ESI_5Level_TriageOnly",auroc:"0.5248 / 0.4597",pr:0.1691,brier:0.1357,mae:35.24,rmse:65.12},
+        {model:"Log_Gamma_GLM",auroc:"0.5000 / 0.5000",pr:0.1618,brier:0.1359,mae:35.21,rmse:73.94},
+        {model:"NEWS2_RCP2017_Bedside",auroc:"0.4972 / 0.5124",pr:0.161,brier:0.1359,mae:35.19,rmse:65.23}
       ],
       trackbHeuristics: [
         {model:"Q_Lasso (Ang_MSOM_2016)",mae:35.5,rmse:70.87,mse:5023.21,surge:110.31,bias:1.97},
@@ -1016,7 +1019,7 @@
       document.getElementById("waittime-tbody").innerHTML = DATA.waittime.map(w => `
         <tr>
           <td style="font-family:inherit;font-weight:600;">${w.model}</td>
-          <td style="font-weight:600;">${w.auroc.toFixed(4)}</td>
+          <td style="font-weight:600;">${w.auroc}</td>
           <td>${w.pr.toFixed(4)}</td>
           <td>${w.brier.toFixed(4)}</td>
           <td>${w.mae.toFixed(2)}</td>
