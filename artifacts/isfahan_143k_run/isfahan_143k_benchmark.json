@@ -1,0 +1,191 @@
+{
+  "status": "ok",
+  "dataset": "Isfahan_Teaching_Hospital_ED_2017_2022",
+  "splits": {
+    "train": 100465,
+    "test": 21529,
+    "val": 21522
+  },
+  "targets": {
+    "admitted_from_ed": {
+      "target": "admitted_from_ed",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "delong_catboost_vs_triage_only": {
+        "auc_a": 0.6278,
+        "auc_b": 0.8583,
+        "diff_b_minus_a": 0.2305,
+        "z_stat": 66.3204,
+        "p_value": 0.0
+      }
+    },
+    "multi_day_stay_resident_day_ge_1": {
+      "target": "exceeds_4hr",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "delong_catboost_vs_triage_only": {
+        "auc_a": 0.7136,
+        "auc_b": 0.8867,
+        "diff_b_minus_a": 0.1731,
+        "z_stat": 55.2749,
+        "p_value": 0.0
+      }
+    }
+  },
+  "results": [
+    {
+      "target": "admitted_from_ed",
+      "model": "LightGBM_Triage",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "auroc": 0.8592,
+      "pr_auc": 0.8423,
+      "brier_raw": 0.1523,
+      "brier_cal": 0.1523,
+      "ece_15bin_cal": 0.0089,
+      "aa_decision_score": 81.44,
+      "train_plus_infer_ms_per_test": 0.0834
+    },
+    {
+      "target": "admitted_from_ed",
+      "model": "CatBoost_NativeText",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "auroc": 0.8583,
+      "pr_auc": 0.8425,
+      "brier_raw": 0.1536,
+      "brier_cal": 0.153,
+      "ece_15bin_cal": 0.0108,
+      "aa_decision_score": 81.23,
+      "train_plus_infer_ms_per_test": 1.0358
+    },
+    {
+      "target": "admitted_from_ed",
+      "model": "XGBoost_Triage",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "auroc": 0.8571,
+      "pr_auc": 0.8406,
+      "brier_raw": 0.154,
+      "brier_cal": 0.1535,
+      "ece_15bin_cal": 0.0102,
+      "aa_decision_score": 81.33,
+      "train_plus_infer_ms_per_test": 0.0854
+    },
+    {
+      "target": "admitted_from_ed",
+      "model": "Logistic_TFIDF_Baseline",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "auroc": 0.8214,
+      "pr_auc": 0.7978,
+      "brier_raw": 0.1722,
+      "brier_cal": 0.1722,
+      "ece_15bin_cal": 0.0205,
+      "aa_decision_score": 78.91,
+      "train_plus_infer_ms_per_test": 0.0856
+    },
+    {
+      "target": "admitted_from_ed",
+      "model": "TriageGrade_Only",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.4945,
+      "auroc": 0.6278,
+      "pr_auc": 0.5686,
+      "brier_raw": 0.2326,
+      "brier_cal": 0.2327,
+      "ece_15bin_cal": 0.0584,
+      "aa_decision_score": 68.97,
+      "train_plus_infer_ms_per_test": 0.0042
+    },
+    {
+      "target": "exceeds_4hr",
+      "model": "CatBoost_NativeText",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "auroc": 0.8867,
+      "pr_auc": 0.9331,
+      "brier_raw": 0.1261,
+      "brier_cal": 0.126,
+      "ece_15bin_cal": 0.0081,
+      "aa_decision_score": 84.87,
+      "train_plus_infer_ms_per_test": 1.0734
+    },
+    {
+      "target": "exceeds_4hr",
+      "model": "XGBoost_Triage",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "auroc": 0.8865,
+      "pr_auc": 0.9332,
+      "brier_raw": 0.1264,
+      "brier_cal": 0.1264,
+      "ece_15bin_cal": 0.0086,
+      "aa_decision_score": 84.75,
+      "train_plus_infer_ms_per_test": 0.1066
+    },
+    {
+      "target": "exceeds_4hr",
+      "model": "LightGBM_Triage",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "auroc": 0.8851,
+      "pr_auc": 0.9317,
+      "brier_raw": 0.1269,
+      "brier_cal": 0.1269,
+      "ece_15bin_cal": 0.0091,
+      "aa_decision_score": 84.7,
+      "train_plus_infer_ms_per_test": 0.0983
+    },
+    {
+      "target": "exceeds_4hr",
+      "model": "Logistic_TFIDF_Baseline",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "auroc": 0.864,
+      "pr_auc": 0.9175,
+      "brier_raw": 0.1388,
+      "brier_cal": 0.1388,
+      "ece_15bin_cal": 0.0088,
+      "aa_decision_score": 83.04,
+      "train_plus_infer_ms_per_test": 0.091
+    },
+    {
+      "target": "exceeds_4hr",
+      "model": "TriageGrade_Only",
+      "n_train": 100465,
+      "n_val": 21522,
+      "n_test": 21529,
+      "test_prevalence": 0.6552,
+      "auroc": 0.7136,
+      "pr_auc": 0.7742,
+      "brier_raw": 0.1868,
+      "brier_cal": 0.1868,
+      "ece_15bin_cal": 0.0194,
+      "aa_decision_score": 77.09,
+      "train_plus_infer_ms_per_test": 0.0014
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+target,model,n_train,n_val,n_test,test_prevalence,auroc,pr_auc,brier_raw,brier_cal,ece_15bin_cal,aa_decision_score,train_plus_infer_ms_per_test
+admitted_from_ed,LightGBM_Triage,100465,21522,21529,0.4945,0.8592,0.8423,0.1523,0.1523,0.0089,81.44,0.0834
+admitted_from_ed,CatBoost_NativeText,100465,21522,21529,0.4945,0.8583,0.8425,0.1536,0.153,0.0108,81.23,1.0358
+admitted_from_ed,XGBoost_Triage,100465,21522,21529,0.4945,0.8571,0.8406,0.154,0.1535,0.0102,81.33,0.0854
+admitted_from_ed,Logistic_TFIDF_Baseline,100465,21522,21529,0.4945,0.8214,0.7978,0.1722,0.1722,0.0205,78.91,0.0856
+admitted_from_ed,TriageGrade_Only,100465,21522,21529,0.4945,0.6278,0.5686,0.2326,0.2327,0.0584,68.97,0.0042
+exceeds_4hr,CatBoost_NativeText,100465,21522,21529,0.6552,0.8867,0.9331,0.1261,0.126,0.0081,84.87,1.0734
+exceeds_4hr,XGBoost_Triage,100465,21522,21529,0.6552,0.8865,0.9332,0.1264,0.1264,0.0086,84.75,0.1066
+exceeds_4hr,LightGBM_Triage,100465,21522,21529,0.6552,0.8851,0.9317,0.1269,0.1269,0.0091,84.7,0.0983
+exceeds_4hr,Logistic_TFIDF_Baseline,100465,21522,21529,0.6552,0.864,0.9175,0.1388,0.1388,0.0088,83.04,0.091
+exceeds_4hr,TriageGrade_Only,100465,21522,21529,0.6552,0.7136,0.7742,0.1868,0.1868,0.0194,77.09,0.0014

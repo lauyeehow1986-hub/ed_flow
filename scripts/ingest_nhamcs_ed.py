@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -92,11 +93,39 @@ def load_rfv_labels_from_stata(dta_path: Path) -> dict[int, str]:
         vl = reader.value_labels()
         varlist = list(reader._varlist)
         lbllist = list(reader._lbllist)
-    if "RFV1" in varlist:
-        lbl_name = lbllist[varlist.index("RFV1")]
-        if lbl_name in vl:
-            return {int(k): str(v) for k, v in vl[lbl_name].items()}
+    merged: dict[int, str] = {}
+    for col in ("RFV3", "RFV2", "RFV1"):
+        if col in varlist:
+            lbl_name = lbllist[varlist.index(col)]
+            if lbl_name in vl:
+                merged.update({int(k): str(v) for k, v in vl[lbl_name].items()})
+    if merged:
+        return merged
     return {int(k): str(v) for k, v in vl.get("RFVF", {}).items()}
+
+
+def _build_combined_rfv_complaints(work: pd.DataFrame, rfv_map: dict[int, str]) -> pd.Series:
+    slot_cols = [c for c in ("RFV1", "RFV2", "RFV3") if c in work.columns]
+    if not slot_cols:
+        return pd.Series([""] * len(work), index=work.index)
+    slot_texts: list[list[str]] = []
+    for col in slot_cols:
+        rfv_num = pd.to_numeric(work[col], errors="coerce").fillna(-9).astype(int)
+        mapped = rfv_num.map(lambda code: "" if code < 0 else rfv_map.get(code, f"RFV_{code}"))
+        cleaned = [
+            "" if str(txt).strip().lower() in {"", "blank", "nan", "none"} else str(txt).strip()
+            for txt in mapped
+        ]
+        slot_texts.append(cleaned)
+    combined = []
+    for idx in range(len(work)):
+        parts: list[str] = []
+        for col_vals in slot_texts:
+            val = col_vals[idx]
+            if val and val not in parts:
+                parts.append(val)
+        combined.append(" | ".join(parts))
+    return pd.Series(combined, index=work.index)
 
 
 def transform_nhamcs_dataframe(
@@ -104,6 +133,7 @@ def transform_nhamcs_dataframe(
     rfv_labels: dict[int, str] | None = None,
     train_frac: float = 0.70,
     val_frac: float = 0.15,
+    split_mode: str = "cluster",
     seed: int = 42,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Transform raw NHAMCS ED survey rows into the canonical leak-free benchmark schema."""
@@ -170,13 +200,8 @@ def transform_nhamcs_dataframe(
     ems_raw = pd.to_numeric(work["ARREMS"], errors="coerce") if "ARREMS" in work.columns else pd.Series(np.nan, index=work.index)
     transport = np.where(ems_raw == 1, "AMBULANCE", np.where(ems_raw == 2, "WALK IN", "UNKNOWN"))
 
-    # Chief complaint from RFV1
-    if "RFV1" in work.columns:
-        rfv_num = pd.to_numeric(work["RFV1"], errors="coerce").fillna(-9).astype(int)
-        complaints = rfv_num.map(lambda code: "" if code < 0 else rfv_map.get(code, f"RFV_{code}"))
-        complaints = complaints.replace({"Blank": "", "blank": ""})
-    else:
-        complaints = pd.Series([""] * len(work))
+    # Chief complaint from RFV1 (+ RFV2/RFV3 when present)
+    complaints = _build_combined_rfv_complaints(work, rfv_map)
 
     # Medications given in ED (`GPMED1..30` in {1, 3}, fallback to `MED == 1` / `NUMMED > 0`)
     gp_cols = [c for c in (f"GPMED{i}" for i in range(1, 31)) if c in work.columns]
@@ -197,39 +222,50 @@ def transform_nhamcs_dataframe(
 
     dispo, comp_dispo = _map_dispositions(work)
 
+    if "_source_year" in work.columns:
+        years = pd.to_numeric(work["_source_year"], errors="coerce").fillna(2022).astype(int).to_numpy()
+    elif "YEAR" in work.columns:
+        years = pd.to_numeric(work["YEAR"], errors="coerce").fillna(2022).astype(int).to_numpy()
+    else:
+        years = np.full(len(work), 2022, dtype=int)
+
     # Synthetic calendar-aligned timestamps (used only for schema; Track B always replays SimPy DES)
-    base_ts = pd.Timestamp("2022-01-02 00:00:00")
     intimes = pd.to_datetime(
-        base_ts
-        + pd.to_timedelta((arr_month - 1) * 28 + arr_dow, unit="D")
-        + pd.to_timedelta(arr_hour, unit="h")
-    )
+        [f"{int(yr)}-01-02 00:00:00" for yr in years]
+    ) + pd.to_timedelta((arr_month - 1) * 28 + arr_dow, unit="D") + pd.to_timedelta(arr_hour, unit="h")
     outtimes = intimes + pd.to_timedelta(los_min, unit="m")
 
     n = len(work)
     stay_ids = np.arange(50_000_000, 50_000_000 + n, dtype=np.int64)
     subject_ids = np.arange(80_000_000, 80_000_000 + n, dtype=np.int64)
 
-    # Cluster-disjoint split by (CSTRATM, CPSUM) to prevent hospital/PSU leakage
+    # Cluster-disjoint split by (YEAR, CSTRATM, CPSUM) OR temporal split (earlier -> train, max-1 -> val, max -> test)
     if {"CSTRATM", "CPSUM"}.issubset(work.columns):
-        clusters = (
-            work["CSTRATM"].astype(str) + "_" + work["CPSUM"].astype(str)
-        ).to_numpy()
+        clusters = np.array(
+            [f"{int(yr)}_{cs}_{cp}" for yr, cs, cp in zip(years, work["CSTRATM"], work["CPSUM"])],
+            dtype=object,
+        )
     else:
         clusters = stay_ids.astype(str)
-
     uniq_clusters = pd.Series(clusters).drop_duplicates().sample(frac=1.0, random_state=seed).to_numpy()
     n_c = len(uniq_clusters)
-    n_tr_c = max(1, int(round(n_c * train_frac)))
-    n_va_c = max(1, int(round(n_c * val_frac)))
-    if n_tr_c + n_va_c >= n_c and n_c >= 3:
-        n_tr_c = max(1, n_c - 2)
-        n_va_c = 1
-    cluster_split = {
-        c: ("train" if i < n_tr_c else ("val" if i < n_tr_c + n_va_c else "test"))
-        for i, c in enumerate(uniq_clusters)
-    }
-    splits = pd.Series(clusters).map(cluster_split).to_numpy()
+
+    uniq_years = sorted(set(int(y) for y in years))
+    if split_mode == "temporal" and len(uniq_years) >= 3:
+        test_yr = uniq_years[-1]
+        val_yr = uniq_years[-2]
+        splits = np.where(years == test_yr, "test", np.where(years == val_yr, "val", "train"))
+    else:
+        n_tr_c = max(1, int(round(n_c * train_frac)))
+        n_va_c = max(1, int(round(n_c * val_frac)))
+        if n_tr_c + n_va_c >= n_c and n_c >= 3:
+            n_tr_c = max(1, n_c - 2)
+            n_va_c = 1
+        cluster_split = {
+            c: ("train" if i < n_tr_c else ("val" if i < n_tr_c + n_va_c else "test"))
+            for i, c in enumerate(uniq_clusters)
+        }
+        splits = pd.Series(clusters).map(cluster_split).to_numpy()
 
     out_df = pd.DataFrame(
         {
@@ -282,7 +318,9 @@ def transform_nhamcs_dataframe(
 
     audit = {
         "status": "ok",
-        "dataset": "CDC_NHAMCS_2022_ED",
+        "dataset": f"CDC_NHAMCS_{'_'.join(str(y) for y in uniq_years)}_ED",
+        "split_mode": split_mode,
+        "years": [int(y) for y in uniq_years],
         "n_raw_rows": int(n_raw),
         "n_retained_rows": int(len(out_df)),
         "n_dropped_invalid_los": int(n_dropped),
@@ -312,25 +350,47 @@ def transform_nhamcs_dataframe(
     return out_df, audit
 
 
+def _infer_year_from_path(path: Path) -> int:
+    m = re.search(r"(20\d{2})", path.name)
+    return int(m.group(1)) if m else 2022
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ingest CDC NHAMCS 2022 ED Stata file to benchmark Parquet")
+    parser = argparse.ArgumentParser(description="Ingest one or more CDC NHAMCS ED Stata files to benchmark Parquet")
     parser.add_argument("--input-dta", type=str, default="data/open_nhamcs_2022/ed2022-stata.dta")
+    parser.add_argument("--input-dtas", type=str, default="", help="Comma-separated .dta paths for pooled multi-year NHAMCS")
+    parser.add_argument("--split-mode", type=str, default="cluster", choices=["cluster", "temporal"])
     parser.add_argument("--output-dir", type=str, default="data/processed/nhamcs_2022_ed")
+    parser.add_argument("--output-name", type=str, default="nhamcs_2022_benchmark_features.parquet")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    dta_path = Path(args.input_dta)
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    raw_df = pd.read_stata(dta_path, convert_categoricals=False)
-    rfv_labels = load_rfv_labels_from_stata(dta_path)
-    feat_df, audit = transform_nhamcs_dataframe(raw_df, rfv_labels=rfv_labels, seed=args.seed)
+    dta_paths = (
+        [Path(p.strip()) for p in args.input_dtas.split(",") if p.strip()]
+        if args.input_dtas.strip()
+        else [Path(args.input_dta)]
+    )
+    frames: list[pd.DataFrame] = []
+    rfv_labels: dict[int, str] = {}
+    for dp in dta_paths:
+        df_yr = pd.read_stata(dp, convert_categoricals=False)
+        df_yr["_source_year"] = _infer_year_from_path(dp)
+        frames.append(df_yr)
+        rfv_labels.update(load_rfv_labels_from_stata(dp))
 
-    pq_path = out_dir / "nhamcs_2022_benchmark_features.parquet"
+    raw_df = pd.concat(frames, ignore_index=True) if len(frames) > 1 else frames[0]
+    feat_df, audit = transform_nhamcs_dataframe(
+        raw_df, rfv_labels=rfv_labels, split_mode=args.split_mode, seed=args.seed
+    )
+
+    pq_name = "nhamcs_pooled_benchmark_features.parquet" if len(dta_paths) > 1 and args.output_name == "nhamcs_2022_benchmark_features.parquet" else args.output_name
+    pq_path = out_dir / pq_name
     feat_df.to_parquet(pq_path, index=False)
     audit["output_parquet"] = str(pq_path)
-    audit_path = out_dir / "nhamcs_2022_ingestion_audit.json"
+    audit_path = out_dir / ("nhamcs_pooled_ingestion_audit.json" if len(dta_paths) > 1 else "nhamcs_2022_ingestion_audit.json")
     audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
     print(json.dumps(audit, indent=2))
 

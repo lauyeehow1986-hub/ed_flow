@@ -107,7 +107,7 @@
         </div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Emergency Department Waiting Time, Crowding &amp; System-1 Benchmark</h1>
         <p class="text-sm text-[var(--muted-foreground)] mt-1">
-          Open-source validation across <strong>CDC NHAMCS 2022 ED</strong> (15,321 visits; 51 calibrated beds) &amp; <strong>MIMIC-IV-ED Demo v2.2</strong> (222 stays), plus live on-prem <strong>Ollama</strong> evaluations (<code class="mono">MedGemma 4B</code> &amp; <code class="mono">SLMJev 1.7B</code>).
+          Multi-cohort evaluation across <strong>Isfahan Teaching Hospital EHR</strong> (143,516 stays), <strong>Pooled CDC NHAMCS 2019–2022</strong> (63,019 visits), <strong>NHAMCS 2022</strong> (15,321 visits; 51 beds), <strong>MIMIC-IV-ED Demo v2.2</strong> (222 stays), and live local <strong>Ollama</strong> (<code class="mono">MedGemma 4B</code> &amp; <code class="mono">SLMJev 1.7B</code>).
         </p>
       </div>
       <div class="surface-muted rounded-lg p-3 text-xs max-w-sm">
@@ -121,14 +121,14 @@
     <!-- KPI Row -->
     <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
       <div class="surface-card rounded-xl p-4">
-        <div class="text-xs text-[var(--muted-foreground)]">Peak NHAMCS AUROC</div>
-        <div class="text-2xl font-bold mono mt-1">0.6882</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">CatBoost_NativeText</code> · AA 70.4</div>
+        <div class="text-xs text-[var(--muted-foreground)]">Isfahan 143k EHR AUROC</div>
+        <div class="text-2xl font-bold mono mt-1" style="color: var(--chart-2)">0.859 / 0.887</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Admission / Multi-Day (n<sub>test</sub>=21,529)</div>
       </div>
       <div class="surface-card rounded-xl p-4">
-        <div class="text-xs text-[var(--muted-foreground)]">Peak MIMIC Demo AUROC</div>
-        <div class="text-2xl font-bold mono mt-1">0.7500</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">XGBoost_AFT</code> · PR-AUC 0.9581</div>
+        <div class="text-xs text-[var(--muted-foreground)]">Pooled NHAMCS (63k) AUROC</div>
+        <div class="text-2xl font-bold mono mt-1">0.7039</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">CatBoost_NativeText</code> · AA 72.68</div>
       </div>
       <div class="surface-card rounded-xl p-4">
         <div class="text-xs text-[var(--muted-foreground)]">Track B Wait MSE Lift</div>
@@ -136,9 +136,9 @@
         <div class="text-xs text-[var(--muted-foreground)] mt-1"><code class="mono">Q_Lasso</code> vs 3h Rolling Avg</div>
       </div>
       <div class="surface-card rounded-xl p-4">
-        <div class="text-xs text-[var(--muted-foreground)]">Calibrated ED Capacity</div>
-        <div class="text-2xl font-bold mono mt-1">51 beds</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-1">&rho;=0.82 · 20.6m mean wait</div>
+        <div class="text-xs text-[var(--muted-foreground)]">MAPIE CQR (Pooled 63k)</div>
+        <div class="text-2xl font-bold mono mt-1">678.7m</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">88.0% cov (vs 44.0% p10–p90)</div>
       </div>
       <div class="surface-card rounded-xl p-4">
         <div class="text-xs text-[var(--muted-foreground)]">Live Ollama AA-Symmetry</div>
@@ -310,6 +310,7 @@
         <div class="flex items-center gap-2">
           <label for="cohort-select" class="text-xs font-semibold text-[var(--muted-foreground)]">Cohort Run</label>
           <select id="cohort-select" class="rounded-lg px-2.5 py-1.5 text-sm">
+            <option value="nhamcs_pooled">Pooled CDC NHAMCS 2019–2022 Temporal (n_test=15,321)</option>
             <option value="nhamcs">CDC NHAMCS 2022 Calibrated (n_test=1,658)</option>
             <option value="mimic">MIMIC-IV-ED Demo v2.2 (n_test=41)</option>
           </select>
@@ -583,6 +584,40 @@
 
   <script>
     const DATA = {
+      nhamcs_pooled: [
+        {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.7039,pr_auc:0.5735,brier_cal:0.2124,ece_cal:0.0556,aa:72.01,all_pass:0.3587,mae_all:187.84,mae_surge:191.85,latency:3.3346},
+        {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.7036,pr_auc:0.5738,brier_cal:0.2108,ece_cal:0.0409,aa:72.68,all_pass:null,mae_all:192.85,mae_surge:209.05,latency:0.0},
+        {model:"Hybrid_Sys1_CQR_MDP",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.7034,pr_auc:0.5732,brier_cal:0.2109,ece_cal:0.0406,aa:72.54,all_pass:null,mae_all:192.58,mae_surge:209.03,latency:0.095},
+        {model:"Clinical_ModernBERT_Control",paradigm:"8_ClinicalNLP",mode:"fallback",phi:true,auroc:0.6721,pr_auc:0.5363,brier_cal:0.2197,ece_cal:0.0482,aa:71.18,all_pass:null,mae_all:191.6,mae_surge:198.44,latency:0.1235},
+        {model:"XGBoost_AFT",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6674,pr_auc:0.5321,brier_cal:0.2189,ece_cal:0.0332,aa:71.42,all_pass:null,mae_all:181.73,mae_surge:187.02,latency:0.0488},
+        {model:"LightGBM_Gamma",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6633,pr_auc:0.5286,brier_cal:0.22,ece_cal:0.0382,aa:71.15,all_pass:0.3341,mae_all:188.17,mae_surge:194.01,latency:0.0885},
+        {model:"DeepHit_CompetingRisks",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6584,pr_auc:0.5251,brier_cal:0.2315,ece_cal:0.085,aa:69.16,all_pass:null,mae_all:192.62,mae_surge:201.14,latency:1.3461},
+        {model:"CoxPH_Survival",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6532,pr_auc:0.5219,brier_cal:0.2237,ece_cal:0.0506,aa:70.24,all_pass:null,mae_all:194.36,mae_surge:202.54,latency:0.0963},
+        {model:"Log_Gamma_GLM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.6527,pr_auc:0.5207,brier_cal:0.2229,ece_cal:0.0428,aa:70.72,all_pass:null,mae_all:192.96,mae_surge:200.04,latency:0.25},
+        {model:"Spline_Gamma_GAM",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.6508,pr_auc:0.519,brier_cal:0.2226,ece_cal:0.0396,aa:70.79,all_pass:null,mae_all:193.66,mae_surge:200.61,latency:0.25},
+        {model:"Tiered_Cascade_Verdict_to_Decider",paradigm:"9_System1Cascade",mode:"mock",phi:true,auroc:0.6348,pr_auc:0.4908,brier_cal:0.248,ece_cal:0.1349,aa:63.36,all_pass:0.2368,mae_all:214.07,mae_surge:266.42,latency:113.12},
+        {model:"Liquid_d1_2B_Open",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6342,pr_auc:0.4882,brier_cal:0.2482,ece_cal:0.1346,aa:63.36,all_pass:0.2377,mae_all:213.56,mae_surge:264.76,latency:18.6},
+        {model:"Perplexity_Decider_v1_3",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6342,pr_auc:0.4883,brier_cal:0.2481,ece_cal:0.1347,aa:63.35,all_pass:0.2368,mae_all:213.75,mae_surge:265.38,latency:118.0},
+        {model:"Jev_1.14_SystemOne",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.6342,pr_auc:0.4883,brier_cal:0.2483,ece_cal:0.1341,aa:63.34,all_pass:0.2226,mae_all:214.8,mae_surge:267.86,latency:145.0},
+        {model:"OpenJev_Qwen3_4B_Pointer",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6341,pr_auc:0.4869,brier_cal:0.2481,ece_cal:0.1347,aa:63.35,all_pass:0.2391,mae_all:213.2,mae_surge:263.74,latency:28.0},
+        {model:"Verdict_1.4_151M_CPU",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6341,pr_auc:0.4869,brier_cal:0.2481,ece_cal:0.1347,aa:63.35,all_pass:0.2227,mae_all:214.78,mae_surge:268.28,latency:14.0},
+        {model:"OpenJev_DiffusionGemma_26B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.634,pr_auc:0.4881,brier_cal:0.248,ece_cal:0.1352,aa:63.39,all_pass:0.238,mae_all:213.35,mae_surge:264.7,latency:94.0},
+        {model:"Cloudflare_Clef_Flash_9B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.634,pr_auc:0.4882,brier_cal:0.2483,ece_cal:0.1343,aa:63.33,all_pass:0.2375,mae_all:213.7,mae_surge:264.79,latency:68.0},
+        {model:"Liquid_d1_2_Ultra",paradigm:"9_System1DecisionModels",mode:"mock",phi:false,auroc:0.6339,pr_auc:0.4881,brier_cal:0.248,ece_cal:0.1351,aa:63.38,all_pass:0.2396,mae_all:212.9,mae_surge:263.18,latency:135.0},
+        {model:"Baseten_Mammoth_27B",paradigm:"9_System1DecisionModels",mode:"mock",phi:true,auroc:0.6339,pr_auc:0.4882,brier_cal:0.2481,ece_cal:0.1347,aa:63.37,all_pass:0.2384,mae_all:213.34,mae_surge:264.18,latency:112.0},
+        {model:"FineGray_CompetingRisks",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.6298,pr_auc:0.4923,brier_cal:0.2277,ece_cal:0.045,aa:69.5,all_pass:null,mae_all:192.96,mae_surge:200.04,latency:0.25},
+        {model:"Hawkes_CrowdingSDE",paradigm:"5_PointProcessSDE",mode:"native",phi:true,auroc:0.6147,pr_auc:0.4899,brier_cal:0.2268,ece_cal:0.037,aa:70.48,all_pass:null,mae_all:194.69,mae_surge:202.69,latency:0.0108},
+        {model:"SimPy_DES_PM4Py",paradigm:"4_QueueingDES",mode:"native",phi:true,auroc:0.6117,pr_auc:0.463,brier_cal:0.2304,ece_cal:0.0564,aa:69.21,all_pass:null,mae_all:186.47,mae_surge:190.25,latency:0.0911},
+        {model:"CoxianPhaseType_2Phase",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6061,pr_auc:0.4545,brier_cal:0.2265,ece_cal:0.0221,aa:70.5,all_pass:null,mae_all:193.25,mae_surge:202.54,latency:0.0048},
+        {model:"DTMC_15min",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6061,pr_auc:0.4545,brier_cal:0.2267,ece_cal:0.0195,aa:70.49,all_pass:null,mae_all:195.18,mae_surge:204.65,latency:0.0048},
+        {model:"CTMC_Expm",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.6061,pr_auc:0.4545,brier_cal:0.2266,ece_cal:0.0223,aa:70.49,all_pass:null,mae_all:195.18,mae_surge:204.65,latency:0.0048},
+        {model:"ESI_5Level_TriageOnly",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.6061,pr_auc:0.4545,brier_cal:0.227,ece_cal:0.0377,aa:70.41,all_pass:null,mae_all:194.76,mae_surge:204.28,latency:0.05},
+        {model:"SARIMAX(1,0,1)(1,0,1,24)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.5245,pr_auc:0.4064,brier_cal:0.2373,ece_cal:0.0279,aa:68.87,all_pass:null,mae_all:191.01,mae_surge:196.76,latency:0.1369},
+        {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5181,pr_auc:0.3971,brier_cal:0.2374,ece_cal:0.028,aa:68.86,all_pass:null,mae_all:191.67,mae_surge:197.63,latency:0.011},
+        {model:"AR(1)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.5163,pr_auc:0.3956,brier_cal:0.2375,ece_cal:0.028,aa:68.86,all_pass:null,mae_all:193.82,mae_surge:196.22,latency:0.0062},
+        {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5147,pr_auc:0.3943,brier_cal:0.2375,ece_cal:0.0279,aa:68.86,all_pass:null,mae_all:191.49,mae_surge:199.13,latency:0.0085},
+        {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.492,pr_auc:0.3793,brier_cal:0.2376,ece_cal:0.0271,aa:68.86,all_pass:null,mae_all:199.14,mae_surge:206.87,latency:0.05}
+      ],
       nhamcs: [
         {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6882,pr_auc:0.6074,brier_cal:0.2211,ece_cal:0.0423,aa:70.4,all_pass:0.3323,mae_all:193.87,mae_surge:206.91,latency:84.637},
         {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.6798,pr_auc:0.6033,brier_cal:0.2278,ece_cal:0.067,aa:69.01,all_pass:null,mae_all:196.04,mae_surge:216.75,latency:0.0},
