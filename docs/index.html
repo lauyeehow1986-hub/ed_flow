@@ -240,7 +240,7 @@
 
     <nav class="surface-card tabs-bar" role="tablist">
       <button class="tab-btn active" data-tab="executive">1. Executive Summary</button>
-      <button class="tab-btn" data-tab="leaderboard">2. 21-Model Leaderboard &amp; Pareto</button>
+      <button class="tab-btn" data-tab="leaderboard">2. Unified Leaderboard &amp; Pareto</button>
       <button class="tab-btn" data-tab="sys1">3. Live GPU System-1, Ollama &amp; Symmetry</button>
       <button class="tab-btn" data-tab="fairness">4. WAITTIME, CQR, Track B &amp; Fairness</button>
       <button class="tab-btn" data-tab="isfahan">5. Wave 1 Parity &amp; Isfahan EHR</button>
@@ -353,20 +353,21 @@
       </div>
     </section>
 
-    <!-- TAB 2: 21-MODEL NON-MOCK LEADERBOARD & PARETO -->
+    <!-- TAB 2: UNIFIED NON-MOCK LEADERBOARD & PARETO -->
     <section id="tab-leaderboard" class="tab-panel hidden">
       <div class="surface-card filter-bar">
         <div style="display:flex;align-items:center;gap:8px;">
           <label for="cohort-select" class="xs muted-text" style="font-weight:600;">Cohort Run</label>
           <select id="cohort-select">
-            <option value="nhamcs_pooled">Pooled CDC NHAMCS 2019–2022 Temporal (n_test=15,321)</option>
-            <option value="nhamcs">CDC NHAMCS 2022 Calibrated (n_test=1,658)</option>
-            <option value="mimic">MIMIC-IV-ED Demo v2.2 (n_test=41)</option>
+            <option value="nhamcs_pooled">Pooled CDC NHAMCS 2019–2022 Temporal (31 models · n_test=15,321)</option>
+            <option value="isfahan">Tier 1B: Isfahan 143k EHR Admission (15 models · n_test=21,529)</option>
+            <option value="nhamcs">CDC NHAMCS 2022 Calibrated (29 models · n_test=1,658)</option>
+            <option value="mimic">MIMIC-IV-ED Demo v2.2 (29 models · n_test=41)</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <label for="paradigm-select" class="xs muted-text" style="font-weight:600;">Paradigm</label>
-          <select id="paradigm-select"><option value="ALL">All Non-Mock Paradigms (21 models)</option></select>
+          <select id="paradigm-select"><option value="ALL">All Non-Mock Paradigms (All Executed Models)</option></select>
         </div>
         <input id="search-input" type="search" placeholder="Search model name..." />
         <label class="inline-check"><input id="phi-only" type="checkbox" /> On-Prem PHI-Safe Only</label>
@@ -375,8 +376,8 @@
       <div class="surface-card">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <div>
-            <h2>Latency vs. Discrimination &amp; Decision Score Pareto (21 Executed Models)</h2>
-            <p class="xs muted-text">All synthetic/mock surrogates removed. Hover any dot for details; switch Y-axis between AUROC and AA Score.</p>
+            <h2>Latency vs. Discrimination &amp; Decision Score Pareto (All Executed Models)</h2>
+            <p class="xs muted-text">Includes core 21 baselines plus Wave 1 (<code class="mono">TabPFN-4 API</code>, <code class="mono">TabPFN v3.5</code>, <code class="mono">TabICL v2</code>, <code class="mono">TabM</code>, <code class="mono">RealMLP</code>, <code class="mono">EBM</code>) &amp; live GPU/Ollama System-1/LLM runs (evaluated at labeled paired <code class="mono">n</code>). Toggle <strong>On-Prem PHI-Safe Only</strong> to exclude cloud <code class="mono">TabPFN4_API</code>.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="xs muted-text">Y-Axis:</span>
@@ -391,7 +392,7 @@
 
       <div class="surface-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2>21-Model Executed Leaderboard (<span id="row-count">21</span> visible)</h2>
+          <h2>Unified Executed Leaderboard (<span id="row-count">31</span> visible)</h2>
           <span class="xs muted-text">Click column headers to sort</span>
         </div>
         <div class="table-wrap">
@@ -652,8 +653,14 @@
 
     const DATA = {
       nhamcs_pooled: [
+        {model:"TabPFN4_API (v4_default, 32k)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.7061,pr_auc:0.5733,brier_cal:0.2094,ece_cal:0.0334,aa:72.64,all_pass:null,mae_all:null,mae_surge:null,latency:2.4},
         {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.7039,pr_auc:0.5735,brier_cal:0.2124,ece_cal:0.0556,aa:72.01,all_pass:0.3587,mae_all:187.84,mae_surge:191.85,latency:3.3346},
         {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.7036,pr_auc:0.5738,brier_cal:0.2108,ece_cal:0.0409,aa:72.68,all_pass:null,mae_all:192.85,mae_surge:209.05,latency:0.0},
+        {model:"RealMLP_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.7008,pr_auc:0.5692,brier_cal:0.2109,ece_cal:0.0349,aa:72.62,all_pass:null,mae_all:null,mae_surge:null,latency:2.08},
+        {model:"TabM_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.6996,pr_auc:0.5647,brier_cal:0.2113,ece_cal:0.0346,aa:72.48,all_pass:null,mae_all:null,mae_surge:null,latency:1.34},
+        {model:"EBM_GlassBox",paradigm:"0b_GlassBoxGAM",mode:"native",phi:true,auroc:0.6979,pr_auc:0.5668,brier_cal:0.2121,ece_cal:0.0394,aa:72.27,all_pass:null,mae_all:null,mae_surge:null,latency:1.26},
+        {model:"TabPFN_Local (v3.5, 3x4k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6978,pr_auc:0.566,brier_cal:0.2117,ece_cal:0.0338,aa:72.35,all_pass:null,mae_all:null,mae_surge:null,latency:23.03},
+        {model:"TabICL_v2 (ctx=10k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6959,pr_auc:0.5623,brier_cal:0.2122,ece_cal:0.0324,aa:72.44,all_pass:null,mae_all:null,mae_surge:null,latency:5.9},
         {model:"Clinical_ModernBERT_Control",paradigm:"8_ClinicalNLP",mode:"fallback",phi:true,auroc:0.6721,pr_auc:0.5363,brier_cal:0.2197,ece_cal:0.0482,aa:71.18,all_pass:null,mae_all:191.6,mae_surge:198.44,latency:0.1235},
         {model:"XGBoost_AFT",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6674,pr_auc:0.5321,brier_cal:0.2189,ece_cal:0.0332,aa:71.42,all_pass:null,mae_all:181.73,mae_surge:187.02,latency:0.0488},
         {model:"LightGBM_Gamma",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6633,pr_auc:0.5286,brier_cal:0.22,ece_cal:0.0382,aa:71.15,all_pass:0.3341,mae_all:188.17,mae_surge:194.01,latency:0.0885},
@@ -672,11 +679,38 @@
         {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5181,pr_auc:0.3971,brier_cal:0.2374,ece_cal:0.028,aa:68.86,all_pass:null,mae_all:191.67,mae_surge:197.63,latency:0.011},
         {model:"AR(1)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.5163,pr_auc:0.3956,brier_cal:0.2375,ece_cal:0.028,aa:68.86,all_pass:null,mae_all:193.82,mae_surge:196.22,latency:0.0062},
         {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5147,pr_auc:0.3943,brier_cal:0.2375,ece_cal:0.0279,aa:68.86,all_pass:null,mae_all:191.49,mae_surge:199.13,latency:0.0085},
-        {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.492,pr_auc:0.3793,brier_cal:0.2376,ece_cal:0.0271,aa:68.86,all_pass:null,mae_all:199.14,mae_surge:206.87,latency:0.05}
+        {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.492,pr_auc:0.3793,brier_cal:0.2376,ece_cal:0.0271,aa:68.86,all_pass:null,mae_all:199.14,mae_surge:206.87,latency:0.05},
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5357,pr_auc:0.4243,brier_cal:0.2528,ece_cal:0.1256,aa:61.61,all_pass:0.1,mae_all:265.69,mae_surge:null,latency:508.8},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5086,pr_auc:0.4281,brier_cal:0.2903,ece_cal:0.204,aa:60.48,all_pass:0.16,mae_all:221.13,mae_surge:null,latency:5425.9},
+        {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5066,pr_auc:0.4029,brier_cal:0.3367,ece_cal:0.3021,aa:53.42,all_pass:0.095,mae_all:269.94,mae_surge:null,latency:43.7},
+        {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4884,pr_auc:0.3768,brier_cal:0.24,ece_cal:0.0418,aa:68.5,all_pass:0.03,mae_all:271.27,mae_surge:null,latency:60.6}
+      ],
+      isfahan: [
+        {model:"TabPFN4_API (v4_default, 50k)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.8603,pr_auc:0.845,brier_cal:0.1517,ece_cal:0.0086,aa:81.46,all_pass:null,mae_all:null,mae_surge:null,latency:3.54},
+        {model:"LightGBM_Triage",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.8592,pr_auc:0.8423,brier_cal:0.1523,ece_cal:0.0089,aa:81.44,all_pass:null,mae_all:null,mae_surge:null,latency:0.0834},
+        {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.8583,pr_auc:0.8425,brier_cal:0.153,ece_cal:0.0108,aa:81.23,all_pass:null,mae_all:null,mae_surge:null,latency:1.0358},
+        {model:"XGBoost_Triage",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.8571,pr_auc:0.8406,brier_cal:0.1535,ece_cal:0.0102,aa:81.33,all_pass:null,mae_all:null,mae_surge:null,latency:0.0854},
+        {model:"TabM_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.8555,pr_auc:0.8389,brier_cal:0.1545,ece_cal:0.012,aa:81.13,all_pass:null,mae_all:null,mae_surge:null,latency:4.26},
+        {model:"RealMLP_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.8536,pr_auc:0.8371,brier_cal:0.1556,ece_cal:0.0124,aa:81.05,all_pass:null,mae_all:null,mae_surge:null,latency:4.19},
+        {model:"EBM_GlassBox",paradigm:"0b_GlassBoxGAM",mode:"native",phi:true,auroc:0.8499,pr_auc:0.833,brier_cal:0.1575,ece_cal:0.0091,aa:80.79,all_pass:null,mae_all:null,mae_surge:null,latency:17.72},
+        {model:"TabPFN_Local (v3.5, 3x4k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.8448,pr_auc:0.8239,brier_cal:0.1602,ece_cal:0.0134,aa:80.38,all_pass:null,mae_all:null,mae_surge:null,latency:24.07},
+        {model:"TabICL_v2 (ctx=10k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.844,pr_auc:0.8252,brier_cal:0.1607,ece_cal:0.0071,aa:80.18,all_pass:null,mae_all:null,mae_surge:null,latency:10.53},
+        {model:"Logistic_TFIDF_Baseline",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.8214,pr_auc:0.7978,brier_cal:0.1722,ece_cal:0.0205,aa:78.91,all_pass:null,mae_all:null,mae_surge:null,latency:0.0856},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.7273,pr_auc:0.7342,brier_cal:0.2632,ece_cal:0.24,aa:69.34,all_pass:null,mae_all:null,mae_surge:null,latency:5337.5},
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.6311,pr_auc:0.6381,brier_cal:0.4565,ece_cal:0.4584,aa:51.67,all_pass:null,mae_all:null,mae_surge:null,latency:529.9},
+        {model:"TriageGrade_Only",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.6278,pr_auc:0.5686,brier_cal:0.2327,ece_cal:0.0584,aa:68.97,all_pass:null,mae_all:null,mae_surge:null,latency:0.0042},
+        {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.6225,pr_auc:0.609,brier_cal:0.2771,ece_cal:0.1707,aa:61.64,all_pass:null,mae_all:null,mae_surge:null,latency:55.7},
+        {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5747,pr_auc:0.5803,brier_cal:0.2501,ece_cal:0.0805,aa:65.5,all_pass:null,mae_all:null,mae_surge:null,latency:39.8}
       ],
       nhamcs: [
+        {model:"TabICL_v2 (ctx=10k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6975,pr_auc:0.6205,brier_cal:0.2188,ece_cal:0.0384,aa:71.54,all_pass:null,mae_all:null,mae_surge:null,latency:21.46},
+        {model:"TabPFN_Local (v3.5, 3x4k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6952,pr_auc:0.6125,brier_cal:0.2193,ece_cal:0.0304,aa:71.75,all_pass:null,mae_all:null,mae_surge:null,latency:48.05},
+        {model:"TabPFN4_API (v4_default, 11k)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.6927,pr_auc:0.6183,brier_cal:0.2197,ece_cal:0.0287,aa:71.1,all_pass:null,mae_all:null,mae_surge:null,latency:6.74},
         {model:"CatBoost_NativeText",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6882,pr_auc:0.6074,brier_cal:0.2211,ece_cal:0.0423,aa:70.4,all_pass:0.3323,mae_all:193.87,mae_surge:206.91,latency:84.637},
+        {model:"TabM_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.6872,pr_auc:0.6006,brier_cal:0.2215,ece_cal:0.0319,aa:70.74,all_pass:null,mae_all:null,mae_surge:null,latency:3.97},
+        {model:"EBM_GlassBox",paradigm:"0b_GlassBoxGAM",mode:"native",phi:true,auroc:0.6823,pr_auc:0.602,brier_cal:0.2226,ece_cal:0.0318,aa:70.75,all_pass:null,mae_all:null,mae_surge:null,latency:25.42},
         {model:"Hybrid_NoSys1_Base",paradigm:"10_HybridStack",mode:"native",phi:true,auroc:0.6798,pr_auc:0.6033,brier_cal:0.2278,ece_cal:0.067,aa:69.01,all_pass:null,mae_all:196.04,mae_surge:216.75,latency:0.0},
+        {model:"RealMLP_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.6769,pr_auc:0.586,brier_cal:0.2243,ece_cal:0.033,aa:70.48,all_pass:null,mae_all:null,mae_surge:null,latency:6.75},
         {model:"LightGBM_Gamma",paradigm:"7_TabularML",mode:"native",phi:true,auroc:0.6501,pr_auc:0.5729,brier_cal:0.2308,ece_cal:0.0348,aa:68.86,all_pass:0.3197,mae_all:193.73,mae_surge:217.61,latency:7.3979},
         {model:"Clinical_ModernBERT_Control",paradigm:"8_ClinicalNLP",mode:"fallback",phi:true,auroc:0.6439,pr_auc:0.5723,brier_cal:0.2312,ece_cal:0.0327,aa:68.69,all_pass:null,mae_all:196.47,mae_surge:210.35,latency:1.7303},
         {model:"XGBoost_AFT",paradigm:"6_SurvivalCompetingRisks",mode:"native",phi:true,auroc:0.6319,pr_auc:0.5575,brier_cal:0.2335,ece_cal:0.0214,aa:68.42,all_pass:null,mae_all:186.55,mae_surge:201.96,latency:3.1732},
@@ -695,9 +729,19 @@
         {model:"SARIMAX(1,0,1)(1,0,1,24)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.516,pr_auc:0.4564,brier_cal:0.2464,ece_cal:0.0177,aa:65.79,all_pass:null,mae_all:193.93,mae_surge:212.03,latency:10.1531},
         {model:"AR(1)",paradigm:"1_TimeSeries",mode:"native",phi:true,auroc:0.5041,pr_auc:0.4316,brier_cal:0.2464,ece_cal:0.0173,aa:65.79,all_pass:null,mae_all:198.71,mae_surge:212.95,latency:0.3236},
         {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4285,brier_cal:0.2465,ece_cal:0.0183,aa:65.78,all_pass:null,mae_all:194.16,mae_surge:211.49,latency:0.8277},
-        {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4314,brier_cal:0.2465,ece_cal:0.0173,aa:65.78,all_pass:null,mae_all:193.77,mae_surge:213.18,latency:0.7764}
+        {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4314,brier_cal:0.2465,ece_cal:0.0173,aa:65.78,all_pass:null,mae_all:193.77,mae_surge:213.18,latency:0.7764},
+        {model:"Ollama_MedGemma_4B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5372,pr_auc:0.4695,brier_cal:0.3079,ece_cal:0.244,aa:60.1,all_pass:0.27,mae_all:227.44,mae_surge:null,latency:3987.0},
+        {model:"Ollama_SLMJev_1.7B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4826,pr_auc:0.4435,brier_cal:0.3231,ece_cal:0.2689,aa:61.34,all_pass:0.07,mae_all:219.14,mae_surge:null,latency:2762.0}
       ],
       mimic: [
+        {model:"TabICL_v2 (ctx=165)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6722,pr_auc:0.9476,brier_cal:0.1605,ece_cal:0.2542,aa:79.78,all_pass:null,mae_all:null,mae_surge:null,latency:30.73},
+        {model:"RealMLP_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.6722,pr_auc:0.9494,brier_cal:0.1257,ece_cal:0.1263,aa:87.62,all_pass:null,mae_all:null,mae_surge:null,latency:15.12},
+        {model:"TabPFN_Local (v3.5, 165)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6389,pr_auc:0.9225,brier_cal:0.2164,ece_cal:0.3087,aa:75.76,all_pass:null,mae_all:null,mae_surge:null,latency:134.88},
+        {model:"EBM_GlassBox",paradigm:"0b_GlassBoxGAM",mode:"native",phi:true,auroc:0.6333,pr_auc:0.9365,brier_cal:0.1254,ece_cal:0.1368,aa:87.63,all_pass:null,mae_all:null,mae_surge:null,latency:342.93},
+        {model:"TabPFN4_API (v4_default, 165)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.6278,pr_auc:0.9102,brier_cal:0.1926,ece_cal:0.2834,aa:74.52,all_pass:null,mae_all:null,mae_surge:null,latency:84.63},
+        {model:"TabM_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.4,pr_auc:0.8185,brier_cal:0.1407,ece_cal:0.1338,aa:83.21,all_pass:null,mae_all:null,mae_surge:null,latency:15.61},
+        {model:"Ollama_SLMJev_1.7B",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.6194,pr_auc:0.91,brier_cal:0.639,ece_cal:0.7303,aa:24.15,all_pass:0.0,mae_all:289.07,mae_surge:null,latency:2749.8},
+        {model:"Ollama_MedGemma_4B",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4444,pr_auc:0.8663,brier_cal:0.1723,ece_cal:0.1768,aa:80.41,all_pass:0.1951,mae_all:237.61,mae_surge:null,latency:3872.5},
         {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5444,pr_auc:0.889,brier_cal:0.1242,ece_cal:0.1413,aa:87.69,all_pass:null,mae_all:935.69,mae_surge:1284.0,latency:22.9648},
         {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5528,pr_auc:0.8917,brier_cal:0.1249,ece_cal:0.1346,aa:87.66,all_pass:null,mae_all:937.26,mae_surge:1284.0,latency:21.9186},
         {model:"CTMC_Expm",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8673,brier_cal:0.126,ece_cal:0.13,aa:87.6,all_pass:null,mae_all:208.85,mae_surge:383.86,latency:4.2192},
@@ -790,7 +834,14 @@
         {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"EBM_GlassBox",mode:"native",auroc:0.6333,pr:0.9365,aa:87.63,brier:0.1254,ece:0.1368,p:"0.32190",sec:14.06},
         {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabPFN4_API (v4_default, 165)",mode:"live_api",auroc:0.6278,pr:0.9102,aa:74.52,brier:0.1926,ece:0.2834,p:"0.53708",sec:3.47},
         {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"CatBoost_NativeText",mode:"native",auroc:0.5333,pr:0.9176,aa:87.78,brier:0.1224,ece:0.1242,p:"anchor",sec:16.46},
-        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabM_GPU",mode:"native_gpu",auroc:0.4000,pr:0.8185,aa:83.21,brier:0.1407,ece:0.1338,p:"0.27014",sec:0.64}
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabM_GPU",mode:"native_gpu",auroc:0.4000,pr:0.8185,aa:83.21,brier:0.1407,ece:0.1338,p:"0.27014",sec:0.64},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"TabICL_v2 (ctx=10k)",mode:"native_gpu",auroc:0.6975,pr:0.6205,aa:71.54,brier:0.2188,ece:0.0384,p:"0.23341",sec:35.58},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"TabPFN_Local (v3.5, 3x4k)",mode:"native_gpu",auroc:0.6952,pr:0.6125,aa:71.75,brier:0.2193,ece:0.0304,p:"0.34622",sec:79.66},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"TabPFN4_API (v4_default, 11k)",mode:"live_api",auroc:0.6927,pr:0.6183,aa:71.10,brier:0.2197,ece:0.0287,p:"0.74114",sec:11.18},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"CatBoost_NativeText",mode:"native",auroc:0.6907,pr:0.6094,aa:70.82,brier:0.2200,ece:0.0283,p:"anchor",sec:52.08},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"TabM_GPU",mode:"native_gpu",auroc:0.6872,pr:0.6006,aa:70.74,brier:0.2215,ece:0.0319,p:"0.49948",sec:6.59},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"EBM_GlassBox",mode:"native",auroc:0.6823,pr:0.6020,aa:70.75,brier:0.2226,ece:0.0318,p:"0.13752",sec:42.15},
+        {cohort:"CDC NHAMCS 2022 (LOS>4h, n=1,658)",model:"RealMLP_GPU",mode:"native_gpu",auroc:0.6769,pr:0.5860,aa:70.48,brier:0.2243,ece:0.0330,p:"0.03570",sec:11.19}
       ],
       waittime: [
         {model:"CatBoost_NativeText",auroc:"0.5908 / 0.6138",pr:0.2073,brier:0.1345,mae:34.62,rmse:64.96},
@@ -961,7 +1012,8 @@
 
     function populateParadigms() {
       const sel = document.getElementById("paradigm-select");
-      const uniq = Array.from(new Set(DATA.nhamcs_pooled.map(r => r.paradigm))).sort();
+      const allModels = ["nhamcs_pooled", "isfahan", "nhamcs", "mimic"].flatMap(k => DATA[k] || []);
+      const uniq = Array.from(new Set(allModels.map(r => r.paradigm))).sort();
       uniq.forEach(p => {
         const opt = document.createElement("option");
         opt.value = p;
@@ -975,7 +1027,7 @@
       const paradigm = document.getElementById("paradigm-select").value;
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const phiOnly = document.getElementById("phi-only").checked;
-      const rows = DATA[cohort].filter(r => {
+      const rows = (DATA[cohort] || []).filter(r => {
         if (paradigm !== "ALL" && r.paradigm !== paradigm) return false;
         if (q && !r.model.toLowerCase().includes(q) && !r.paradigm.toLowerCase().includes(q)) return false;
         if (phiOnly && !r.phi) return false;
@@ -983,6 +1035,9 @@
       });
       rows.sort((a, b) => {
         const va = a[sortKey], vb = b[sortKey];
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
         if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
         return sortAsc ? (va - vb) : (vb - va);
       });
@@ -994,16 +1049,16 @@
       const yKey = document.getElementById("pareto-y").value;
       const W = 820, H = 260, padL = 48, padR = 24, padT = 22, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
-      const xs = rows.map(r => Math.log10(Math.max(0.05, r.latency) + 0.1));
+      const xs = rows.map(r => Math.log10(Math.max(0.05, r.latency != null ? r.latency : 0.05) + 0.1));
       const ys = rows.map(r => r[yKey]);
-      const minX = Math.min(-0.9, ...xs), maxX = Math.max(2.9, ...xs);
+      const minX = Math.min(-0.9, ...xs), maxX = Math.max(3.9, ...xs);
       const minY = yKey === "auroc" ? Math.min(0.25, ...ys) - 0.03 : Math.min(55, ...ys) - 2;
       const maxY = yKey === "auroc" ? Math.max(0.76, ...ys) + 0.03 : Math.max(90, ...ys) + 2;
       const px = xv => padL + ((xv - minX) / (maxX - minX || 1)) * plotW;
       const py = yv => padT + plotH - ((yv - minY) / (maxY - minY || 1)) * plotH;
 
       let grid = "";
-      [0.1, 1, 10, 100, 500].forEach(ms => {
+      [0.1, 1, 10, 100, 1000, 5000].forEach(ms => {
         const lx = Math.log10(ms + 0.1);
         if (lx >= minX && lx <= maxX) {
           const xv = px(lx).toFixed(1);
@@ -1018,11 +1073,12 @@
         grid += `<text x="${padL-6}" y="${Number(yv)+4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${yKey==="auroc"?v.toFixed(2):v.toFixed(0)}</text>`;
       }
 
+      const dotColor = m => m === "fallback" ? "var(--chart-3)" : (m === "live_api" ? "var(--chart-2)" : (m === "live_gpu_hf" || m === "live_ollama" ? "var(--chart-4)" : "var(--chart-1)"));
       let pts = "";
       rows.forEach((r, idx) => {
-        const cx = px(Math.log10(Math.max(0.05, r.latency) + 0.1)).toFixed(1);
+        const cx = px(Math.log10(Math.max(0.05, r.latency != null ? r.latency : 0.05) + 0.1)).toFixed(1);
         const cy = py(r[yKey]).toFixed(1);
-        const col = r.mode === "fallback" ? "var(--chart-3)" : "var(--chart-1)";
+        const col = dotColor(r.mode);
         pts += `<circle class="pareto-dot" style="cursor:pointer;" data-idx="${idx}" cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="var(--background)" stroke-width="1.5" />`;
       });
 
@@ -1031,18 +1087,22 @@
           ${grid}
           ${pts}
           <text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Latency (log10 ms)</text>
-          <circle cx="${padL+10}" cy="12" r="4" fill="var(--chart-1)" /><text x="${padL+18}" y="16" font-size="12" fill="var(--foreground)">native</text>
-          <circle cx="${padL+90}" cy="12" r="4" fill="var(--chart-3)" /><text x="${padL+98}" y="16" font-size="12" fill="var(--foreground)">fallback</text>
+          <circle cx="${padL+10}" cy="12" r="4" fill="var(--chart-1)" /><text x="${padL+18}" y="16" font-size="11" fill="var(--foreground)">native/gpu</text>
+          <circle cx="${padL+105}" cy="12" r="4" fill="var(--chart-2)" /><text x="${padL+113}" y="16" font-size="11" fill="var(--foreground)">live_api</text>
+          <circle cx="${padL+180}" cy="12" r="4" fill="var(--chart-4)" /><text x="${padL+188}" y="16" font-size="11" fill="var(--foreground)">live_sys1/llm</text>
+          <circle cx="${padL+285}" cy="12" r="4" fill="var(--chart-3)" /><text x="${padL+293}" y="16" font-size="11" fill="var(--foreground)">fallback</text>
         </svg>`;
 
       wrap.querySelectorAll(".pareto-dot").forEach(dot => {
         dot.addEventListener("mouseenter", () => {
           const r = rows[Number(dot.dataset.idx)];
+          const maeTxt = r.mae_all != null ? r.mae_all.toFixed(1) + "m" : "—";
+          const latTxt = r.latency != null ? r.latency.toFixed(2) + "ms" : "—";
           tooltip.innerHTML = `
             <div style="font-weight:700;">${r.model}</div>
             <div class="muted-text">${r.paradigm} · ${r.mode}</div>
             <div class="mono" style="margin-top:4px;">AUROC: <strong>${r.auroc.toFixed(4)}</strong> | AA: <strong>${r.aa.toFixed(2)}</strong></div>
-            <div class="mono">MAE: ${r.mae_all.toFixed(1)}m | Lat: ${r.latency.toFixed(2)}ms</div>`;
+            <div class="mono">MAE: ${maeTxt} | Lat: ${latTxt}</div>`;
           tooltip.style.display = "block";
         });
         dot.addEventListener("mousemove", e => {
@@ -1062,13 +1122,13 @@
           <td class="nowrap muted-text">${r.paradigm}</td>
           <td class="nowrap">${modeBadge(r.mode)}</td>
           <td class="mono nowrap" style="font-weight:700;">${r.auroc.toFixed(4)}</td>
-          <td class="mono nowrap">${r.pr_auc.toFixed(4)}</td>
+          <td class="mono nowrap">${r.pr_auc != null ? r.pr_auc.toFixed(4) : "—"}</td>
           <td class="mono nowrap">${r.aa.toFixed(2)}</td>
-          <td class="mono nowrap">${r.brier_cal.toFixed(4)}</td>
-          <td class="mono nowrap">${r.ece_cal.toFixed(4)}</td>
-          <td class="mono nowrap">${r.mae_all.toFixed(2)}</td>
-          <td class="mono nowrap">${r.mae_surge.toFixed(2)}</td>
-          <td class="mono nowrap">${r.latency.toFixed(2)}</td>
+          <td class="mono nowrap">${r.brier_cal != null ? r.brier_cal.toFixed(4) : "—"}</td>
+          <td class="mono nowrap">${r.ece_cal != null ? r.ece_cal.toFixed(4) : "—"}</td>
+          <td class="mono nowrap">${r.mae_all != null ? r.mae_all.toFixed(2) : "—"}</td>
+          <td class="mono nowrap">${r.mae_surge != null ? r.mae_surge.toFixed(2) : "—"}</td>
+          <td class="mono nowrap">${r.latency != null ? r.latency.toFixed(2) : "—"}</td>
         </tr>`).join("");
       renderPareto(rows);
     }

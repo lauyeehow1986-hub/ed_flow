@@ -317,6 +317,111 @@
       "prob_std": 0.3012,
       "fit_predict_sec": 381.45,
       "checkpoint_info": null
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "CatBoost_NativeText",
+      "mode": "native",
+      "n_test": 1658,
+      "auroc": 0.6907,
+      "pr_auc": 0.6094,
+      "brier_raw": 0.2213,
+      "brier_cal": 0.22,
+      "ece_15bin_cal": 0.0283,
+      "aa_decision_score": 70.82,
+      "prob_std": 0.1514,
+      "fit_predict_sec": 52.08,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "TabPFN_Local",
+      "mode": "native_gpu",
+      "n_test": 1658,
+      "auroc": 0.6952,
+      "pr_auc": 0.6125,
+      "brier_raw": 0.2196,
+      "brier_cal": 0.2193,
+      "ece_15bin_cal": 0.0304,
+      "aa_decision_score": 71.75,
+      "prob_std": 0.1731,
+      "fit_predict_sec": 79.66,
+      "checkpoint_info": "tabpfn_v3.5_default; bags=3x4000"
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "TabPFN4_API",
+      "mode": "live_api",
+      "n_test": 1658,
+      "auroc": 0.6927,
+      "pr_auc": 0.6183,
+      "brier_raw": 0.2212,
+      "brier_cal": 0.2197,
+      "ece_15bin_cal": 0.0287,
+      "aa_decision_score": 71.1,
+      "prob_std": 0.1891,
+      "fit_predict_sec": 11.18,
+      "checkpoint_info": "v4_default; ctx=11301"
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "TabICL_v2",
+      "mode": "native_gpu",
+      "n_test": 1658,
+      "auroc": 0.6975,
+      "pr_auc": 0.6205,
+      "brier_raw": 0.2213,
+      "brier_cal": 0.2188,
+      "ece_15bin_cal": 0.0384,
+      "aa_decision_score": 71.54,
+      "prob_std": 0.1874,
+      "fit_predict_sec": 35.58,
+      "checkpoint_info": "tabicl-classifier-v2-20260212.ckpt; ctx=10000"
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "TabM_GPU",
+      "mode": "native_gpu",
+      "n_test": 1658,
+      "auroc": 0.6872,
+      "pr_auc": 0.6006,
+      "brier_raw": 0.2234,
+      "brier_cal": 0.2215,
+      "ece_15bin_cal": 0.0319,
+      "aa_decision_score": 70.74,
+      "prob_std": 0.1734,
+      "fit_predict_sec": 6.59,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "RealMLP_GPU",
+      "mode": "native_gpu",
+      "n_test": 1658,
+      "auroc": 0.6769,
+      "pr_auc": 0.586,
+      "brier_raw": 0.2265,
+      "brier_cal": 0.2243,
+      "ece_15bin_cal": 0.033,
+      "aa_decision_score": 70.48,
+      "prob_std": 0.1604,
+      "fit_predict_sec": 11.19,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "CDC_NHAMCS_2022",
+      "model": "EBM_GlassBox",
+      "mode": "native",
+      "n_test": 1658,
+      "auroc": 0.6823,
+      "pr_auc": 0.602,
+      "brier_raw": 0.2244,
+      "brier_cal": 0.2226,
+      "ece_15bin_cal": 0.0318,
+      "aa_decision_score": 70.75,
+      "prob_std": 0.1823,
+      "fit_predict_sec": 42.15,
+      "checkpoint_info": null
     }
   ],
   "delong_vs_catboost": {
@@ -450,6 +555,50 @@
         "diff_b_minus_a": -0.0087,
         "z_stat": -10.2492,
         "p_value": 0.0
+      }
+    },
+    "CDC_NHAMCS_2022": {
+      "TabPFN_Local": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6952,
+        "diff_b_minus_a": 0.0045,
+        "z_stat": 0.942,
+        "p_value": 0.346218
+      },
+      "TabPFN4_API": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6927,
+        "diff_b_minus_a": 0.002,
+        "z_stat": 0.3303,
+        "p_value": 0.741139
+      },
+      "TabICL_v2": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6975,
+        "diff_b_minus_a": 0.0068,
+        "z_stat": 1.1916,
+        "p_value": 0.23341
+      },
+      "TabM_GPU": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6872,
+        "diff_b_minus_a": -0.0035,
+        "z_stat": -0.6753,
+        "p_value": 0.499484
+      },
+      "RealMLP_GPU": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6769,
+        "diff_b_minus_a": -0.0139,
+        "z_stat": -2.1003,
+        "p_value": 0.035699
+      },
+      "EBM_GlassBox": {
+        "auc_a": 0.6907,
+        "auc_b": 0.6823,
+        "diff_b_minus_a": -0.0084,
+        "z_stat": -1.4851,
+        "p_value": 0.137516
       }
     }
   },

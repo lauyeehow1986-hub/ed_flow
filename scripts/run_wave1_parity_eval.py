@@ -90,6 +90,11 @@ COHORTS: list[dict[str, str]] = [
         "target": "exceeds_4hr",
     },
     {
+        "name": "CDC_NHAMCS_2022",
+        "path": "data/processed/nhamcs_2022_ed/nhamcs_2022_benchmark_features.parquet",
+        "target": "exceeds_4hr",
+    },
+    {
         "name": "Tier1B_Isfahan_143k",
         "path": "data/processed/isfahan_143k_ed/isfahan_143k_benchmark_features.parquet",
         "target": "admitted_from_ed",
@@ -496,6 +501,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Wave 1 Tabular & Chronos-2 Parity Benchmark")
     parser.add_argument("--output-dir", type=str, default="artifacts/wave1_parity_eval")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--only-cohort", type=str, default="", help="Optional single cohort name to evaluate and merge into existing summary.")
     args = parser.parse_args()
 
     out_dir = Path(args.output_dir)
@@ -505,6 +511,14 @@ def main() -> None:
     all_rows: list[dict[str, Any]] = []
     delong_by_cohort: dict[str, Any] = {}
     chronos_res: dict[str, Any] = {"status": "pending"}
+
+    summary_path = out_dir / "wave1_parity_summary.json"
+    if args.only_cohort and summary_path.is_file():
+        existing = json.loads(summary_path.read_text(encoding="utf-8"))
+        all_rows = [r for r in existing.get("leaderboard", []) if r.get("cohort") != args.only_cohort]
+        delong_by_cohort = dict(existing.get("delong_vs_catboost", {}))
+        delong_by_cohort.pop(args.only_cohort, None)
+        chronos_res = existing.get("track_b_native_chronos2", {"status": "pending"})
 
     def _flush() -> None:
         df_out = pd.DataFrame(all_rows)
@@ -521,9 +535,10 @@ def main() -> None:
             "delong_vs_catboost": delong_by_cohort,
             "track_b_native_chronos2": chronos_res,
         }
-        (out_dir / "wave1_parity_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    for cfg in COHORTS:
+    selected_cohorts = [c for c in COHORTS if not args.only_cohort or c["name"] == args.only_cohort]
+    for cfg in selected_cohorts:
         if not Path(cfg["path"]).exists():
             logger.warning("Missing cohort parquet %s; skipping.", cfg["path"])
             continue
@@ -532,7 +547,8 @@ def main() -> None:
         delong_by_cohort[cfg["name"]] = c_delong
         _flush()
 
-    chronos_res = evaluate_native_chronos2(seed=args.seed)
+    if not args.only_cohort or chronos_res.get("status") != "ok":
+        chronos_res = evaluate_native_chronos2(seed=args.seed)
     _flush()
     logger.info("Saved Wave 1 parity evaluation to %s", out_dir)
 
