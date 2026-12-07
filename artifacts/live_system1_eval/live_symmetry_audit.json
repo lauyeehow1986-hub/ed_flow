@@ -43,5 +43,20 @@
     "mean_abs_dp_key_shuffle": 0.02985,
     "max_cross_question_batch_drift": 0.0089,
     "mean_cross_question_batch_drift": 0.00301
+  },
+  "Ollama_MedGemma2_E4B_Q4": {
+    "model_id": "ollama-medgemma2-e4b",
+    "mechanism": "medgemma2_gemma4_e4b_ollama_structured",
+    "n_visits_audited": 12,
+    "aa_symmetry_score_0_100": 58.33,
+    "noul_negation_flip_rate": 1.0,
+    "choice_reversal_flip_rate": 0.25,
+    "json_key_shuffle_flip_rate": 0.0,
+    "repeat_call_nondeterminism_rate": 0.0,
+    "mean_abs_dp_negation": 0.325,
+    "mean_abs_dp_choice_reversal": 0.19101,
+    "mean_abs_dp_key_shuffle": 0.05,
+    "max_cross_question_batch_drift": 0.1,
+    "mean_cross_question_batch_drift": 0.01667
   }
 }

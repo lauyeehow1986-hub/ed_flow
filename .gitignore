@@ -7,6 +7,7 @@ __pycache__/
 *.pyc
 .mypy_cache/
 .ruff_cache/
+.cache/
 mlflow.db
 
 # Raw & processed clinical datasets and large binary artifacts

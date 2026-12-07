@@ -1,0 +1,22 @@
+cohort,model,mode,n_test,auroc,pr_auc,brier_raw,brier_cal,ece_15bin_cal,aa_decision_score,prob_std,fit_predict_sec,checkpoint_info
+MIMIC_IV_ED_Demo_v2.2,CatBoost_NativeText,native,41,0.5333,0.9176,0.2416,0.1224,0.1242,87.78,0.1199,16.46,
+MIMIC_IV_ED_Demo_v2.2,TabPFN_Local,native_gpu,41,0.6389,0.9225,0.1736,0.2164,0.3087,75.76,0.2383,5.53,tabpfn_v3.5_default; bags=1x165
+MIMIC_IV_ED_Demo_v2.2,TabPFN4_API,live_api,41,0.6278,0.9102,0.1715,0.1926,0.2834,74.52,0.2263,3.47,v4_default; ctx=165
+MIMIC_IV_ED_Demo_v2.2,TabICL_v2,native_gpu,41,0.6722,0.9476,0.1815,0.1605,0.2542,79.78,0.2468,1.26,tabicl-classifier-v2-20260212.ckpt; ctx=165
+MIMIC_IV_ED_Demo_v2.2,TabM_GPU,native_gpu,41,0.4,0.8185,0.1921,0.1407,0.1338,83.21,0.0238,0.64,
+MIMIC_IV_ED_Demo_v2.2,RealMLP_GPU,native_gpu,41,0.6722,0.9494,0.1956,0.1257,0.1263,87.62,0.3074,0.62,
+MIMIC_IV_ED_Demo_v2.2,EBM_GlassBox,native,41,0.6333,0.9365,0.1959,0.1254,0.1368,87.63,0.28,14.06,
+Tier1A_Pooled_NHAMCS_63k,CatBoost_NativeText,native,15321,0.7043,0.573,0.2137,0.2103,0.0382,72.62,0.1745,152.17,
+Tier1A_Pooled_NHAMCS_63k,TabPFN_Local,native_gpu,15321,0.6978,0.566,0.2145,0.2117,0.0338,72.35,0.1634,352.81,tabpfn_v3.5_default; bags=3x4000
+Tier1A_Pooled_NHAMCS_63k,TabPFN4_API,live_api,15321,0.7061,0.5733,0.2124,0.2094,0.0334,72.64,0.1837,36.77,v4_default; ctx=32307
+Tier1A_Pooled_NHAMCS_63k,TabICL_v2,native_gpu,15321,0.6959,0.5623,0.2174,0.2122,0.0324,72.44,0.1636,90.36,tabicl-classifier-v2-20260212.ckpt; ctx=10000
+Tier1A_Pooled_NHAMCS_63k,TabM_GPU,native_gpu,15321,0.6996,0.5647,0.2138,0.2113,0.0346,72.48,0.1679,20.6,
+Tier1A_Pooled_NHAMCS_63k,RealMLP_GPU,native_gpu,15321,0.7008,0.5692,0.2122,0.2109,0.0349,72.62,0.1567,31.94,
+Tier1A_Pooled_NHAMCS_63k,EBM_GlassBox,native,15321,0.6979,0.5668,0.2151,0.2121,0.0394,72.27,0.1775,19.35,
+Tier1B_Isfahan_143k,CatBoost_NativeText,native,21529,0.8586,0.843,0.1533,0.1528,0.01,81.33,0.2897,197.11,
+Tier1B_Isfahan_143k,TabPFN_Local,native_gpu,21529,0.8448,0.8239,0.1608,0.1602,0.0134,80.38,0.2788,518.11,tabpfn_v3.5_default; bags=3x4000
+Tier1B_Isfahan_143k,TabPFN4_API,live_api,21529,0.8603,0.845,0.1518,0.1517,0.0086,81.46,0.3081,76.28,v4_default; ctx=50000
+Tier1B_Isfahan_143k,TabICL_v2,native_gpu,21529,0.844,0.8252,0.1607,0.1607,0.0071,80.18,0.3029,226.69,tabicl-classifier-v2-20260212.ckpt; ctx=10000
+Tier1B_Isfahan_143k,TabM_GPU,native_gpu,21529,0.8555,0.8389,0.1545,0.1545,0.012,81.13,0.3007,91.65,
+Tier1B_Isfahan_143k,RealMLP_GPU,native_gpu,21529,0.8536,0.8371,0.1575,0.1556,0.0124,81.05,0.2643,90.15,
+Tier1B_Isfahan_143k,EBM_GlassBox,native,21529,0.8499,0.833,0.1575,0.1575,0.0091,80.79,0.3012,381.45,

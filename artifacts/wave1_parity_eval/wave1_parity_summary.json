@@ -1,0 +1,467 @@
+{
+  "status": "ok",
+  "seed": 42,
+  "tabpfn4_note": "TabPFN-4 (v4_default) is API-exclusive via tabpfn-client and evaluated live on public de-identified benchmark cohorts only; local tabpfn 10.3.0 (v3.5) and TabICL v2 run on-premise on RTX 4060 GPU for strict clinical PHI governance.",
+  "leaderboard": [
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "CatBoost_NativeText",
+      "mode": "native",
+      "n_test": 41,
+      "auroc": 0.5333,
+      "pr_auc": 0.9176,
+      "brier_raw": 0.2416,
+      "brier_cal": 0.1224,
+      "ece_15bin_cal": 0.1242,
+      "aa_decision_score": 87.78,
+      "prob_std": 0.1199,
+      "fit_predict_sec": 16.46,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "TabPFN_Local",
+      "mode": "native_gpu",
+      "n_test": 41,
+      "auroc": 0.6389,
+      "pr_auc": 0.9225,
+      "brier_raw": 0.1736,
+      "brier_cal": 0.2164,
+      "ece_15bin_cal": 0.3087,
+      "aa_decision_score": 75.76,
+      "prob_std": 0.2383,
+      "fit_predict_sec": 5.53,
+      "checkpoint_info": "tabpfn_v3.5_default; bags=1x165"
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "TabPFN4_API",
+      "mode": "live_api",
+      "n_test": 41,
+      "auroc": 0.6278,
+      "pr_auc": 0.9102,
+      "brier_raw": 0.1715,
+      "brier_cal": 0.1926,
+      "ece_15bin_cal": 0.2834,
+      "aa_decision_score": 74.52,
+      "prob_std": 0.2263,
+      "fit_predict_sec": 3.47,
+      "checkpoint_info": "v4_default; ctx=165"
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "TabICL_v2",
+      "mode": "native_gpu",
+      "n_test": 41,
+      "auroc": 0.6722,
+      "pr_auc": 0.9476,
+      "brier_raw": 0.1815,
+      "brier_cal": 0.1605,
+      "ece_15bin_cal": 0.2542,
+      "aa_decision_score": 79.78,
+      "prob_std": 0.2468,
+      "fit_predict_sec": 1.26,
+      "checkpoint_info": "tabicl-classifier-v2-20260212.ckpt; ctx=165"
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "TabM_GPU",
+      "mode": "native_gpu",
+      "n_test": 41,
+      "auroc": 0.4,
+      "pr_auc": 0.8185,
+      "brier_raw": 0.1921,
+      "brier_cal": 0.1407,
+      "ece_15bin_cal": 0.1338,
+      "aa_decision_score": 83.21,
+      "prob_std": 0.0238,
+      "fit_predict_sec": 0.64,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "RealMLP_GPU",
+      "mode": "native_gpu",
+      "n_test": 41,
+      "auroc": 0.6722,
+      "pr_auc": 0.9494,
+      "brier_raw": 0.1956,
+      "brier_cal": 0.1257,
+      "ece_15bin_cal": 0.1263,
+      "aa_decision_score": 87.62,
+      "prob_std": 0.3074,
+      "fit_predict_sec": 0.62,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "MIMIC_IV_ED_Demo_v2.2",
+      "model": "EBM_GlassBox",
+      "mode": "native",
+      "n_test": 41,
+      "auroc": 0.6333,
+      "pr_auc": 0.9365,
+      "brier_raw": 0.1959,
+      "brier_cal": 0.1254,
+      "ece_15bin_cal": 0.1368,
+      "aa_decision_score": 87.63,
+      "prob_std": 0.28,
+      "fit_predict_sec": 14.06,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "CatBoost_NativeText",
+      "mode": "native",
+      "n_test": 15321,
+      "auroc": 0.7043,
+      "pr_auc": 0.573,
+      "brier_raw": 0.2137,
+      "brier_cal": 0.2103,
+      "ece_15bin_cal": 0.0382,
+      "aa_decision_score": 72.62,
+      "prob_std": 0.1745,
+      "fit_predict_sec": 152.17,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "TabPFN_Local",
+      "mode": "native_gpu",
+      "n_test": 15321,
+      "auroc": 0.6978,
+      "pr_auc": 0.566,
+      "brier_raw": 0.2145,
+      "brier_cal": 0.2117,
+      "ece_15bin_cal": 0.0338,
+      "aa_decision_score": 72.35,
+      "prob_std": 0.1634,
+      "fit_predict_sec": 352.81,
+      "checkpoint_info": "tabpfn_v3.5_default; bags=3x4000"
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "TabPFN4_API",
+      "mode": "live_api",
+      "n_test": 15321,
+      "auroc": 0.7061,
+      "pr_auc": 0.5733,
+      "brier_raw": 0.2124,
+      "brier_cal": 0.2094,
+      "ece_15bin_cal": 0.0334,
+      "aa_decision_score": 72.64,
+      "prob_std": 0.1837,
+      "fit_predict_sec": 36.77,
+      "checkpoint_info": "v4_default; ctx=32307"
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "TabICL_v2",
+      "mode": "native_gpu",
+      "n_test": 15321,
+      "auroc": 0.6959,
+      "pr_auc": 0.5623,
+      "brier_raw": 0.2174,
+      "brier_cal": 0.2122,
+      "ece_15bin_cal": 0.0324,
+      "aa_decision_score": 72.44,
+      "prob_std": 0.1636,
+      "fit_predict_sec": 90.36,
+      "checkpoint_info": "tabicl-classifier-v2-20260212.ckpt; ctx=10000"
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "TabM_GPU",
+      "mode": "native_gpu",
+      "n_test": 15321,
+      "auroc": 0.6996,
+      "pr_auc": 0.5647,
+      "brier_raw": 0.2138,
+      "brier_cal": 0.2113,
+      "ece_15bin_cal": 0.0346,
+      "aa_decision_score": 72.48,
+      "prob_std": 0.1679,
+      "fit_predict_sec": 20.6,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "RealMLP_GPU",
+      "mode": "native_gpu",
+      "n_test": 15321,
+      "auroc": 0.7008,
+      "pr_auc": 0.5692,
+      "brier_raw": 0.2122,
+      "brier_cal": 0.2109,
+      "ece_15bin_cal": 0.0349,
+      "aa_decision_score": 72.62,
+      "prob_std": 0.1567,
+      "fit_predict_sec": 31.94,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "model": "EBM_GlassBox",
+      "mode": "native",
+      "n_test": 15321,
+      "auroc": 0.6979,
+      "pr_auc": 0.5668,
+      "brier_raw": 0.2151,
+      "brier_cal": 0.2121,
+      "ece_15bin_cal": 0.0394,
+      "aa_decision_score": 72.27,
+      "prob_std": 0.1775,
+      "fit_predict_sec": 19.35,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "CatBoost_NativeText",
+      "mode": "native",
+      "n_test": 21529,
+      "auroc": 0.8586,
+      "pr_auc": 0.843,
+      "brier_raw": 0.1533,
+      "brier_cal": 0.1528,
+      "ece_15bin_cal": 0.01,
+      "aa_decision_score": 81.33,
+      "prob_std": 0.2897,
+      "fit_predict_sec": 197.11,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "TabPFN_Local",
+      "mode": "native_gpu",
+      "n_test": 21529,
+      "auroc": 0.8448,
+      "pr_auc": 0.8239,
+      "brier_raw": 0.1608,
+      "brier_cal": 0.1602,
+      "ece_15bin_cal": 0.0134,
+      "aa_decision_score": 80.38,
+      "prob_std": 0.2788,
+      "fit_predict_sec": 518.11,
+      "checkpoint_info": "tabpfn_v3.5_default; bags=3x4000"
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "TabPFN4_API",
+      "mode": "live_api",
+      "n_test": 21529,
+      "auroc": 0.8603,
+      "pr_auc": 0.845,
+      "brier_raw": 0.1518,
+      "brier_cal": 0.1517,
+      "ece_15bin_cal": 0.0086,
+      "aa_decision_score": 81.46,
+      "prob_std": 0.3081,
+      "fit_predict_sec": 76.28,
+      "checkpoint_info": "v4_default; ctx=50000"
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "TabICL_v2",
+      "mode": "native_gpu",
+      "n_test": 21529,
+      "auroc": 0.844,
+      "pr_auc": 0.8252,
+      "brier_raw": 0.1607,
+      "brier_cal": 0.1607,
+      "ece_15bin_cal": 0.0071,
+      "aa_decision_score": 80.18,
+      "prob_std": 0.3029,
+      "fit_predict_sec": 226.69,
+      "checkpoint_info": "tabicl-classifier-v2-20260212.ckpt; ctx=10000"
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "TabM_GPU",
+      "mode": "native_gpu",
+      "n_test": 21529,
+      "auroc": 0.8555,
+      "pr_auc": 0.8389,
+      "brier_raw": 0.1545,
+      "brier_cal": 0.1545,
+      "ece_15bin_cal": 0.012,
+      "aa_decision_score": 81.13,
+      "prob_std": 0.3007,
+      "fit_predict_sec": 91.65,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "RealMLP_GPU",
+      "mode": "native_gpu",
+      "n_test": 21529,
+      "auroc": 0.8536,
+      "pr_auc": 0.8371,
+      "brier_raw": 0.1575,
+      "brier_cal": 0.1556,
+      "ece_15bin_cal": 0.0124,
+      "aa_decision_score": 81.05,
+      "prob_std": 0.2643,
+      "fit_predict_sec": 90.15,
+      "checkpoint_info": null
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "model": "EBM_GlassBox",
+      "mode": "native",
+      "n_test": 21529,
+      "auroc": 0.8499,
+      "pr_auc": 0.833,
+      "brier_raw": 0.1575,
+      "brier_cal": 0.1575,
+      "ece_15bin_cal": 0.0091,
+      "aa_decision_score": 80.79,
+      "prob_std": 0.3012,
+      "fit_predict_sec": 381.45,
+      "checkpoint_info": null
+    }
+  ],
+  "delong_vs_catboost": {
+    "MIMIC_IV_ED_Demo_v2.2": {
+      "TabPFN_Local": {
+        "auc_a": 0.5333,
+        "auc_b": 0.6389,
+        "diff_b_minus_a": 0.1056,
+        "z_stat": 0.7054,
+        "p_value": 0.480579
+      },
+      "TabPFN4_API": {
+        "auc_a": 0.5333,
+        "auc_b": 0.6278,
+        "diff_b_minus_a": 0.0944,
+        "z_stat": 0.6172,
+        "p_value": 0.537076
+      },
+      "TabICL_v2": {
+        "auc_a": 0.5333,
+        "auc_b": 0.6722,
+        "diff_b_minus_a": 0.1389,
+        "z_stat": 1.274,
+        "p_value": 0.202672
+      },
+      "TabM_GPU": {
+        "auc_a": 0.5333,
+        "auc_b": 0.4,
+        "diff_b_minus_a": -0.1333,
+        "z_stat": -1.1027,
+        "p_value": 0.270141
+      },
+      "RealMLP_GPU": {
+        "auc_a": 0.5333,
+        "auc_b": 0.6722,
+        "diff_b_minus_a": 0.1389,
+        "z_stat": 1.4272,
+        "p_value": 0.153515
+      },
+      "EBM_GlassBox": {
+        "auc_a": 0.5333,
+        "auc_b": 0.6333,
+        "diff_b_minus_a": 0.1,
+        "z_stat": 0.9906,
+        "p_value": 0.321897
+      }
+    },
+    "Tier1A_Pooled_NHAMCS_63k": {
+      "TabPFN_Local": {
+        "auc_a": 0.7043,
+        "auc_b": 0.6978,
+        "diff_b_minus_a": -0.0064,
+        "z_stat": -3.8913,
+        "p_value": 0.0001
+      },
+      "TabPFN4_API": {
+        "auc_a": 0.7043,
+        "auc_b": 0.7061,
+        "diff_b_minus_a": 0.0019,
+        "z_stat": 1.1224,
+        "p_value": 0.261682
+      },
+      "TabICL_v2": {
+        "auc_a": 0.7043,
+        "auc_b": 0.6959,
+        "diff_b_minus_a": -0.0084,
+        "z_stat": -4.8606,
+        "p_value": 1e-06
+      },
+      "TabM_GPU": {
+        "auc_a": 0.7043,
+        "auc_b": 0.6996,
+        "diff_b_minus_a": -0.0047,
+        "z_stat": -2.6247,
+        "p_value": 0.008673
+      },
+      "RealMLP_GPU": {
+        "auc_a": 0.7043,
+        "auc_b": 0.7008,
+        "diff_b_minus_a": -0.0035,
+        "z_stat": -2.0552,
+        "p_value": 0.039859
+      },
+      "EBM_GlassBox": {
+        "auc_a": 0.7043,
+        "auc_b": 0.6979,
+        "diff_b_minus_a": -0.0064,
+        "z_stat": -3.7605,
+        "p_value": 0.00017
+      }
+    },
+    "Tier1B_Isfahan_143k": {
+      "TabPFN_Local": {
+        "auc_a": 0.8586,
+        "auc_b": 0.8448,
+        "diff_b_minus_a": -0.0138,
+        "z_stat": -15.9585,
+        "p_value": 0.0
+      },
+      "TabPFN4_API": {
+        "auc_a": 0.8586,
+        "auc_b": 0.8603,
+        "diff_b_minus_a": 0.0018,
+        "z_stat": 2.3206,
+        "p_value": 0.02031
+      },
+      "TabICL_v2": {
+        "auc_a": 0.8586,
+        "auc_b": 0.844,
+        "diff_b_minus_a": -0.0146,
+        "z_stat": -13.5292,
+        "p_value": 0.0
+      },
+      "TabM_GPU": {
+        "auc_a": 0.8586,
+        "auc_b": 0.8555,
+        "diff_b_minus_a": -0.0031,
+        "z_stat": -3.7608,
+        "p_value": 0.000169
+      },
+      "RealMLP_GPU": {
+        "auc_a": 0.8586,
+        "auc_b": 0.8536,
+        "diff_b_minus_a": -0.005,
+        "z_stat": -5.8302,
+        "p_value": 0.0
+      },
+      "EBM_GlassBox": {
+        "auc_a": 0.8586,
+        "auc_b": 0.8499,
+        "diff_b_minus_a": -0.0087,
+        "z_stat": -10.2492,
+        "p_value": 0.0
+      }
+    }
+  },
+  "track_b_native_chronos2": {
+    "status": "ok",
+    "mode": "native_chronos2",
+    "n_train_hours": 503,
+    "n_test_hours": 217,
+    "mae_wait_min": 1.43,
+    "rmse_wait_min": 5.03,
+    "p10_p90_empirical_coverage": 0.9816,
+    "p10_p90_mean_width_min": 8.68,
+    "runtime_sec": 1.94
+  }
+}

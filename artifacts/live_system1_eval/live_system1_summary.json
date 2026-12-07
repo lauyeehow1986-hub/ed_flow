@@ -24,13 +24,20 @@
       "tier1b_auroc": 0.6311,
       "aa_symmetry_score": 65.0
     },
+    "ollama-medgemma2-e4b": {
+      "status": "ok",
+      "display_name": "Ollama_MedGemma2_E4B_Q4",
+      "tier1a_auroc": 0.5086,
+      "tier1b_auroc": 0.7273,
+      "aa_symmetry_score": 58.33
+    },
     "liquid-d1-2b": {
       "status": "error",
       "error_reason": "Local HF inference failed for 'LiquidAI/d1-2B' (Function `apply_rotary_pos_emb` is not decorated with @use_kernel_forward_from_hub and cannot be used with @use_kernelized_func). Cache local weights or serve via http://localhost:... endpoint."
     },
     "jev-1.14.0": {
-      "status": "pending_api_key",
-      "reason": "Add TYPESAFE_API_KEY=<your_key> to .env and re-run."
+      "status": "error",
+      "error_reason": "Client error '401 Unauthorized' for url 'https://api.typesafe.ai/v1/systemone'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401"
     }
   },
   "tier1a_head_to_head": [
@@ -144,6 +151,24 @@
     },
     {
       "cohort": "Tier1A_Pooled_NHAMCS_63k",
+      "n_visits": 100,
+      "model": "Ollama_MedGemma2_E4B_Q4",
+      "mode": "live_ollama",
+      "auroc": 0.5086,
+      "pr_auc": 0.4281,
+      "brier": 0.2903,
+      "ece_15bin": 0.204,
+      "aa_decision_score": 60.48,
+      "prob_std": 0.1602,
+      "prob_unique": 7,
+      "all_pass_visit_acc": 0.16,
+      "mae_los_min": 221.13,
+      "rmse_los_min": 403.87,
+      "mean_latency_ms": 5425.9,
+      "p95_latency_ms": 5664.2
+    },
+    {
+      "cohort": "Tier1A_Pooled_NHAMCS_63k",
       "n_visits": 200,
       "model": "Liquid_d1_omni_600M",
       "mode": "live_gpu_hf",
@@ -209,6 +234,21 @@
       "prob_unique": 196,
       "mean_latency_ms": null,
       "p95_latency_ms": null
+    },
+    {
+      "cohort": "Tier1B_Isfahan_143k",
+      "n_visits": 100,
+      "model": "Ollama_MedGemma2_E4B_Q4",
+      "mode": "live_ollama",
+      "auroc": 0.7273,
+      "pr_auc": 0.7342,
+      "brier": 0.2632,
+      "ece_15bin": 0.24,
+      "aa_decision_score": 69.34,
+      "prob_std": 0.2273,
+      "prob_unique": 9,
+      "mean_latency_ms": 5337.5,
+      "p95_latency_ms": 5624.5
     },
     {
       "cohort": "Tier1B_Isfahan_143k",
@@ -367,6 +407,43 @@
         "z_stat": 0.3048,
         "p_value": 0.760541
       }
+    },
+    "Ollama_MedGemma2_E4B_Q4": {
+      "vs_CatBoost_NativeText": {
+        "auc_a": 0.6622,
+        "auc_b": 0.5086,
+        "diff_b_minus_a": -0.1536,
+        "z_stat": -2.1748,
+        "p_value": 0.029648
+      },
+      "vs_LightGBM_Gamma": {
+        "auc_a": 0.6304,
+        "auc_b": 0.5086,
+        "diff_b_minus_a": -0.1218,
+        "z_stat": -1.5572,
+        "p_value": 0.119414
+      },
+      "vs_XGBoost_AFT": {
+        "auc_a": 0.6475,
+        "auc_b": 0.5086,
+        "diff_b_minus_a": -0.1389,
+        "z_stat": -1.7712,
+        "p_value": 0.076526
+      },
+      "vs_Log_Gamma_GLM": {
+        "auc_a": 0.6581,
+        "auc_b": 0.5086,
+        "diff_b_minus_a": -0.1495,
+        "z_stat": -1.8652,
+        "p_value": 0.062155
+      },
+      "vs_NEWS2_RCP2017_Bedside": {
+        "auc_a": 0.539,
+        "auc_b": 0.5086,
+        "diff_b_minus_a": -0.0304,
+        "z_stat": -0.3036,
+        "p_value": 0.761407
+      }
     }
   },
   "delong_tier1b": {
@@ -417,6 +494,22 @@
         "z_stat": -5.6166,
         "p_value": 0.0
       }
+    },
+    "Ollama_MedGemma2_E4B_Q4": {
+      "vs_CatBoost_NativeText": {
+        "auc_a": 0.8608,
+        "auc_b": 0.7273,
+        "diff_b_minus_a": -0.1335,
+        "z_stat": -2.374,
+        "p_value": 0.017596
+      },
+      "vs_LightGBM_Triage": {
+        "auc_a": 0.8474,
+        "auc_b": 0.7273,
+        "diff_b_minus_a": -0.1201,
+        "z_stat": -2.092,
+        "p_value": 0.036443
+      }
     }
   },
   "live_aa_symmetry": {
@@ -464,7 +557,22 @@
       "mean_abs_dp_key_shuffle": 0.02985,
       "max_cross_question_batch_drift": 0.0089,
       "mean_cross_question_batch_drift": 0.00301
+    },
+    "Ollama_MedGemma2_E4B_Q4": {
+      "model_id": "ollama-medgemma2-e4b",
+      "mechanism": "medgemma2_gemma4_e4b_ollama_structured",
+      "n_visits_audited": 12,
+      "aa_symmetry_score_0_100": 58.33,
+      "noul_negation_flip_rate": 1.0,
+      "choice_reversal_flip_rate": 0.25,
+      "json_key_shuffle_flip_rate": 0.0,
+      "repeat_call_nondeterminism_rate": 0.0,
+      "mean_abs_dp_negation": 0.325,
+      "mean_abs_dp_choice_reversal": 0.19101,
+      "mean_abs_dp_key_shuffle": 0.05,
+      "max_cross_question_batch_drift": 0.1,
+      "mean_cross_question_batch_drift": 0.01667
     }
   },
-  "cache_entries": 1200
+  "cache_entries": 1400
 }

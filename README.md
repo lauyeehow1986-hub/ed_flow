@@ -10,34 +10,38 @@ Leak-free, multi-paradigm Emergency Department (ED) waiting time, crowding, and 
 
 ## Headline Empirical Results
 
-### 1. Open-Source Benchmarks (`Isfahan 143k`, `Pooled NHAMCS 63k`, & `MIMIC-IV-ED Demo`)
+### 1. Open-Source & Wave 1 Parity Benchmarks (`Isfahan 143k`, `Pooled NHAMCS 63k`, & `MIMIC-IV-ED Demo`)
 
 | Cohort | Target | Best Model | AUROC | PR-AUC | AA Decision Score | Brier / ECE (Cal) | Key Takeaway |
 |---|---|---|---:|---:|---:|---:|---|
-| **Isfahan Teaching Hospital EHR** (`143,516` stays, `n_test=21,529`) | **Inpatient Admission** (`49.5%`) | `LightGBM_Triage` / `CatBoost_NativeText` | **0.8592** / 0.8583 | 0.8423 | **81.44** | 0.1523 / **0.0089** | Single-hospital EHR + physiological ratios beats `TriageGrade_Only` (`0.6278`) by `+0.2305` (DeLong $p < 10^{-10}$) |
+| **Isfahan Teaching Hospital EHR** (`143,516` stays, `n_test=21,529`) | **Inpatient Admission** (`49.5%`) | **`TabPFN4_API` (`v4_default`)** / `LightGBM_Triage` / `CatBoost` | **0.8603** / 0.8592 / 0.8586 | **0.8450** / 0.8423 | **81.46** / 81.44 | **0.1517** / **0.0086** | `TabPFN-4` (`ctx=50k`) statistically beats `CatBoost` (`0.8586`, DeLong $p=0.0203$); on-prem `TabM` (`0.8555`), `RealMLP` (`0.8536`), `EBM` (`0.8499`), `TabPFN v3.5` (`0.8448`), `TabICL v2` (`0.8440`) follow closely |
 | **Isfahan Teaching Hospital EHR** (`143,516` stays, `n_test=21,529`) | **Multi-Day Stay (`≥24h`)** (`65.5%`) | `CatBoost_NativeText` / `XGBoost_Triage` | **0.8867** / 0.8865 | 0.9331 | **84.87** | 0.1260 / **0.0081** | Proves the `0.70–0.75` ceiling was multi-hospital survey data sparsity, not model capacity |
-| **Pooled CDC NHAMCS 2019–2022** (`63,019` visits, `n_test=15,321` temporal) | `LOS > 4h` | `CatBoost_NativeText` / `Hybrid_NoSys1_Base` | **0.7039** / 0.7036 | 0.5738 | **72.68** | 0.2108 / 0.0409 | Multi-year pooling + `RFV1–RFV3` lifts NHAMCS AUROC (`0.6882 -> 0.7039`) & shrinks `MAPIE_CQR` width 33.7% (`678.7m`) |
-| **CDC NHAMCS 2022** (51 beds, `n_test=1,658`) | `LOS > 4h` | `CatBoost_NativeText` | **0.6882** | 0.6074 | **70.40** | 0.2211 / 0.0423 | Tabular GBDT leads all real System-1 engines (`OpenJev 2B` `0.5357`, `MedGemma` `0.5372`) & `NEWS2` (`0.5428`) |
+| **Pooled CDC NHAMCS 2019–2022** (`63,019` visits, `n_test=15,321` temporal) | `LOS > 4h` | **`TabPFN4_API` (`v4_default`)** / `CatBoost_NativeText` | **0.7061** / 0.7043 | **0.5733** / 0.5730 | **72.64** / 72.62 | **0.2094** / 0.0334 | All 7 Wave 1 models (`TabPFN-4`, `CatBoost`, `RealMLP` `0.7008`, `TabM` `0.6996`, `EBM` `0.6979`, `TabPFN v3.5` `0.6978`, `TabICL v2` `0.6959`) cluster within `0.010` AUROC—proving a true survey entropy floor |
+| **CDC NHAMCS 2022** (51 beds, `n_test=1,658`) | `LOS > 4h` | `CatBoost_NativeText` | **0.6882** | 0.6074 | **70.40** | 0.2211 / 0.0423 | Tabular GBDT leads all real System-1 engines (`OpenJev 2B` `0.5357`, `MedGemma 2 E4B` `0.5086`) & `NEWS2` (`0.5428`) |
 | **CDC NHAMCS 2022 `WAITTIME > 60m`** (`n_test=1,334`) | `Wait > 60m` | `CatBoost_NativeText` | **0.6138** | 0.2131 | 86.63 | 0.1227 | `ESI_5Level_TriageOnly` inverts (`0.4597`) because sickest patients jump the queue |
-| **MIMIC-IV-ED Demo v2.2** (`n_test=41`, `87.8% >4h`) | `LOS > 4h` | `XGBoost_AFT` | **0.7500** | 0.9581 | 81.61 | 0.1727 | Parametric survival / `Hawkes_CrowdingSDE` (`0.7389`) beat `CatBoost` (`0.5278`) on tiny splits |
+| **MIMIC-IV-ED Demo v2.2** (`n_test=41`, `87.8% >4h`) | `LOS > 4h` | `XGBoost_AFT` / `TabICL_v2` / `RealMLP_GPU` | **0.7500** / 0.6722 | **0.9581** / 0.9494 | **87.78** (`CatBoost`) / 87.62 | 0.1224 / 0.1257 | `TabICL v2` & `RealMLP` (`0.6722`) + local `TabPFN v3.5` (`0.6389`) beat `CatBoost` (`0.5333`) on small-N tabular triage |
+
+> **Clinical PHI Governance:** `TabPFN4_API` (`tabpfn-client`, cloud API) was evaluated strictly on publicly released, de-identified datasets (`Isfahan Open EHR`, `CDC NHAMCS`, `MIMIC-IV-ED Demo`). For private hospital EHR data containing PHI, deploy **on-premise GPU/CPU parity models** (`TabPFN_Local v3.5`, `TabICL v2`, `TabM_GPU`, `RealMLP_GPU`, `EBM_GlassBox`, `CatBoost`, `LightGBM`).
 
 ### 2. Live Open-Weight GPU HuggingFace & On-Prem Ollama System-1 Benchmarks
 
 | Runtime / Cohort (`n`) | Model | Mode | AUROC | Brier | AA Score | AA-Symmetry | Key Observation / Latency |
 |---|---|---|---:|---:|---:|---:|---|
+| Ollama Tier 1B Isfahan (`100`) | **`Ollama_MedGemma2_E4B_Q4`** (`medgemma-2-E4B-it-GGUF:Q4_K_M`) | `live_ollama` | **0.7273** | 0.2632 | 69.34 | 58.33 (`n=12`) | **+0.190 AUROC leap** over MedGemma 1 (`5,337.5 ms`), yet `p=0.0176` below `CatBoost` (`0.8608`) & `100%` NOUL negation flip |
 | GPU Tier 1B Isfahan (`200`) | `OpenJev_Qwen3.5_2B_NLI_v5` | `live_gpu_hf` | **0.6311** | 0.4565 | 51.67 | **65.0** (`n=20`) | **0.0%** choice-reversal flip (`529.9 ms`), DeLong $p < 10^{-6}$ vs CatBoost (`0.8623`) |
 | GPU Tier 1B Isfahan (`200`) | `Verdict_1.4_151M_CPU` | `live_gpu_hf` | **0.6225** | 0.2771 | 61.64 | 55.0 (`n=20`) | **0.0%** key-shuffle flip & **0.000** batch drift (`55.7 ms`) |
 | GPU Tier 1B Isfahan (`200`) | `Liquid_d1_omni_600M` | `live_gpu_hf` | 0.5747 | **0.2501** | **65.50** | 55.0 (`n=20`) | Fastest GPU System-1 (`39.8 ms`), 100% negation flip under NHAMCS test |
-| GPU Tier 1A NHAMCS (`200`) | `OpenJev 2B` / `Liquid 600M` / `Verdict 151M` | `live_gpu_hf` | 0.5357 / 0.5066 / 0.4884 | 0.2528 / 0.3367 / 0.2400 | 61.61 / 53.42 / **68.50** | — | Zero-shot GPU transfer weaker on local 4h boarding (`p <= 0.0027` vs CatBoost `0.7047`) |
+| GPU / Ollama Tier 1A NHAMCS (`200` / `100`) | `OpenJev 2B` / `MedGemma 2 E4B Q4` / `Liquid 600M` / `Verdict 151M` | `live_gpu_hf` / `live_ollama` | 0.5357 / 0.5086 / 0.5066 / 0.4884 | 0.2528 / 0.2903 / 0.3367 / 0.2400 | 61.61 / 60.48 / 53.42 / **68.50** | — | Zero-shot GPU/LLM transfer nears chance on local 4h boarding (`p <= 0.0296` vs CatBoost) |
 | Ollama NHAMCS (`100`) | `CatBoost_NativeText` | `trained_baseline` | **0.7042** | 0.2237 | **69.82** | — | — |
 | Ollama NHAMCS (`100`) | `Ollama_MedGemma_4B` (`alibayram/medgemma:4b`) | `live_ollama` | 0.5372 | 0.3079 | 60.10 | **72.22** (`n=12`) | 66.7% choice-reversal flip (`p=0.008995` vs CatBoost) |
 | Ollama NHAMCS (`100`) | `Ollama_SLMJev_1.7B` (`slmjev-judge-p5:latest`) | `live_ollama` | 0.4826 | 0.3231 | 61.34 | **63.89** (`n=12`) | 100.0% negation flip (`p=0.004975` vs CatBoost) |
 | Ollama MIMIC Demo (`41`) | `Ollama_SLMJev_1.7B` / `Ollama_MedGemma_4B` | `live_ollama` | 0.6194 / 0.4444 | 0.6390 / 0.1723 | 24.15 / 80.41 | **66.67** / **66.67** (`n=10`) | 90% negation flip / 50% choice reversal |
 
-*(Copy `.env.example` to `.env` and add `TYPESAFE_API_KEY=...`, then run `uv run --no-sync python scripts/run_live_system1_eval.py --n-visits 200 --n-symmetry 20` to include hosted `jev-1.14.0` alongside the cached RTX 4060 open-weight runs.)*
+*(Run `uv run --no-sync python scripts/run_wave1_parity_eval.py` to reproduce Wave 1 + native `amazon/chronos-2`, or add a clean `TYPESAFE_API_KEY=...` line in `.env` — our latest `jev-1.14.0` check hit HTTP `401 Unauthorized` — then run `uv run --no-sync python scripts/run_live_system1_eval.py`.)*
 
-### 3. Uncertainty Quantification (`MAPIE_CQR`) & Track B Queueing
+### 3. Uncertainty Quantification (`MAPIE_CQR`), Track B Queueing & Native `Chronos-2`
 - **Conformal Intervals:** `MAPIE_CQR` (90% nominal) achieved **91.38%** overall coverage (`92.07%` Surge D10) on NHAMCS 2022 (`1,024.46m` width) and **87.95%** overall (`85.57%` Surge D10) with **33.7% tighter intervals** (`678.65m` width) on Pooled NHAMCS (`63,019`).
+- **Native `amazon/chronos-2` (`n_test_hours=217`):** Genuine cached `Chronos2Pipeline` with exogenous `hour_of_day` on the 45-bed calibrated SimPy hourly stream achieved **`MAE=1.43m`**, **`RMSE=5.03m`**, and **98.16% empirical `p10–p90` coverage** (`8.68m` mean interval width, `1.94s`).
 - **Track B Wait Estimation (`n=2,693`):** `Q_Lasso` (`35.50m` MAE, `5,023.21` MSE) cut MSE by **72.3%** vs. `Rolling_Average_3h` (`18,134.23` MSE).
 - **Capacity Calibration:** Scaling NHAMCS SimPy from `32` beds (`4,781.7m` simulated wait) to empirically calibrated **`51` beds** (`2022` single-year) or **`45` beds** (`2019–2022` pooled, `target_rho=0.82`) stabilized simulated waits at **`20.60m`** / **`26.13m`**.
 

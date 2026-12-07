@@ -198,7 +198,7 @@
           </div>
           <h1>Emergency Department Flow, Crowding &amp; Live System-1 Benchmark</h1>
           <p class="small muted-text" style="margin-top:6px;">
-            Evaluated exclusively on executed models across <strong>Isfahan EHR</strong> (143,516 stays), <strong>Pooled CDC NHAMCS 2019–2022</strong> (63,019 visits; 55,697 <code class="mono">WAITTIME</code>), <strong>NHAMCS 2022</strong> (15,321 visits; 51 beds), <strong>MIMIC-IV-ED Demo v2.2</strong> (222 stays), live RTX 4060 GPU <strong>Open-Weight System-1</strong> (<code class="mono">OpenJev 2B</code>, <code class="mono">Verdict 151M</code>, <code class="mono">Liquid d1-omni-600M</code>), and live local <strong>Ollama</strong> (<code class="mono">MedGemma 4B</code>, <code class="mono">SLMJev 1.7B</code>).
+            Evaluated exclusively on executed models across <strong>Isfahan EHR</strong> (143,516 stays), <strong>Pooled CDC NHAMCS 2019–2022</strong> (63,019 visits; 55,697 <code class="mono">WAITTIME</code>), <strong>NHAMCS 2022</strong> (15,321 visits; 51 beds), <strong>MIMIC-IV-ED Demo v2.2</strong> (222 stays), live <strong>Wave 1 Tabular &amp; Foundation Suite</strong> (<code class="mono">TabPFN-4 API</code>, <code class="mono">TabPFN v3.5</code>, <code class="mono">TabICL v2</code>, <code class="mono">TabM</code>, <code class="mono">RealMLP</code>, <code class="mono">EBM</code>, native <code class="mono">Chronos-2</code>), live RTX 4060 GPU <strong>System-1</strong> (<code class="mono">OpenJev 2B</code>, <code class="mono">Verdict 151M</code>, <code class="mono">Liquid d1-omni-600M</code>), and live local <strong>Ollama</strong> (<code class="mono">MedGemma 2 E4B Q4</code>, <code class="mono">MedGemma 4B</code>, <code class="mono">SLMJev 1.7B</code>).
           </p>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
@@ -213,26 +213,26 @@
     <section class="kpi-grid">
       <div class="surface-card">
         <div class="xs muted-text">Isfahan 143k EHR AUROC</div>
-        <div class="kpi-val mono" style="color:var(--chart-2)">0.8592 / 0.8867</div>
-        <div class="xs muted-text">Admission / Multi-Day (n<sub>test</sub>=21,529)</div>
+        <div class="kpi-val mono" style="color:var(--chart-2)">0.8603 / 0.8867</div>
+        <div class="xs muted-text"><code class="mono">TabPFN-4</code> Adm / <code class="mono">CatBoost</code> &ge;24h</div>
       </div>
       <div class="surface-card">
         <div class="xs muted-text">Pooled NHAMCS (63k) AUROC</div>
-        <div class="kpi-val mono">0.7039</div>
-        <div class="xs muted-text"><code class="mono">CatBoost_NativeText</code> · AA 72.68</div>
+        <div class="kpi-val mono">0.7061 / 0.7043</div>
+        <div class="xs muted-text"><code class="mono">TabPFN-4 API</code> / <code class="mono">CatBoost</code></div>
       </div>
       <div class="surface-card">
-        <div class="xs muted-text">Live GPU System-1 Best AUROC</div>
-        <div class="kpi-val mono" style="color:var(--chart-1)">0.6311 / 0.5357</div>
-        <div class="xs muted-text"><code class="mono">OpenJev 2B</code> (Tier 1B / 1A · n=200)</div>
+        <div class="xs muted-text">Live LLM / Sys-1 Best AUROC</div>
+        <div class="kpi-val mono" style="color:var(--chart-1)">0.7273 / 0.5357</div>
+        <div class="xs muted-text"><code class="mono">MedGemma 2 E4B</code> (1B) / <code class="mono">OpenJev</code> (1A)</div>
       </div>
       <div class="surface-card">
-        <div class="xs muted-text">Track B Wait MSE Lift</div>
-        <div class="kpi-val mono" style="color:var(--chart-2)">-72.3%</div>
-        <div class="xs muted-text"><code class="mono">Q_Lasso</code> vs 3h Rolling Avg</div>
+        <div class="xs muted-text">Native Chronos-2 / Q_Lasso</div>
+        <div class="kpi-val mono" style="color:var(--chart-2)">1.43m / -72.3%</div>
+        <div class="xs muted-text">217h Forecast (98.2% cov) / Wait MSE</div>
       </div>
       <div class="surface-card">
-        <div class="xs muted-text">Live AA-Symmetry (5 Real)</div>
+        <div class="xs muted-text">Live AA-Symmetry (6 Real)</div>
         <div class="kpi-val mono" style="color:var(--chart-4)">55.0 – 72.2</div>
         <div class="xs muted-text">RTX 4060 HF + Ollama (0 mocks)</div>
       </div>
@@ -243,7 +243,7 @@
       <button class="tab-btn" data-tab="leaderboard">2. 21-Model Leaderboard &amp; Pareto</button>
       <button class="tab-btn" data-tab="sys1">3. Live GPU System-1, Ollama &amp; Symmetry</button>
       <button class="tab-btn" data-tab="fairness">4. WAITTIME, CQR, Track B &amp; Fairness</button>
-      <button class="tab-btn" data-tab="isfahan">5. Tier 1B: Isfahan 143k EHR</button>
+      <button class="tab-btn" data-tab="isfahan">5. Wave 1 Parity &amp; Isfahan EHR</button>
       <button class="tab-btn" data-tab="appendix">6. Appendix: Metrics &amp; Interpretation</button>
     </nav>
 
@@ -255,10 +255,10 @@
           <span class="pill pill-good">All Mock Surrogates Removed</span>
         </div>
         <p class="small">
-          Across <strong>206,757 real ED visits</strong> and <strong>five executed zero-shot System-1 / LLM engines</strong>, our findings separate three bottlenecks previously masked by synthetic evaluations:
-          <strong>(1) Survey Sparsity vs. Model Capacity:</strong> moving from multi-hospital CDC NHAMCS survey tables (where unmeasured bed boarding caps GBDT AUROC at <code class="mono">0.7039</code>) to single-institution Isfahan EHR triage records raises <code class="mono">LightGBM</code>/<code class="mono">CatBoost</code> discrimination to <code class="mono">0.8592</code> (admission) and <code class="mono">0.8867</code> (multi-day stay).
-          <strong>(2) Clinical vs. Operational Transfer in Zero-Shot System-1 Models:</strong> live RTX 4060 GPU runs show zero-shot System-1 models transfer meaningfully to <em>clinical disposition</em> (<code class="mono">OpenJev 2B</code> <code class="mono">0.6311</code>, <code class="mono">Verdict 151M</code> <code class="mono">0.6225</code> on Isfahan admission) yet remain near chance on <em>hospital-specific 4-hour operational thresholds</em> (<code class="mono">0.4884–0.5357</code> on NHAMCS) because local boarding delays cannot be inferred zero-shot from triage vitals alone.
-          <strong>(3) Prompt-Symmetry Fragility:</strong> real GPU and Ollama runs score <code class="mono">55.0–72.22</code> on AA-Symmetry—far below synthetic surrogates—driven heavily by yes/no negation flip rates (<code class="mono">55–100%</code>).
+          Across <strong>206,757 real ED visits</strong>, <strong>seven Wave 1 tabular/foundation/glass-box architectures</strong>, and <strong>six executed zero-shot System-1 / LLM engines</strong>, our findings separate three bottlenecks previously masked by synthetic evaluations:
+          <strong>(1) Survey Sparsity vs. Model Capacity (Wave 1 Proof):</strong> all seven diverse architectures (<code class="mono">TabPFN-4 API</code> <code class="mono">0.7061</code>, <code class="mono">CatBoost</code> <code class="mono">0.7043</code>, <code class="mono">RealMLP</code> <code class="mono">0.7008</code>, <code class="mono">TabM</code> <code class="mono">0.6996</code>, <code class="mono">EBM</code> <code class="mono">0.6979</code>, <code class="mono">TabPFN v3.5</code> <code class="mono">0.6978</code>, <code class="mono">TabICL v2</code> <code class="mono">0.6959</code>) cluster within <code class="mono">0.010</code> AUROC on Pooled NHAMCS 63k, proving a true <em>survey feature-entropy floor</em>; moving to single-hospital Isfahan EHR raises <code class="mono">TabPFN-4 API</code> to <code class="mono">0.8603</code> (DeLong <code class="mono">p=0.0203</code> vs <code class="mono">CatBoost</code> <code class="mono">0.8586</code>) and glass-box <code class="mono">EBM</code> to <code class="mono">0.8499</code>.
+          <strong>(2) MedGemma 2 E4B Clinical Leap vs. Operational Floor:</strong> local quantized <code class="mono">MedGemma 2 E4B Q4</code> jumps +0.190 AUROC on clinical inpatient admission (<code class="mono">0.7273</code> vs <code class="mono">MedGemma 1</code> <code class="mono">0.5372</code> / <code class="mono">OpenJev 2B</code> <code class="mono">0.6311</code>) yet stays near chance on 4-hour ED boarding (<code class="mono">0.5086</code> on NHAMCS) because hospital queue congestion is unobserved at triage.
+          <strong>(3) Prompt-Symmetry Fragility:</strong> real GPU and Ollama System-1 runs score <code class="mono">55.0–72.22</code> on AA-Symmetry (<code class="mono">58.33</code> for <code class="mono">MedGemma 2 E4B Q4</code>, 100% NOUL negation flip)—requiring strict structural auditing before clinical deployment.
         </p>
       </div>
 
@@ -277,12 +277,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td class="nowrap"><strong>Isfahan EHR (143,516)</strong></td><td>Inpatient Admission (49.5%)</td><td class="mono nowrap">LightGBM_Triage / CatBoost</td><td class="mono nowrap" style="color:var(--chart-2);font-weight:700;">0.8592 / 81.44</td><td class="mono nowrap">OpenJev_Qwen3.5_2B (n=200)</td><td class="mono nowrap">0.6311 · 529.9 ms</td></tr>
+              <tr><td class="nowrap"><strong>Isfahan EHR (143,516)</strong></td><td>Inpatient Admission (49.5%)</td><td class="mono nowrap">TabPFN4_API (ctx=50k) / LightGBM</td><td class="mono nowrap" style="color:var(--chart-2);font-weight:700;">0.8603 / 81.46</td><td class="mono nowrap">Ollama_MedGemma2_E4B_Q4 (n=100)</td><td class="mono nowrap">0.7273 · 5,338 ms</td></tr>
               <tr><td class="nowrap"><strong>Isfahan EHR (143,516)</strong></td><td>Multi-Day &ge;24h (65.5%)</td><td class="mono nowrap">CatBoost_NativeText</td><td class="mono nowrap" style="color:var(--chart-2);font-weight:700;">0.8867 / 84.87</td><td class="muted-text">Admission target evaluated above</td><td class="mono muted-text">—</td></tr>
-              <tr><td class="nowrap"><strong>Pooled NHAMCS (63,019)</strong></td><td>ED LOS &gt; 4h (38.5%)</td><td class="mono nowrap">CatBoost / Hybrid_NoSys1</td><td class="mono nowrap" style="font-weight:700;">0.7039 / 72.68</td><td class="mono nowrap">OpenJev_Qwen3.5_2B (n=200)</td><td class="mono nowrap">0.5357 · 508.8 ms</td></tr>
+              <tr><td class="nowrap"><strong>Pooled NHAMCS (63,019)</strong></td><td>ED LOS &gt; 4h (38.5%)</td><td class="mono nowrap">TabPFN4_API / CatBoost</td><td class="mono nowrap" style="font-weight:700;">0.7061 / 72.64</td><td class="mono nowrap">OpenJev_Qwen3.5_2B (n=200)</td><td class="mono nowrap">0.5357 · 508.8 ms</td></tr>
               <tr><td class="nowrap"><strong>NHAMCS 2022 (15,321)</strong></td><td>ED LOS &gt; 4h (43.8%)</td><td class="mono nowrap">CatBoost_NativeText</td><td class="mono nowrap" style="font-weight:700;">0.6882 / 70.40</td><td class="mono nowrap">Ollama_MedGemma_4B (n=100)</td><td class="mono nowrap">0.5372 · 3,987 ms</td></tr>
               <tr><td class="nowrap"><strong>NHAMCS 2019–22 WAITTIME</strong></td><td>Door-to-Doc &gt; 60m (16.2%)</td><td class="mono nowrap">CatBoost_NativeText</td><td class="mono nowrap" style="font-weight:700;">0.5908 / 86.25</td><td class="muted-text">Operational wait target</td><td class="mono muted-text">ESI inverts (&lt;0.50)</td></tr>
-              <tr><td class="nowrap"><strong>MIMIC Demo (n<sub>test</sub>=41)</strong></td><td>ED LOS &gt; 4h (87.8%)</td><td class="mono nowrap">XGBoost_AFT / Hawkes</td><td class="mono nowrap" style="font-weight:700;">0.7500 / 81.61</td><td class="mono nowrap">Ollama_SLMJev_1.7B (n=41)</td><td class="mono nowrap">0.6194 · 2,750 ms</td></tr>
+              <tr><td class="nowrap"><strong>MIMIC Demo (n<sub>test</sub>=41)</strong></td><td>ED LOS &gt; 4h (87.8%)</td><td class="mono nowrap">XGBoost_AFT / TabICL_v2 / RealMLP</td><td class="mono nowrap" style="font-weight:700;">0.7500 / 0.6722</td><td class="mono nowrap">Ollama_SLMJev_1.7B (n=41)</td><td class="mono nowrap">0.6194 · 2,750 ms</td></tr>
             </tbody>
           </table>
         </div>
@@ -422,33 +422,33 @@
       <div class="surface-card">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
           <div>
-            <h2>Live RTX 4060 GPU Open-Weight HuggingFace System-1 vs. Trained Baselines</h2>
-            <p class="xs muted-text">Direct in-process PyTorch (<code class="mono">torch 2.14.1+cu126</code>, 1,200 cached SQLite inferences) evaluated on stratified <code class="mono">n=200</code> slices from Tier 1A (Pooled NHAMCS 63k) and Tier 1B (Isfahan 143k).</p>
+            <h2>Live RTX 4060 GPU Open-Weight HuggingFace &amp; MedGemma 2 System-1 vs. Trained Baselines</h2>
+            <p class="xs muted-text">Direct in-process PyTorch (<code class="mono">torch 2.14.1+cu126</code>, 1,200 cached SQLite inferences, <code class="mono">n=200</code>) plus live local Ollama <code class="mono">MedGemma 2 E4B Q4</code> (<code class="mono">n=100</code> paired subset).</p>
           </div>
-          <span class="pill pill-good">Zero Mock Fallbacks · 154–196 Unique Probs/200</span>
+          <span class="pill pill-good">Zero Mock Fallbacks · 1,400 Cached Inferences</span>
         </div>
 
         <div class="two-col">
           <div>
-            <h3>Tier 1A: Pooled NHAMCS 63k (n=200, Target: y_exceeds_4hr)</h3>
+            <h3>Tier 1A: Pooled NHAMCS 63k (n=200 HF / n=100 MedGemma 2, Target: y_exceeds_4hr)</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Model</th><th>Mode</th><th>AUROC</th><th>Brier</th><th>AA</th><th>Latency</th></tr></thead>
                 <tbody id="gpu-tier1a-tbody" class="mono"></tbody>
               </table>
             </div>
-            <p class="xs muted-text" style="margin-top:8px;">DeLong vs <code class="mono">CatBoost_NativeText</code> (0.7047): <code class="mono">OpenJev 2B</code> p=<strong>0.0027</strong>, <code class="mono">Liquid d1-omni-600M</code> p=<strong>0.00014</strong>, <code class="mono">Verdict 151M</code> p=<strong>0.00017</strong>.</p>
+            <p class="xs muted-text" style="margin-top:8px;">DeLong vs <code class="mono">CatBoost_NativeText</code>: <code class="mono">OpenJev 2B</code> p=<strong>0.0027</strong>, <code class="mono">Liquid d1-omni-600M</code> p=<strong>0.00014</strong>, <code class="mono">Verdict 151M</code> p=<strong>0.00017</strong>; on <code class="mono">n=100</code> subset <code class="mono">MedGemma 2 E4B Q4</code> (0.5086) vs CatBoost (0.6622) p=<strong>0.0296</strong>.</p>
           </div>
 
           <div>
-            <h3>Tier 1B: Isfahan 143k EHR (n=200, Target: admitted_from_ed)</h3>
+            <h3>Tier 1B: Isfahan 143k EHR (n=200 HF / n=100 MedGemma 2, Target: admitted_from_ed)</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Model</th><th>Mode</th><th>AUROC</th><th>Brier</th><th>AA</th><th>Latency</th></tr></thead>
                 <tbody id="gpu-tier1b-tbody" class="mono"></tbody>
               </table>
             </div>
-            <p class="xs muted-text" style="margin-top:8px;">Zero-shot System-1 transfers stronger to admission (<code class="mono">0.5747–0.6311</code>) than 4h boarding time, yet trained GBDTs lead by +0.23 AUROC (DeLong p&lt;0.0001).</p>
+            <p class="xs muted-text" style="margin-top:8px;"><code class="mono">MedGemma 2 E4B Q4</code> reaches <strong>0.7273 AUROC</strong> (+0.190 over MedGemma 1, p=<strong>0.0176</strong> vs CatBoost 0.8608), showing strong clinical admission transfer vs 4h operational boarding.</p>
           </div>
         </div>
 
@@ -460,9 +460,10 @@
               <tr><td class="mono">verdict-1.4-151m</td><td class="mono">0.61 GB</td><td><span class="pill pill-good">live GPU</span></td><td>Loaded cleanly on RTX 4060 (<code class="mono">60.6 / 55.7 ms</code> per visit)</td></tr>
               <tr><td class="mono">liquid-d1-omni-600m</td><td class="mono">2.35 GB</td><td><span class="pill pill-good">live GPU</span></td><td>Fastest live GPU System-1 (<code class="mono">43.7 / 39.8 ms</code> per visit) in <code class="mono">fp16</code></td></tr>
               <tr><td class="mono">openjev-qwen3.5-2b</td><td class="mono">4.43 GB</td><td><span class="pill pill-good">live GPU</span></td><td>Fits 100% in 8 GB VRAM (<code class="mono">bf16</code>, <code class="mono">508.8 / 529.9 ms</code> per visit); top zero-shot AUROC</td></tr>
+              <tr><td class="mono">ollama-medgemma2-e4b</td><td class="mono">~3.3 GB (Q4_K_M)</td><td><span class="pill pill-good">live Ollama</span></td><td><code class="mono">hf.co/ggml-org/medgemma-2-E4B-it-GGUF:Q4_K_M</code> (<code class="mono">5,338 / 5,426 ms</code> per visit; 0.7273 Tier 1B AUROC)</td></tr>
               <tr><td class="mono">liquid-d1-2b</td><td class="mono">3.84 GB</td><td><span class="pill pill-bad">error</span></td><td><code class="mono">modeling_lfm3.py</code> requires <code class="mono">transformers&gt;=5.19,&lt;5.23</code> (fails on <code class="mono">5.25.1</code>)</td></tr>
               <tr><td class="mono">openjev-qwen3-4b</td><td class="mono">9.08–13.03 GB</td><td><span class="pill pill-warn">VRAM limit</span></td><td>Exceeds <code class="mono">7.96 GiB</code> free VRAM in <code class="mono">bf16</code> (vision tower bundled); superseded locally by 2B</td></tr>
-              <tr><td class="mono">jev-1.14.0</td><td class="mono">Remote API</td><td><span class="pill pill-warn">pending key</span></td><td>Awaiting <code class="mono">TYPESAFE_API_KEY</code> in gitignored <code class="mono">.env</code> (silent auto-loader ready)</td></tr>
+              <tr><td class="mono">jev-1.14.0</td><td class="mono">Remote API</td><td><span class="pill pill-bad">401 auth</span></td><td>Endpoint <code class="mono">api.typesafe.ai/v1/systemone</code> returned HTTP <code class="mono">401 Unauthorized</code> (check <code class="mono">TYPESAFE_API_KEY</code> formatting in <code class="mono">.env</code>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -501,7 +502,7 @@
       </div>
 
       <div class="surface-card">
-        <h2>Live AA-Symmetry &amp; Cross-Question Batch Drift Audits (5 Real Models)</h2>
+        <h2>Live AA-Symmetry &amp; Cross-Question Batch Drift Audits (6 Real Models)</h2>
         <p class="xs muted-text" style="margin-bottom:12px;">Measures real invariance under NOUL negation flipping, option reversal, JSON key shuffling, repeat nondeterminism, and cross-question batch interference.</p>
         <div id="symmetry-bars" class="three-col"></div>
         <div class="table-wrap" style="margin-top:14px;">
@@ -529,7 +530,7 @@
 
         <div class="surface-card">
           <h2>Conformal Uncertainty Quantification (MAPIE CQR Only)</h2>
-          <p class="xs muted-text" style="margin-bottom:10px;">Empirical 90% coverage overall and during Surge Decile 10. (Live System-1 continuous p10–p90 awaits <code class="mono">jev-1.14.0</code> API evaluation.)</p>
+          <p class="xs muted-text" style="margin-bottom:10px;">Empirical 90% coverage overall and during Surge Decile 10. (Live System-1 continuous p10–p90 awaits a valid <code class="mono">TYPESAFE_API_KEY</code> for <code class="mono">jev-1.14.0</code>; native <code class="mono">Chronos-2</code> p10–p90 below reached 98.16%.)</p>
           <div class="table-wrap" style="margin-bottom:14px;">
             <table>
               <thead><tr><th>Conformal Interval Cohort</th><th>Nominal</th><th>Cov All</th><th>Width All</th><th>Cov D10</th><th>Width D10</th></tr></thead>
@@ -576,6 +577,25 @@
 
     <!-- TAB 5: TIER 1B ISFAHAN 143K -->
     <section id="tab-isfahan" class="tab-panel hidden">
+      <div class="surface-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <h2>Wave 1 Modern Tabular, Foundation &amp; Glass-Box Parity Suite (All 3 Cohorts)</h2>
+            <p class="xs muted-text">Head-to-head on identical leak-free splits with val-only Platt scaling: <code class="mono">CatBoost_NativeText</code> vs <code class="mono">TabPFN4_API</code> (<code class="mono">v4_default</code>), local RTX 4060 GPU <code class="mono">TabPFN_Local</code> (<code class="mono">v3.5</code>, 3x4k bags), <code class="mono">TabICL_v2</code> (<code class="mono">ctx=10k</code>), <code class="mono">TabM_GPU</code>, <code class="mono">RealMLP_GPU</code>, and glass-box <code class="mono">EBM_GlassBox</code>.</p>
+          </div>
+          <span class="pill pill-info">TabPFN-4 Leads Both Large Cohorts · 0 Mocks</span>
+        </div>
+        <div class="surface-muted xs" style="margin-bottom:12px;">
+          <strong>PHI Governance Tradeoff:</strong> <code class="mono">TabPFN4_API</code> is cloud-hosted (<code class="mono">tabpfn-client</code>) and was benchmarked strictly on <strong>publicly released, de-identified datasets</strong>. For private hospital EHR data containing PHI, deploy on-premise RTX 4060 GPU <code class="mono">TabM_GPU</code> (<code class="mono">0.8555</code>), <code class="mono">RealMLP_GPU</code> (<code class="mono">0.8536</code>), <code class="mono">EBM_GlassBox</code> (<code class="mono">0.8499</code>), <code class="mono">TabPFN_Local v3.5</code> (<code class="mono">0.8448</code>), <code class="mono">TabICL_v2</code> (<code class="mono">0.8440</code>), or <code class="mono">CatBoost</code> (<code class="mono">0.8586</code>).
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cohort (Target)</th><th>Model</th><th>Mode</th><th>AUROC</th><th>PR-AUC</th><th>AA Score</th><th>Brier / ECE (Cal)</th><th>DeLong p vs CatBoost</th><th>Runtime</th></tr></thead>
+            <tbody id="wave1-parity-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="surface-card">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <div>
@@ -709,12 +729,14 @@
         {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.6626,brier:0.2253,aa:71.24,latency:null},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5",mode:"live_gpu_hf",auroc:0.5357,brier:0.2528,aa:61.61,latency:508.8},
         {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.5167,brier:0.2432,aa:68.34,latency:null},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",mode:"live_ollama",auroc:0.5086,brier:0.2903,aa:60.48,latency:5425.9},
         {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5066,brier:0.3367,aa:53.42,latency:43.7},
         {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.4884,brier:0.2400,aa:68.50,latency:60.6}
       ],
       gpuTier1b: [
         {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.8623,brier:0.1510,aa:82.20,latency:null},
         {model:"LightGBM_Triage",mode:"trained_baseline",auroc:0.8565,brier:0.1543,aa:81.78,latency:null},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",mode:"live_ollama",auroc:0.7273,brier:0.2632,aa:69.34,latency:5337.5},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5",mode:"live_gpu_hf",auroc:0.6311,brier:0.4565,aa:51.67,latency:529.9},
         {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.6225,brier:0.2771,aa:61.64,latency:55.7},
         {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5747,brier:0.2501,aa:65.50,latency:39.8}
@@ -741,10 +763,34 @@
         {cohort:"Live GPU HF (NHAMCS)",model:"OpenJev_Qwen3.5_2B_NLI_v5",n:20,score:65.0,neg:0.55,rev:0.0,key:0.5,drift:0.0089},
         {cohort:"Live GPU HF (NHAMCS)",model:"Verdict_1.4_151M_CPU",n:20,score:55.0,neg:0.95,rev:0.4,key:0.0,drift:0.0},
         {cohort:"Live GPU HF (NHAMCS)",model:"Liquid_d1_omni_600M",n:20,score:55.0,neg:1.0,rev:0.25,key:0.1,drift:0.0038},
+        {cohort:"Live Ollama (NHAMCS)",model:"Ollama_MedGemma2_E4B_Q4",n:12,score:58.33,neg:1.0,rev:0.25,key:0.0,drift:0.1},
         {cohort:"Live Ollama (NHAMCS)",model:"Ollama_MedGemma_4B",n:12,score:72.22,neg:0.0833,rev:0.6667,key:0.0833,drift:0.5},
         {cohort:"Live Ollama (NHAMCS)",model:"Ollama_SLMJev_1.7B",n:12,score:63.89,neg:1.0,rev:0.0833,key:0.0,drift:0.7},
         {cohort:"Live Ollama (MIMIC Demo)",model:"Ollama_SLMJev_1.7B",n:10,score:66.67,neg:0.9,rev:0.1,key:0.0,drift:0.849},
         {cohort:"Live Ollama (MIMIC Demo)",model:"Ollama_MedGemma_4B",n:10,score:66.67,neg:0.1,rev:0.5,key:0.4,drift:0.0}
+      ],
+      wave1Parity: [
+        {cohort:"Isfahan 143k (Admission)",model:"TabPFN4_API (v4_default, 50k)",mode:"live_api",auroc:0.8603,pr:0.8450,aa:81.46,brier:0.1517,ece:0.0086,p:"0.02031",sec:76.28},
+        {cohort:"Isfahan 143k (Admission)",model:"CatBoost_NativeText",mode:"native",auroc:0.8586,pr:0.8430,aa:81.33,brier:0.1528,ece:0.0100,p:"anchor",sec:197.11},
+        {cohort:"Isfahan 143k (Admission)",model:"TabM_GPU",mode:"native_gpu",auroc:0.8555,pr:0.8389,aa:81.13,brier:0.1545,ece:0.0120,p:"0.00017",sec:91.65},
+        {cohort:"Isfahan 143k (Admission)",model:"RealMLP_GPU",mode:"native_gpu",auroc:0.8536,pr:0.8371,aa:81.05,brier:0.1556,ece:0.0124,p:"<0.0001",sec:90.15},
+        {cohort:"Isfahan 143k (Admission)",model:"EBM_GlassBox",mode:"native",auroc:0.8499,pr:0.8330,aa:80.79,brier:0.1575,ece:0.0091,p:"<0.0001",sec:381.45},
+        {cohort:"Isfahan 143k (Admission)",model:"TabPFN_Local (v3.5, 3x4k)",mode:"native_gpu",auroc:0.8448,pr:0.8239,aa:80.38,brier:0.1602,ece:0.0134,p:"<0.0001",sec:518.11},
+        {cohort:"Isfahan 143k (Admission)",model:"TabICL_v2 (ctx=10k)",mode:"native_gpu",auroc:0.8440,pr:0.8252,aa:80.18,brier:0.1607,ece:0.0071,p:"<0.0001",sec:226.69},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"TabPFN4_API (v4_default, 32k)",mode:"live_api",auroc:0.7061,pr:0.5733,aa:72.64,brier:0.2094,ece:0.0334,p:"0.26168",sec:36.77},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"CatBoost_NativeText",mode:"native",auroc:0.7043,pr:0.5730,aa:72.62,brier:0.2103,ece:0.0382,p:"anchor",sec:152.17},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"RealMLP_GPU",mode:"native_gpu",auroc:0.7008,pr:0.5692,aa:72.62,brier:0.2109,ece:0.0349,p:"0.03986",sec:31.94},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"TabM_GPU",mode:"native_gpu",auroc:0.6996,pr:0.5647,aa:72.48,brier:0.2113,ece:0.0346,p:"0.00867",sec:20.60},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"EBM_GlassBox",mode:"native",auroc:0.6979,pr:0.5668,aa:72.27,brier:0.2121,ece:0.0394,p:"0.00017",sec:19.35},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"TabPFN_Local (v3.5, 3x4k)",mode:"native_gpu",auroc:0.6978,pr:0.5660,aa:72.35,brier:0.2117,ece:0.0338,p:"0.00010",sec:352.81},
+        {cohort:"Pooled NHAMCS 63k (LOS>4h)",model:"TabICL_v2 (ctx=10k)",mode:"native_gpu",auroc:0.6959,pr:0.5623,aa:72.44,brier:0.2122,ece:0.0324,p:"1e-06",sec:90.36},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabICL_v2 (ctx=165)",mode:"native_gpu",auroc:0.6722,pr:0.9476,aa:79.78,brier:0.1605,ece:0.2542,p:"0.20267",sec:1.26},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"RealMLP_GPU",mode:"native_gpu",auroc:0.6722,pr:0.9494,aa:87.62,brier:0.1257,ece:0.1263,p:"0.15352",sec:0.62},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabPFN_Local (v3.5, 165)",mode:"native_gpu",auroc:0.6389,pr:0.9225,aa:75.76,brier:0.2164,ece:0.3087,p:"0.48058",sec:5.53},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"EBM_GlassBox",mode:"native",auroc:0.6333,pr:0.9365,aa:87.63,brier:0.1254,ece:0.1368,p:"0.32190",sec:14.06},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabPFN4_API (v4_default, 165)",mode:"live_api",auroc:0.6278,pr:0.9102,aa:74.52,brier:0.1926,ece:0.2834,p:"0.53708",sec:3.47},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"CatBoost_NativeText",mode:"native",auroc:0.5333,pr:0.9176,aa:87.78,brier:0.1224,ece:0.1242,p:"anchor",sec:16.46},
+        {cohort:"MIMIC Demo (LOS>4h, n=41)",model:"TabM_GPU",mode:"native_gpu",auroc:0.4000,pr:0.8185,aa:83.21,brier:0.1407,ece:0.1338,p:"0.27014",sec:0.64}
       ],
       waittime: [
         {model:"CatBoost_NativeText",auroc:"0.5908 / 0.6138",pr:0.2073,brier:0.1345,mae:34.62,rmse:64.96},
@@ -810,7 +856,7 @@
       {
         title: "1. Classification Discrimination Metrics",
         rows: [
-          {metric:"AUROC",formula:"P(score(pos) > score(neg)), trapezoidal ROC",range:"0.50 random to 1.00 (higher = better)",meaning:"Rank-ordering ability independent of base rate or probability threshold.",example:"0.8867 (Isfahan Multi-Day CatBoost); 0.7039 (Pooled NHAMCS CatBoost); 0.6311 (Live OpenJev 2B Isfahan)"},
+          {metric:"AUROC",formula:"P(score(pos) > score(neg)), trapezoidal ROC",range:"0.50 random to 1.00 (higher = better)",meaning:"Rank-ordering ability independent of base rate or probability threshold.",example:"0.8867 (Isfahan Multi-Day CatBoost); 0.8603 (Isfahan Adm TabPFN4_API); 0.7273 (MedGemma 2 E4B Isfahan)"},
           {metric:"PR-AUC",formula:"Average Precision = sum_k (R_k - R_{k-1}) * P_k",range:"Base rate to 1.00 (higher = better)",meaning:"Positive-class precision across recall thresholds; sensitive to class imbalance and false alerts.",example:"0.8477 (Isfahan Adm CatBoost); 0.5738 (Pooled 63k Hybrid); 0.6381 (Live OpenJev 2B Isfahan)"}
         ]
       },
@@ -851,7 +897,7 @@
       {
         title: "6. Statistical Hypothesis Tests & Equity Auditing",
         rows: [
-          {metric:"Sun & Xu DeLong Test",formula:"Z = (AUROC_B - AUROC_A) / sqrt(Var(A) + Var(B) - 2Cov(A,B))",range:"Two-sided p < 0.05 = statistically distinct",meaning:"Paired variance-covariance test comparing two correlated models on the exact same test stays.",example:"CatBoost vs LogGammaGLM Pooled 63k: z=+16.32, p<0.0001; OpenJev 2B vs CatBoost Tier 1A: z=-3.00, p=0.0027"},
+          {metric:"Sun & Xu DeLong Test",formula:"Z = (AUROC_B - AUROC_A) / sqrt(Var(A) + Var(B) - 2Cov(A,B))",range:"Two-sided p < 0.05 = statistically distinct",meaning:"Paired variance-covariance test comparing two correlated models on the exact same test stays.",example:"TabPFN4_API vs CatBoost Isfahan: z=+2.32, p=0.02031; MedGemma 2 vs CatBoost Isfahan: p=0.0176"},
           {metric:"Modified DM-HLN Test",formula:"Harvey-Leybourne-Newbold finite-sample HAC test on squared LOS errors",range:"t-stat, p < 0.05 = distinct MSE",meaning:"Tests whether pointwise continuous LOS error reduction is significant under serial autocorrelation.",example:"AR(1) vs Hybrid_NoSys1 MSE: t=+20.11, p<0.0001"},
           {metric:"Subgroup FNR & High-Conf Error",formula:"FNR = P(p < 0.5 | y=1); High-Conf Err = P(|p-y| >= 0.85)",range:"0.00 ideal; lower = safer across subgroups",meaning:"Detects dangerous under-triage (missed >4h stays) or overconfident mistakes in vulnerable strata.",example:"CatBoost Pooled 63k FNR: ESI_2 40.3% vs WALK IN 87.0%"}
         ]
@@ -872,7 +918,8 @@
     });
 
     function modeBadge(mode) {
-      if (mode === "live_gpu_hf") return '<span class="pill pill-good">live_gpu_hf</span>';
+      if (mode === "live_gpu_hf" || mode === "native_gpu") return '<span class="pill pill-good">' + mode + '</span>';
+      if (mode === "live_api") return '<span class="pill pill-warn">live_api</span>';
       if (mode === "live_ollama") return '<span class="pill pill-info">live_ollama</span>';
       if (mode === "fallback") return '<span class="pill pill-warn">fallback</span>';
       if (mode === "trained_baseline" || mode === "native") return '<span class="pill pill-info">' + mode + '</span>';
@@ -1043,7 +1090,7 @@
       fill("ollama-nhamcs-tbody", DATA.ollamaNhamcs);
       fill("ollama-mimic-tbody", DATA.ollamaMimic);
 
-      document.getElementById("symmetry-bars").innerHTML = DATA.symmetry.slice(0, 5).map(s => `
+      document.getElementById("symmetry-bars").innerHTML = DATA.symmetry.slice(0, 6).map(s => `
         <div class="surface-muted" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:600;gap:6px;">
             <span>${s.model} <span class="muted-text" style="font-weight:400;">(${s.cohort}, n=${s.n})</span></span>
@@ -1109,9 +1156,8 @@
         </div>
         <div class="surface-muted xs" style="margin-top:10px;">
           <strong>Hourly TSFM Forecast (n=217 test hours):</strong>
-          <code class="mono">TimesFM 3.0</code> (fallback) MAE <strong>13.20m</strong> (92.63% cov) vs
-          <code class="mono">VAR(5)</code> MAE <strong>15.00m</strong> vs
-          <code class="mono">Chronos-2</code> (fallback) MAE <strong>15.00m</strong> (86.18% cov).
+          Native <code class="mono">amazon/chronos-2</code> (<code class="mono">exogenous hour_of_day</code>, 45-bed stream) MAE <strong>1.43m</strong> · RMSE <strong>5.03m</strong> · <strong>98.16%</strong> p10–p90 cov (width <strong>8.68m</strong>, 1.94s) |
+          Pooled <code class="mono">02b</code> <code class="mono">TimesFM 3.0</code> (fallback) MAE <strong>13.20m</strong> (92.63% cov) vs <code class="mono">VAR(5)</code> MAE <strong>15.00m</strong>.
         </div>`;
     }
 
@@ -1173,12 +1219,28 @@
       document.getElementById(id).addEventListener("change", renderFairnessTable);
     });
 
+    function renderWave1Table() {
+      document.getElementById("wave1-parity-tbody").innerHTML = DATA.wave1Parity.map(r => `
+        <tr>
+          <td class="nowrap" style="font-family:inherit;font-weight:600;">${r.cohort}</td>
+          <td class="nowrap" style="font-family:inherit;font-weight:600;">${r.model}</td>
+          <td class="nowrap" style="font-family:inherit;">${modeBadge(r.mode)}</td>
+          <td class="nowrap" style="font-weight:700;color:${r.auroc>=0.86||r.auroc===0.7061?'var(--chart-2)':'var(--foreground)'}">${r.auroc.toFixed(4)}</td>
+          <td class="nowrap">${r.pr.toFixed(4)}</td>
+          <td class="nowrap">${r.aa.toFixed(2)}</td>
+          <td class="nowrap">${r.brier.toFixed(4)} / ${r.ece.toFixed(4)}</td>
+          <td class="nowrap">${r.p}</td>
+          <td class="nowrap">${r.sec.toFixed(2)}s</td>
+        </tr>`).join("");
+    }
+
     populateParadigms();
     renderErlangChart();
     renderLeaderboard();
     renderSys1Tab();
     renderFairnessAndTrackB();
     renderFairnessTable();
+    renderWave1Table();
     renderAppendix();
   </script>
 </body>

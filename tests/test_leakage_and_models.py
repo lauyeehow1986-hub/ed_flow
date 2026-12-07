@@ -213,6 +213,7 @@ def test_live_wire_protocol_schemas_and_response_normalization(adapters_mod: Mod
     assert "criteria" in qs["los_severity_band"] and isinstance(qs["los_severity_band"]["criteria"], list)
     assert "levels" not in qs["los_severity_band"]
 
+    monkeypatch.setattr(adapters_mod, "_load_local_dotenv", lambda: None)
     monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="TYPESAFE_API_KEY"):
         adapters_mod.DecisionModelAdapter("jev-1.14.0", mode="live")

@@ -244,6 +244,7 @@ def test_dotenv_loader_and_hf_registry_entries(tmp_path: Path, monkeypatch: pyte
     da = _load_module("decision_adapters", REPO_ROOT / "scripts" / "decision_adapters.py")
     assert "liquid-d1-omni-600m" in da.DECISION_MODEL_REGISTRY
     assert "openjev-qwen3.5-2b" in da.DECISION_MODEL_REGISTRY
+    assert "ollama-medgemma2-e4b" in da.DECISION_MODEL_REGISTRY
 
     fake_scripts = tmp_path / "repo" / "scripts"
     fake_scripts.mkdir(parents=True)

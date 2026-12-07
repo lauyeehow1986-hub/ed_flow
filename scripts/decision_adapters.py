@@ -40,7 +40,7 @@ def _load_local_dotenv() -> None:
             key, val = line.split("=", 1)
             key = key.strip()
             val = val.strip().strip('"').strip("'")
-            if key and val and not os.environ.get(key):
+            if key and val and key not in os.environ:
                 os.environ[key] = val
 
 import numpy as np
@@ -258,6 +258,14 @@ DECISION_MODEL_REGISTRY: dict[str, DecisionModelSpec] = {
         api_key_env="OLLAMA_API_KEY", upstream_model_name="alibayram/medgemma:4b",
         cost_usd_per_1m_input_tokens=0.0, est_vram_gb=2.6, typical_latency_ms=1100.0,
         mock_ece_scale=1.04, mock_flip_sensitivity=0.015, mock_batch_coupling=0.008, mock_repeat_jitter=0.0,
+    ),
+    "ollama-medgemma2-e4b": DecisionModelSpec(
+        model_id="ollama-medgemma2-e4b", display_name="Ollama_MedGemma2_E4B_Q4", protocol="ollama_local",
+        mechanism="medgemma2_gemma4_e4b_ollama_structured", license_type="HAI-DEF (Local Ollama Q4_K_M)", on_prem_phi_safe=True,
+        default_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/api/chat"),
+        api_key_env="OLLAMA_API_KEY", upstream_model_name="hf.co/ggml-org/medgemma-2-E4B-it-GGUF:Q4_K_M",
+        cost_usd_per_1m_input_tokens=0.0, est_vram_gb=5.7, typical_latency_ms=800.0,
+        mock_ece_scale=1.03, mock_flip_sensitivity=0.012, mock_batch_coupling=0.006, mock_repeat_jitter=0.0,
     ),
     "ollama-qwen25-1.5b": DecisionModelSpec(
         model_id="ollama-qwen25-1.5b", display_name="Ollama_Qwen2.5_1.5B", protocol="ollama_local",

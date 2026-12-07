@@ -1,6 +1,7 @@
 cohort,n_visits,model,mode,auroc,pr_auc,brier,ece_15bin,aa_decision_score,prob_std,prob_unique,mean_latency_ms,p95_latency_ms
 Tier1B_Isfahan_143k,200,CatBoost_NativeText,trained_baseline,0.8623,0.8477,0.151,0.0579,82.2,0.3184,198,,
 Tier1B_Isfahan_143k,200,LightGBM_Triage,trained_baseline,0.8565,0.839,0.1543,0.1017,81.78,0.323,196,,
+Tier1B_Isfahan_143k,100,Ollama_MedGemma2_E4B_Q4,live_ollama,0.7273,0.7342,0.2632,0.24,69.34,0.2273,9,5337.5,5624.5
 Tier1B_Isfahan_143k,200,OpenJev_Qwen3.5_2B_NLI_v5,live_gpu_hf,0.6311,0.6381,0.4565,0.4584,51.67,0.0507,172,529.9,567.9
 Tier1B_Isfahan_143k,200,Verdict_1.4_151M_CPU,live_gpu_hf,0.6225,0.609,0.2771,0.1707,61.64,0.0099,154,55.7,59.4
 Tier1B_Isfahan_143k,200,Liquid_d1_omni_600M,live_gpu_hf,0.5747,0.5803,0.2501,0.0805,65.5,0.1037,195,39.8,41.3

@@ -74,6 +74,7 @@ DEFAULT_MODELS = [
     "verdict-1.4-151m",
     "liquid-d1-omni-600m",
     "openjev-qwen3.5-2b",
+    "ollama-medgemma2-e4b",
     "liquid-d1-2b",
     "jev-1.14.0",
 ]
@@ -248,6 +249,8 @@ def main() -> None:
     parser.add_argument("--models", type=str, default=",".join(DEFAULT_MODELS))
     parser.add_argument("--n-visits", type=int, default=200)
     parser.add_argument("--n-symmetry", type=int, default=20)
+    parser.add_argument("--ollama-max-visits", type=int, default=100)
+    parser.add_argument("--ollama-max-symmetry", type=int, default=12)
     parser.add_argument("--output-dir", type=str, default="artifacts/live_system1_eval")
     parser.add_argument("--nhamcs-run-dir", type=str, default="artifacts/nhamcs_2019_2022_pooled_run")
     parser.add_argument("--nhamcs-features", type=str, default="data/processed/nhamcs_2019_2022_pooled/nhamcs_pooled_benchmark_features.parquet")
@@ -310,13 +313,18 @@ def main() -> None:
                 logger.info("[%s] status=pending_api_key (%s not set in .env)", mid, spec.api_key_env)
                 continue
 
-            base_url = spec.default_base_url if mid == "jev-1.14.0" else f"hf://{mid}"
+            base_url = spec.default_base_url if (mid == "jev-1.14.0" or spec.protocol == "ollama_local") else f"hf://{mid}"
+            mode_label = "live_api" if mid == "jev-1.14.0" else ("live_ollama" if spec.protocol == "ollama_local" else "live_gpu_hf")
+            timeout_s = 120.0 if spec.protocol == "ollama_local" else 60.0
+            n_m_1a = min(len(nh_states), args.ollama_max_visits) if spec.protocol == "ollama_local" else len(nh_states)
+            n_m_1b = min(len(isf_states), args.ollama_max_visits) if spec.protocol == "ollama_local" else len(isf_states)
+            n_m_sym = min(len(nh_states), args.ollama_max_symmetry) if spec.protocol == "ollama_local" else min(len(nh_states), args.n_symmetry)
             adapter: DecisionModelAdapter | None = None
             try:
-                adapter = DecisionModelAdapter(mid, mode="live", cache=cache, base_url=base_url, timeout_sec=60.0)
-                outs_1a, lats_1a = _score_states(adapter, nh_states, "Tier1A-NHAMCS")
-                outs_1b, lats_1b = _score_states(adapter, isf_states, "Tier1B-Isfahan")
-                sym_audit = run_symmetry_and_batch_interference_audit(adapter, nh_states[: args.n_symmetry], n_repeats=3)
+                adapter = DecisionModelAdapter(mid, mode="live", cache=cache, base_url=base_url, timeout_sec=timeout_s)
+                outs_1a, lats_1a = _score_states(adapter, nh_states[:n_m_1a], "Tier1A-NHAMCS")
+                outs_1b, lats_1b = _score_states(adapter, isf_states[:n_m_1b], "Tier1B-Isfahan")
+                sym_audit = run_symmetry_and_batch_interference_audit(adapter, nh_states[:n_m_sym], n_repeats=3)
                 symmetry_audits[spec.display_name] = sym_audit
 
                 # Tier 1A metrics
@@ -327,40 +335,40 @@ def main() -> None:
                     float(r["answers"]["los_minutes_estimate"]["number"] if "los_minutes_estimate" in r["answers"] else r["answers"]["los_severity_band"]["implied_los_min"])
                     for r in outs_1a
                 ], dtype=float)
-                m1a = _bin_metrics(yt_1a_4h, p4_1a)
-                all_pass_1a = float(np.mean(((p4_1a >= 0.5).astype(int) == yt_1a_4h) & ((pmed_1a >= 0.5).astype(int) == yt_1a_med) & (pdisp_1a == yt_1a_disp)))
+                m1a = _bin_metrics(yt_1a_4h[:n_m_1a], p4_1a)
+                all_pass_1a = float(np.mean(((p4_1a >= 0.5).astype(int) == yt_1a_4h[:n_m_1a]) & ((pmed_1a >= 0.5).astype(int) == yt_1a_med[:n_m_1a]) & (pdisp_1a == yt_1a_disp[:n_m_1a])))
                 tier1a_rows.append({
                     "cohort": "Tier1A_Pooled_NHAMCS_63k",
-                    "n_visits": len(nh_states),
+                    "n_visits": n_m_1a,
                     "model": spec.display_name,
-                    "mode": "live_gpu_hf" if mid != "jev-1.14.0" else "live_api",
+                    "mode": mode_label,
                     **m1a,
                     "all_pass_visit_acc": round(all_pass_1a, 4),
-                    "mae_los_min": round(float(mean_absolute_error(yt_1a_los, plos_1a)), 2),
-                    "rmse_los_min": round(float(root_mean_squared_error(yt_1a_los, plos_1a)), 2),
+                    "mae_los_min": round(float(mean_absolute_error(yt_1a_los[:n_m_1a], plos_1a)), 2),
+                    "rmse_los_min": round(float(root_mean_squared_error(yt_1a_los[:n_m_1a], plos_1a)), 2),
                     "mean_latency_ms": round(float(np.mean(lats_1a)), 1),
                     "p95_latency_ms": round(float(np.percentile(lats_1a, 95)), 1),
                 })
                 delong_1a[spec.display_name] = {
-                    f"vs_{b}": _eval_mod.delong_roc_test_non_nested(yt_1a_4h, nh_pred_sub[f"prob4__{b}"].to_numpy(dtype=float), np.clip(p4_1a, 1e-5, 1.0 - 1e-5))
+                    f"vs_{b}": _eval_mod.delong_roc_test_non_nested(yt_1a_4h[:n_m_1a], nh_pred_sub[f"prob4__{b}"].to_numpy(dtype=float)[:n_m_1a], np.clip(p4_1a, 1e-5, 1.0 - 1e-5))
                     for b in TIER1A_BASELINES
                     if f"prob4__{b}" in nh_pred_sub.columns
                 }
 
                 # Tier 1B metrics (target: admitted_from_ed -> probability of ADMITTED)
                 padm_1b = np.array([float(r["answers"]["disposition_pathway"]["probabilities"].get("ADMITTED", 0.5)) for r in outs_1b], dtype=float)
-                m1b = _bin_metrics(yt_1b_adm, padm_1b)
+                m1b = _bin_metrics(yt_1b_adm[:n_m_1b], padm_1b)
                 tier1b_rows.append({
                     "cohort": "Tier1B_Isfahan_143k",
-                    "n_visits": len(isf_states),
+                    "n_visits": n_m_1b,
                     "model": spec.display_name,
-                    "mode": "live_gpu_hf" if mid != "jev-1.14.0" else "live_api",
+                    "mode": mode_label,
                     **m1b,
                     "mean_latency_ms": round(float(np.mean(lats_1b)), 1),
                     "p95_latency_ms": round(float(np.percentile(lats_1b, 95)), 1),
                 })
                 delong_1b[spec.display_name] = {
-                    f"vs_{b}": _eval_mod.delong_roc_test_non_nested(yt_1b_adm, pbase, np.clip(padm_1b, 1e-5, 1.0 - 1e-5))
+                    f"vs_{b}": _eval_mod.delong_roc_test_non_nested(yt_1b_adm[:n_m_1b], pbase[:n_m_1b], np.clip(padm_1b, 1e-5, 1.0 - 1e-5))
                     for b, pbase in isf_baseline_probs.items()
                 }
                 model_statuses[mid] = {
