@@ -696,10 +696,23 @@ class DecisionModelAdapter:
             client_kwargs["transport"] = self.transport
         elif self.base_url.lower().startswith(("http://localhost", "http://127.0.0.1")):
             client_kwargs["trust_env"] = False
+        body: dict[str, Any] = {}
+        max_attempts = 3 if self.transport is None else 1
         with httpx.Client(**client_kwargs) as client:
-            resp = client.post(self.base_url, json=payload)
-            resp.raise_for_status()
-            body = resp.json()
+            for attempt in range(max_attempts):
+                try:
+                    resp = client.post(self.base_url, json=payload)
+                    resp.raise_for_status()
+                    body = resp.json()
+                    break
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code < 500 or attempt == max_attempts - 1:
+                        raise
+                    time.sleep(2.5 * (attempt + 1))
+                except (httpx.TimeoutException, httpx.TransportError):
+                    if attempt == max_attempts - 1:
+                        raise
+                    time.sleep(2.5 * (attempt + 1))
 
         content = str(body.get("message", {}).get("content", body.get("response", ""))).strip()
         parsed = self._extract_json_dict(content)

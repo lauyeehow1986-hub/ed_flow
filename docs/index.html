@@ -359,10 +359,10 @@
         <div style="display:flex;align-items:center;gap:8px;">
           <label for="cohort-select" class="xs muted-text" style="font-weight:600;">Cohort Run</label>
           <select id="cohort-select">
-            <option value="nhamcs_pooled">Pooled CDC NHAMCS 2019–2022 Temporal (31 models · n_test=15,321)</option>
-            <option value="isfahan">Tier 1B: Isfahan 143k EHR Admission (15 models · n_test=21,529)</option>
-            <option value="nhamcs">CDC NHAMCS 2022 Calibrated (29 models · n_test=1,658)</option>
-            <option value="mimic">MIMIC-IV-ED Demo v2.2 (29 models · n_test=41)</option>
+            <option value="nhamcs_pooled">Pooled CDC NHAMCS 2019–2022 Temporal (33 models · n_test=15,321)</option>
+            <option value="isfahan">Tier 1B: Isfahan 143k EHR Admission (17 models · n_test=21,529)</option>
+            <option value="nhamcs">CDC NHAMCS 2022 Calibrated (33 models · n_test=1,658)</option>
+            <option value="mimic">MIMIC-IV-ED Demo v2.2 (33 models · n_test=41)</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -392,7 +392,7 @@
 
       <div class="surface-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2>Unified Executed Leaderboard (<span id="row-count">31</span> visible)</h2>
+          <h2>Unified Executed Leaderboard (<span id="row-count">33</span> visible)</h2>
           <span class="xs muted-text">Click column headers to sort</span>
         </div>
         <div class="table-wrap">
@@ -681,9 +681,11 @@
         {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5147,pr_auc:0.3943,brier_cal:0.2375,ece_cal:0.0279,aa:68.86,all_pass:null,mae_all:191.49,mae_surge:199.13,latency:0.0085},
         {model:"NEWS2_RCP2017_Bedside",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.492,pr_auc:0.3793,brier_cal:0.2376,ece_cal:0.0271,aa:68.86,all_pass:null,mae_all:199.14,mae_surge:206.87,latency:0.05},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5357,pr_auc:0.4243,brier_cal:0.2528,ece_cal:0.1256,aa:61.61,all_pass:0.1,mae_all:265.69,mae_surge:null,latency:508.8},
+        {model:"Ollama_MedGemma_4B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5222,pr_auc:0.4424,brier_cal:0.3135,ece_cal:0.255,aa:59.82,all_pass:0.25,mae_all:207.92,mae_surge:null,latency:4992.4},
         {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5086,pr_auc:0.4281,brier_cal:0.2903,ece_cal:0.204,aa:60.48,all_pass:0.16,mae_all:221.13,mae_surge:null,latency:5425.9},
         {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5066,pr_auc:0.4029,brier_cal:0.3367,ece_cal:0.3021,aa:53.42,all_pass:0.095,mae_all:269.94,mae_surge:null,latency:43.7},
-        {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4884,pr_auc:0.3768,brier_cal:0.24,ece_cal:0.0418,aa:68.5,all_pass:0.03,mae_all:271.27,mae_surge:null,latency:60.6}
+        {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4884,pr_auc:0.3768,brier_cal:0.24,ece_cal:0.0418,aa:68.5,all_pass:0.03,mae_all:271.27,mae_surge:null,latency:60.6},
+        {model:"Ollama_SLMJev_1.7B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4549,pr_auc:0.409,brier_cal:0.3292,ece_cal:0.2714,aa:62.04,all_pass:0.04,mae_all:223.03,mae_surge:null,latency:2866.4}
       ],
       isfahan: [
         {model:"TabPFN4_API (v4_default, 50k)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.8603,pr_auc:0.845,brier_cal:0.1517,ece_cal:0.0086,aa:81.46,all_pass:null,mae_all:null,mae_surge:null,latency:3.54},
@@ -697,10 +699,12 @@
         {model:"TabICL_v2 (ctx=10k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.844,pr_auc:0.8252,brier_cal:0.1607,ece_cal:0.0071,aa:80.18,all_pass:null,mae_all:null,mae_surge:null,latency:10.53},
         {model:"Logistic_TFIDF_Baseline",paradigm:"0_ClassicalBiostat",mode:"native",phi:true,auroc:0.8214,pr_auc:0.7978,brier_cal:0.1722,ece_cal:0.0205,aa:78.91,all_pass:null,mae_all:null,mae_surge:null,latency:0.0856},
         {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.7273,pr_auc:0.7342,brier_cal:0.2632,ece_cal:0.24,aa:69.34,all_pass:null,mae_all:null,mae_surge:null,latency:5337.5},
+        {model:"Ollama_MedGemma_4B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.6715,pr_auc:0.6728,brier_cal:0.453,ece_cal:0.4599,aa:52.35,all_pass:null,mae_all:null,mae_surge:null,latency:5360.0},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.6311,pr_auc:0.6381,brier_cal:0.4565,ece_cal:0.4584,aa:51.67,all_pass:null,mae_all:null,mae_surge:null,latency:529.9},
         {model:"TriageGrade_Only",paradigm:"0_ClinicalScore",mode:"native",phi:true,auroc:0.6278,pr_auc:0.5686,brier_cal:0.2327,ece_cal:0.0584,aa:68.97,all_pass:null,mae_all:null,mae_surge:null,latency:0.0042},
         {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.6225,pr_auc:0.609,brier_cal:0.2771,ece_cal:0.1707,aa:61.64,all_pass:null,mae_all:null,mae_surge:null,latency:55.7},
-        {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5747,pr_auc:0.5803,brier_cal:0.2501,ece_cal:0.0805,aa:65.5,all_pass:null,mae_all:null,mae_surge:null,latency:39.8}
+        {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5747,pr_auc:0.5803,brier_cal:0.2501,ece_cal:0.0805,aa:65.5,all_pass:null,mae_all:null,mae_surge:null,latency:39.8},
+        {model:"Ollama_SLMJev_1.7B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.474,pr_auc:0.5494,brier_cal:0.3786,ece_cal:0.352,aa:56.07,all_pass:null,mae_all:null,mae_surge:null,latency:3453.6}
       ],
       nhamcs: [
         {model:"TabICL_v2 (ctx=10k)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6975,pr_auc:0.6205,brier_cal:0.2188,ece_cal:0.0384,aa:71.54,all_pass:null,mae_all:null,mae_surge:null,latency:21.46},
@@ -731,7 +735,11 @@
         {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4285,brier_cal:0.2465,ece_cal:0.0183,aa:65.78,all_pass:null,mae_all:194.16,mae_surge:211.49,latency:0.8277},
         {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.4902,pr_auc:0.4314,brier_cal:0.2465,ece_cal:0.0173,aa:65.78,all_pass:null,mae_all:193.77,mae_surge:213.18,latency:0.7764},
         {model:"Ollama_MedGemma_4B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5372,pr_auc:0.4695,brier_cal:0.3079,ece_cal:0.244,aa:60.1,all_pass:0.27,mae_all:227.44,mae_surge:null,latency:3987.0},
-        {model:"Ollama_SLMJev_1.7B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4826,pr_auc:0.4435,brier_cal:0.3231,ece_cal:0.2689,aa:61.34,all_pass:0.07,mae_all:219.14,mae_surge:null,latency:2762.0}
+        {model:"Verdict_1.4_151M_CPU (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5159,pr_auc:0.4563,brier_cal:0.2488,ece_cal:0.0688,aa:65.56,all_pass:0.015,mae_all:187.17,mae_surge:null,latency:60.0},
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4987,pr_auc:0.4389,brier_cal:0.2528,ece_cal:0.0728,aa:61.61,all_pass:0.05,mae_all:187.26,mae_surge:null,latency:488.0},
+        {model:"Ollama_SLMJev_1.7B (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4826,pr_auc:0.4435,brier_cal:0.3231,ece_cal:0.2689,aa:61.34,all_pass:0.07,mae_all:219.14,mae_surge:null,latency:2762.0},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4703,pr_auc:0.5294,brier_cal:0.3193,ece_cal:0.232,aa:58.04,all_pass:0.18,mae_all:212.01,mae_surge:null,latency:6159.7},
+        {model:"Liquid_d1_omni_600M (n=200)",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4584,pr_auc:0.4244,brier_cal:0.2751,ece_cal:0.1552,aa:57.99,all_pass:0.035,mae_all:184.86,mae_surge:null,latency:39.3}
       ],
       mimic: [
         {model:"TabICL_v2 (ctx=165)",paradigm:"7b_TabularFoundation",mode:"native_gpu",phi:true,auroc:0.6722,pr_auc:0.9476,brier_cal:0.1605,ece_cal:0.2542,aa:79.78,all_pass:null,mae_all:null,mae_surge:null,latency:30.73},
@@ -741,7 +749,11 @@
         {model:"TabPFN4_API (v4_default, 165)",paradigm:"7b_TabularFoundation",mode:"live_api",phi:false,auroc:0.6278,pr_auc:0.9102,brier_cal:0.1926,ece_cal:0.2834,aa:74.52,all_pass:null,mae_all:null,mae_surge:null,latency:84.63},
         {model:"TabM_GPU",paradigm:"7c_ModernTabularDL",mode:"native_gpu",phi:true,auroc:0.4,pr_auc:0.8185,brier_cal:0.1407,ece_cal:0.1338,aa:83.21,all_pass:null,mae_all:null,mae_surge:null,latency:15.61},
         {model:"Ollama_SLMJev_1.7B",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.6194,pr_auc:0.91,brier_cal:0.639,ece_cal:0.7303,aa:24.15,all_pass:0.0,mae_all:289.07,mae_surge:null,latency:2749.8},
+        {model:"Ollama_MedGemma2_E4B_Q4",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.5528,pr_auc:0.8741,brier_cal:0.4215,ece_cal:0.572,aa:37.46,all_pass:0.0976,mae_all:292.37,mae_surge:null,latency:11123.1},
+        {model:"Liquid_d1_omni_600M",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.5,pr_auc:0.8596,brier_cal:0.1894,ece_cal:0.2919,aa:78.33,all_pass:0.2195,mae_all:202.15,mae_surge:null,latency:96.4},
+        {model:"Verdict_1.4_151M_CPU",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4778,pr_auc:0.8393,brier_cal:0.3259,ece_cal:0.49,aa:39.8,all_pass:0.0244,mae_all:201.89,mae_surge:null,latency:69.6},
         {model:"Ollama_MedGemma_4B",paradigm:"9_System1_Decision",mode:"live_ollama",phi:true,auroc:0.4444,pr_auc:0.8663,brier_cal:0.1723,ece_cal:0.1768,aa:80.41,all_pass:0.1951,mae_all:237.61,mae_surge:null,latency:3872.5},
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5",paradigm:"9_System1_Decision",mode:"live_gpu_hf",phi:true,auroc:0.4389,pr_auc:0.8679,brier_cal:0.2844,ece_cal:0.4186,aa:47.98,all_pass:0.0488,mae_all:198.77,mae_surge:null,latency:600.5},
         {model:"TemporalFusionTransformer",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5444,pr_auc:0.889,brier_cal:0.1242,ece_cal:0.1413,aa:87.69,all_pass:null,mae_all:935.69,mae_surge:1284.0,latency:22.9648},
         {model:"PatchTST",paradigm:"2_DeepForecasting",mode:"fallback",phi:true,auroc:0.5528,pr_auc:0.8917,brier_cal:0.1249,ece_cal:0.1346,aa:87.66,all_pass:null,mae_all:937.26,mae_surge:1284.0,latency:21.9186},
         {model:"CTMC_Expm",paradigm:"3_MarkovPhaseType",mode:"native",phi:true,auroc:0.4667,pr_auc:0.8673,brier_cal:0.126,ece_cal:0.13,aa:87.6,all_pass:null,mae_all:208.85,mae_surge:383.86,latency:4.2192},
@@ -772,35 +784,47 @@
         {model:"Log_Gamma_GLM",mode:"trained_baseline",auroc:0.6660,brier:0.2246,aa:71.02,latency:null},
         {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.6626,brier:0.2253,aa:71.24,latency:null},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5",mode:"live_gpu_hf",auroc:0.5357,brier:0.2528,aa:61.61,latency:508.8},
+        {model:"Ollama_MedGemma_4B (n=100)",mode:"live_ollama",auroc:0.5222,brier:0.3135,aa:59.82,latency:4992.4},
         {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.5167,brier:0.2432,aa:68.34,latency:null},
         {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",mode:"live_ollama",auroc:0.5086,brier:0.2903,aa:60.48,latency:5425.9},
         {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5066,brier:0.3367,aa:53.42,latency:43.7},
-        {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.4884,brier:0.2400,aa:68.50,latency:60.6}
+        {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.4884,brier:0.2400,aa:68.50,latency:60.6},
+        {model:"Ollama_SLMJev_1.7B (n=100)",mode:"live_ollama",auroc:0.4549,brier:0.3292,aa:62.04,latency:2866.4}
       ],
       gpuTier1b: [
         {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.8623,brier:0.1510,aa:82.20,latency:null},
         {model:"LightGBM_Triage",mode:"trained_baseline",auroc:0.8565,brier:0.1543,aa:81.78,latency:null},
         {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",mode:"live_ollama",auroc:0.7273,brier:0.2632,aa:69.34,latency:5337.5},
+        {model:"Ollama_MedGemma_4B (n=100)",mode:"live_ollama",auroc:0.6715,brier:0.4530,aa:52.35,latency:5360.0},
         {model:"OpenJev_Qwen3.5_2B_NLI_v5",mode:"live_gpu_hf",auroc:0.6311,brier:0.4565,aa:51.67,latency:529.9},
         {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.6225,brier:0.2771,aa:61.64,latency:55.7},
-        {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5747,brier:0.2501,aa:65.50,latency:39.8}
+        {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5747,brier:0.2501,aa:65.50,latency:39.8},
+        {model:"Ollama_SLMJev_1.7B (n=100)",mode:"live_ollama",auroc:0.4740,brier:0.3786,aa:56.07,latency:3453.6}
       ],
       ollamaNhamcs: [
         {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.7042,brier:0.2237,aa:69.82,latency:null},
         {model:"XGBoost_AFT",mode:"trained_baseline",auroc:0.6089,brier:0.237,aa:68.15,latency:null},
         {model:"Log_Gamma_GLM",mode:"trained_baseline",auroc:0.581,brier:0.2541,aa:64.79,latency:null},
         {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.5774,brier:0.2542,aa:64.79,latency:null},
-        {model:"Ollama_MedGemma_4B",mode:"live_ollama",auroc:0.5372,brier:0.3079,aa:60.1,latency:3987.0},
+        {model:"Ollama_MedGemma_4B (n=100)",mode:"live_ollama",auroc:0.5372,brier:0.3079,aa:60.1,latency:3987.0},
+        {model:"Verdict_1.4_151M_CPU (n=200)",mode:"live_gpu_hf",auroc:0.5159,brier:0.2488,aa:65.56,latency:60.0},
         {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.5053,brier:0.2538,aa:64.81,latency:null},
-        {model:"Ollama_SLMJev_1.7B",mode:"live_ollama",auroc:0.4826,brier:0.3231,aa:61.34,latency:2762.0}
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5 (n=200)",mode:"live_gpu_hf",auroc:0.4987,brier:0.2528,aa:61.61,latency:488.0},
+        {model:"Ollama_SLMJev_1.7B (n=100)",mode:"live_ollama",auroc:0.4826,brier:0.3231,aa:61.34,latency:2762.0},
+        {model:"Ollama_MedGemma2_E4B_Q4 (n=100)",mode:"live_ollama",auroc:0.4703,brier:0.3193,aa:58.04,latency:6159.7},
+        {model:"Liquid_d1_omni_600M (n=200)",mode:"live_gpu_hf",auroc:0.4584,brier:0.2751,aa:57.99,latency:39.3}
       ],
       ollamaMimic: [
         {model:"XGBoost_AFT",mode:"trained_baseline",auroc:0.75,brier:0.1711,aa:81.69,latency:null},
         {model:"Ollama_SLMJev_1.7B",mode:"live_ollama",auroc:0.6194,brier:0.639,aa:24.15,latency:2749.8},
+        {model:"Ollama_MedGemma2_E4B_Q4",mode:"live_ollama",auroc:0.5528,brier:0.4215,aa:37.46,latency:11123.1},
         {model:"Log_Gamma_GLM",mode:"trained_baseline",auroc:0.5333,brier:0.1731,aa:79.15,latency:null},
         {model:"CatBoost_NativeText",mode:"trained_baseline",auroc:0.5278,brier:0.4677,aa:47.35,latency:null},
+        {model:"Liquid_d1_omni_600M",mode:"live_gpu_hf",auroc:0.5,brier:0.1894,aa:78.33,latency:96.4},
+        {model:"Verdict_1.4_151M_CPU",mode:"live_gpu_hf",auroc:0.4778,brier:0.3259,aa:39.8,latency:69.6},
         {model:"LightGBM_Gamma",mode:"trained_baseline",auroc:0.4667,brier:0.2052,aa:76.33,latency:null},
         {model:"Ollama_MedGemma_4B",mode:"live_ollama",auroc:0.4444,brier:0.1723,aa:80.41,latency:3872.5},
+        {model:"OpenJev_Qwen3.5_2B_NLI_v5",mode:"live_gpu_hf",auroc:0.4389,brier:0.2844,aa:47.98,latency:600.5},
         {model:"NEWS2_RCP2017_Bedside",mode:"trained_baseline",auroc:0.3194,brier:0.1275,aa:87.53,latency:null}
       ],
       symmetry: [
