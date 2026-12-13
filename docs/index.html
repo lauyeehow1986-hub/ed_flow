@@ -245,6 +245,7 @@
       <button class="tab-btn" data-tab="fairness">4. WAITTIME, CQR, Track B &amp; Fairness</button>
       <button class="tab-btn" data-tab="isfahan">5. Wave 1 Parity &amp; Isfahan EHR</button>
       <button class="tab-btn" data-tab="appendix">6. Appendix: Metrics &amp; Interpretation</button>
+      <button class="tab-btn" data-tab="models">7. Appendix: Model Guide</button>
     </nav>
 
     <!-- TAB 1: EXECUTIVE SUMMARY -->
@@ -636,6 +637,25 @@
         <div id="appendix-content" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
     </section>
+
+    <!-- TAB 7: APPENDIX ON MODELS (WHAT IS WHAT, STRENGTHS & WEAKNESSES) -->
+    <section id="tab-models" class="tab-panel hidden">
+      <div class="surface-card">
+        <div class="toolbar">
+          <div>
+            <h2>Appendix B — Complete Model Guide: What Is What, Strengths &amp; Weaknesses</h2>
+            <p class="xs muted-text">Plain-English architectural guide to every model in the ED Flow Benchmark across all 12 paradigms, Tabular Foundation Models, Live System-1 / Ollama LLMs, Hourly TSFMs, and Track B capacity modules (<span id="guide-count">0</span> entries shown).</p>
+          </div>
+          <div class="toolbar-controls">
+            <select id="guide-paradigm">
+              <option value="ALL">All Paradigms &amp; Families</option>
+            </select>
+            <input id="guide-search" type="text" placeholder="Search model, strength, weakness..." style="min-width:210px;" />
+          </div>
+        </div>
+        <div id="model-guide-content" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -979,6 +999,366 @@
       }
     ];
 
+    const MODEL_GUIDE_SECTIONS = [
+      {
+        paradigm: "7b_TabularFoundation — Tabular Foundation Models (Wave 1)",
+        desc: "Pre-trained in-context neural predictors over tabular rows (no per-tree gradient boosting). Deliver state-of-the-art accuracy and near-zero calibration error on clinical tabular EHR & survey features.",
+        rows: [
+          {
+            model: "TabPFN4_API (v4_default)",
+            mode: "live_api",
+            phi: false,
+            what: "Prior Labs' TabPFN v4 hosted cloud foundation transformer (up to 50k context rows on Isfahan, 32k on Pooled NHAMCS, 11k on NHAMCS 2022) performing in-context Bayesian prediction over tabular columns.",
+            strengths: "Best overall AUROC on Isfahan Admission (0.8603, DeLong p=0.0203 vs CatBoost) and Pooled NHAMCS 63k (0.7061); top-tier calibration (ECE 0.0086 on Isfahan) with zero hyperparameter tuning.",
+            weaknesses: "Cloud-hosted API (not on-prem PHI-safe without BAA/enterprise deployment), network/credit dependent, and only outputs tabular probabilities (no native continuous LOS MAE in current adapter).",
+            bestFor: "De-identified retrospective benchmarks and rapid tabular upper-bound checks."
+          },
+          {
+            model: "TabPFN_Local (v3.5, 3x4k / 165)",
+            mode: "native_gpu",
+            phi: true,
+            what: "Local on-premise GPU TabPFN v3.5 transformer using 3-bag 4,000-row stratified context subsampling to fit 8 GB VRAM.",
+            strengths: "100% on-prem PHI-safe; strong discrimination across Pooled NHAMCS (0.6978), NHAMCS 2022 (0.6952, top AA score 71.75), and MIMIC Demo (0.6389); excellent probability calibration (ECE 0.013–0.034).",
+            weaknesses: "Context subsampling (3x4k) slightly trails full-50k TabPFN-4 on 143k-row Isfahan (0.8448 vs 0.8603); slower per-patient GPU inference (~23–48 ms) than tree GBDTs.",
+            bestFor: "Hospital-prem EHR environments requiring foundation-model calibration without sending PHI off-site."
+          },
+          {
+            model: "TabICL_v2 (ctx=10k / 165)",
+            mode: "native_gpu",
+            phi: true,
+            what: "Open-source In-Context Learning tabular transformer (10k context window on RTX 4060) built to scale in-context tabular inference cleanly on consumer/hospital GPUs.",
+            strengths: "#1 on CDC NHAMCS 2022 AUROC (0.6975), tied #1 among Wave 1 on MIMIC Demo (0.6722), lowest ECE on Isfahan (0.0071) and Pooled NHAMCS (0.0324), and ~2–4x faster than local TabPFN v3.5.",
+            weaknesses: "Context cap (10k rows) leaves a ~0.016 AUROC gap behind TabPFN-4 (50k) and top GBDTs on large 143k-row EHR cohorts.",
+            bestFor: "On-prem PHI-safe ED triage/boarding prediction on small-to-medium cohorts (40–30k rows)."
+          }
+        ]
+      },
+      {
+        paradigm: "7_TabularML — Gradient-Boosted Decision Trees (GBDTs)",
+        desc: "Exact, leak-free tree ensembles trained on engineered operational, triage, vital-sign, and structured/text ED features.",
+        rows: [
+          {
+            model: "CatBoost_NativeText",
+            mode: "native",
+            phi: true,
+            what: "Symmetric oblivious decision trees with native TF-IDF / token handling for chief complaints and reason-for-visit free text, plus paired survival/regression heads.",
+            strengths: "#1 on Isfahan Multi-Day >=24h stay (0.8867), #2 on Pooled NHAMCS (0.7039) & Isfahan (0.8583); fast CPU/GPU inference (~1–3 ms on large cohorts); strong free-text chief-complaint handling and all-pass joint accuracy.",
+            weaknesses: "High subgroup FNR on low-acuity WALK-IN >4h stays; overfits slightly on tiny N=41 MIMIC Demo (0.5278) unless heavily regularized.",
+            bestFor: "Primary production on-prem workhorse whenever chief complaint free text + mixed categoricals matter."
+          },
+          {
+            model: "LightGBM_Triage / LightGBM_Gamma",
+            mode: "native",
+            phi: true,
+            what: "Leaf-wise gradient boosting: LightGBM_Triage optimizes binary admission log-loss on Isfahan; LightGBM_Gamma models skewed positive ED LOS with a Gamma deviance objective.",
+            strengths: "Sub-millisecond CPU inference (0.08–0.09 ms/patient); LightGBM_Triage nearly ties TabPFN-4 on Isfahan (0.8592 vs 0.8603, AA 81.44); handles large tabular cohorts effortlessly.",
+            weaknesses: "Gamma deviance LOS loss compromises binary 4h discrimination on Pooled NHAMCS (0.6633 vs CatBoost 0.7039); needs external TF-IDF preprocessing for free text.",
+            bestFor: "Ultra-low-latency hospital EHR scoring and continuous skewed LOS estimation."
+          },
+          {
+            model: "XGBoost_Triage",
+            mode: "native",
+            phi: true,
+            what: "Depth-wise regularized gradient boosted classifier evaluated on Isfahan 143k inpatient admission and >=24h multi-day stay tasks.",
+            strengths: "Matches CatBoost/LightGBM within ~0.002 AUROC on Isfahan Admission (0.8571) and >=24h (0.8865) at 0.085 ms/patient with low calibration error (ECE 0.0102).",
+            weaknesses: "Requires explicit categorical/text encoding upstream; no native text tokenization.",
+            bestFor: "Fast tabular EHR classification alongside LightGBM/CatBoost."
+          }
+        ]
+      },
+      {
+        paradigm: "7c_ModernTabularDL & 0b_GlassBoxGAM — Modern Tabular Deep Learning & Glass-Box",
+        desc: "High-accuracy modern neural tabular architectures (pytabkit/TabM) and fully additive interpretable generalized additive models (InterpretML EBM).",
+        rows: [
+          {
+            model: "RealMLP_GPU",
+            mode: "native_gpu",
+            phi: true,
+            what: "Modernized tabular MLP (from pytabkit) combining periodic numerical embeddings, smooth activations, parametric normalization, and meta-tuned regularization.",
+            strengths: "Outperforms classical survival/biostat models across every cohort (Pooled 0.7008, Isfahan 0.8536, MIMIC 0.6722) at ~2–7 ms latency; smoothly calibrated.",
+            weaknesses: "Less interpretable than EBM or tree SHAP; needs GPU training.",
+            bestFor: "On-prem tabular deep learning parity with GBDTs and tabular foundation models."
+          },
+          {
+            model: "TabM_GPU",
+            mode: "native_gpu",
+            phi: true,
+            what: "Parameter-efficient BatchEnsemble multi-head tabular MLP averaging diverse sub-models in a single forward pass.",
+            strengths: "Nearly matches RealMLP and GBDTs across Pooled NHAMCS (0.6996), Isfahan (0.8555), and NHAMCS 2022 (0.6872) with strong calibration (ECE 0.012–0.035).",
+            weaknesses: "Sensitive on tiny N=41 MIMIC Demo (0.4000 AUROC due to small validation split); black-box weights.",
+            bestFor: "Medium-to-large tabular EHR cohorts needing diverse ensembling inside one network."
+          },
+          {
+            model: "EBM_GlassBox",
+            mode: "native",
+            phi: true,
+            what: "Explainable Boosting Machine (cyclic gradient-boosted Generalized Additive Model with pairwise interactions) from InterpretML.",
+            strengths: "Exact additive feature-shape curves clinicians can inspect and audit directly; matches black-box models remarkably closely (Pooled 0.6979, Isfahan 0.8499, NHAMCS 0.6823, MIMIC 0.6333).",
+            weaknesses: "Slightly slower per-row CPU scoring on high-cardinality features (~1.3–25 ms); slightly below GBDTs when high-order interactions dominate.",
+            bestFor: "Clinical governance boards & TRIPOD+AI deployments requiring transparent additive risk rules."
+          }
+        ]
+      },
+      {
+        paradigm: "6_SurvivalCompetingRisks — Survival & Competing-Risk Models",
+        desc: "Time-to-event models predicting LOS distributions and competing ED dispositions (HOME vs ADMITTED vs RENEGED/LWBS vs TRANSFER).",
+        rows: [
+          {
+            model: "XGBoost_AFT",
+            mode: "native",
+            phi: true,
+            what: "XGBoost Accelerated Failure Time model predicting log-LOS directly under right-censoring.",
+            strengths: "#1 overall continuous LOS MAE on Pooled NHAMCS (181.73 min, Surge 187.02 min) and NHAMCS 2022 (186.55 min); #1 AUROC on tiny MIMIC Demo (0.7500) at 0.05 ms/patient.",
+            weaknesses: "AFT log-normal tail assumptions reduce 4h binary discrimination vs dedicated binary classifiers on Pooled NHAMCS (0.6674 vs 0.7061).",
+            bestFor: "Continuous ED LOS prediction and surge-tail wait estimation."
+          },
+          {
+            model: "DeepHit_CompetingRisks",
+            mode: "native",
+            phi: true,
+            what: "Multi-task neural network learning discrete-time cause-specific hazard / cumulative incidence across competing ED dispositions.",
+            strengths: "Models non-proportional hazards across competing risks (Admission vs Discharge vs LWBS); solid NHAMCS 2022 AUROC (0.6612).",
+            weaknesses: "Heaviest training/inference cost among classical/survival models and weaker calibration (Pooled ECE 0.0850; MIMIC LOS MAE 596 min).",
+            bestFor: "Competing-risk disposition timing analysis rather than point LOS prediction."
+          },
+          {
+            model: "CoxPH_Survival",
+            mode: "native",
+            phi: true,
+            what: "Semi-parametric Cox Proportional Hazards survival model predicting hazard ratios and baseline survival curves for ED discharge.",
+            strengths: "Interpretable hazard ratios, fast inference (0.1 ms), respects censoring.",
+            weaknesses: "Linear proportional-hazards assumption caps AUROC (~0.63–0.65 on NHAMCS) when congestion interacts nonlinearly with triage acuity.",
+            bestFor: "Epidemiological hazard estimation and transparent survival baselines."
+          }
+        ]
+      },
+      {
+        paradigm: "0_ClinicalScore & 0_ClassicalBiostat — Clinical Bedside Scores & Classical Biostatistics",
+        desc: "Standard clinical acuity rules and parametric/semi-parametric biostatistical regressions.",
+        rows: [
+          {
+            model: "ESI_5Level_TriageOnly / TriageGrade_Only",
+            mode: "native",
+            phi: true,
+            what: "Single-feature clinical baseline using only the 5-level Emergency Severity Index (NHAMCS/MIMIC) or Iranian Triage Grade (Isfahan).",
+            strengths: "Instant (0.004–0.05 ms), zero training complexity, universally understood by triage nurses; establishes exact baseline value of acuity alone (~0.606 NHAMCS LOS>4h; 0.628 Isfahan admission).",
+            weaknesses: "Inverts on WAITTIME > 60m (AUROC 0.4597) because high-acuity ESI 1–2 patients jump the waiting queue; blind to crowding, vitals, and chief complaints.",
+            bestFor: "Sanity-check clinical anchor showing how much signal ML adds beyond triage score alone."
+          },
+          {
+            model: "NEWS2_RCP2017_Bedside",
+            mode: "native",
+            phi: true,
+            what: "Royal College of Physicians 2017 National Early Warning Score 2 computed strictly from vitals (RR, SpO2, SBP, HR, Temp) + supplemental O2/AVPU.",
+            strengths: "100% physiological, zero-training bedside standard designed for acute deterioration screening.",
+            weaknesses: "Poor predictor of ED boarding / LOS > 4h (0.4920 Pooled, 0.3194 MIMIC) because operational boarding is driven by hospital bed capacity and workup complexity, not vitals alone.",
+            bestFor: "Acuity deterioration baseline—demonstrates why physiological scores cannot replace operational flow models."
+          },
+          {
+            model: "Log_Gamma_GLM / Spline_Gamma_GAM",
+            mode: "native",
+            phi: true,
+            what: "Generalized Linear Model and Penalized Spline GAM with log-link Gamma family for skewed positive ED LOS.",
+            strengths: "Exact analytical coefficients/splines, fast (0.25 ms), outperforms time-series/Markov models (0.6508–0.6527 Pooled AUROC).",
+            weaknesses: "No automatic text or high-order tree interaction discovery; ~0.05 AUROC behind TabPFN-4/CatBoost.",
+            bestFor: "Regulated biostatistics comparisons requiring p-values and smooth covariate curves."
+          },
+          {
+            model: "FineGray_CompetingRisks",
+            mode: "native",
+            phi: true,
+            what: "Subdistribution hazard model accounting for competing risks (e.g., inpatient admission vs discharge vs LWBS).",
+            strengths: "Properly estimates cumulative incidence in the presence of competing dispositions without naive censoring bias.",
+            weaknesses: "Lower discrimination on binary 4h cutoff (0.5846–0.6298) due to linear covariate effects.",
+            bestFor: "Cumulative incidence modeling across competing ED outcomes."
+          },
+          {
+            model: "Logistic_TFIDF_Baseline",
+            mode: "native",
+            phi: true,
+            what: "L2-regularized Logistic Regression combining structured triage features + TF-IDF n-grams of chief complaint text (evaluated on Isfahan 143k).",
+            strengths: "Simple linear baseline proving how strongly free-text complaints predict admission (0.8214 AUROC vs 0.6278 for TriageGrade_Only).",
+            weaknesses: "Misses nonlinear vital-sign thresholds captured by TabPFN-4 (0.8603) and GBDTs (0.8592).",
+            bestFor: "Quantifying the exact lift from chief-complaint text before nonlinear modeling."
+          }
+        ]
+      },
+      {
+        paradigm: "9_System1_Decision — Open-Weight GPU & On-Prem Ollama Decision / LLM Models",
+        desc: "Executed live on local RTX 4060 / CPU via HuggingFace & Ollama with zero mocks across all 4 cohorts (100–200 paired visits). Reveals the clinical-vs-operational gap and AA-Symmetry fragility.",
+        rows: [
+          {
+            model: "Ollama_MedGemma2_E4B_Q4",
+            mode: "live_ollama",
+            phi: true,
+            what: "Google MedGemma 2 (Gemma 4 E4B, 4-bit GGUF Q4_K_M) running locally via Ollama with strict JSON structured prompting.",
+            strengths: "#1 zero-shot System-1/LLM on Isfahan Inpatient Admission (0.7273 AUROC, AA 69.34—a +0.056 leap over MedGemma 1 and +0.096 over OpenJev 2B) and top LLM on MIMIC Demo (0.5528); 100% on-prem PHI-safe.",
+            weaknesses: "Slowest latency (~5.3–11.1s/patient), 100% NOUL negation flip under AA-Symmetry (score 58.33), still p=0.0176 below trained CatBoost (0.8608), and near chance on local NHAMCS 4h LOS (0.4703–0.5086).",
+            bestFor: "Zero-shot clinical acuity/admission reasoning from text when no local labeled training data exists."
+          },
+          {
+            model: "Ollama_MedGemma_4B",
+            mode: "live_ollama",
+            phi: true,
+            what: "MedGemma 1 (4B, alibayram/medgemma:4b) running locally via Ollama with structured JSON decision output.",
+            strengths: "#2 zero-shot LLM on Isfahan Admission (0.6715 AUROC), highest AA-Symmetry among Ollama models (72.22, only 8.3% negation flip), and #1 zero-shot LLM on NHAMCS 2022 (0.5372).",
+            weaknesses: "Still 66.7% choice-reversal flip rate, ~4.0–5.4s latency, poor Isfahan calibration (Brier 0.4530), and near chance on LOS > 4h.",
+            bestFor: "Local Ollama clinical baseline comparison against MedGemma 2."
+          },
+          {
+            model: "OpenJev_Qwen3.5_2B_NLI_v5",
+            mode: "live_gpu_hf",
+            phi: true,
+            what: "Open-weight 2B Qwen3.5 cross-encoder NLI decision model (AlexWortega/openjev) running natively on local CUDA GPU without autoregressive generation.",
+            strengths: "0.0% choice-reversal flip rate on NHAMCS symmetry (highest HF GPU symmetry 65.0), ~10x faster than 4B Ollama (~488–600 ms), strong zero-shot Isfahan admission (0.6311) & top Tier 1A NHAMCS System-1 AUROC (0.5357).",
+            weaknesses: "Overconfident calibration on Isfahan (ECE 0.4584) and 50–55% key-shuffle/negation sensitivity; zero-shot LOS > 4h remains near chance.",
+            bestFor: "Fast on-prem GPU System-1 NLI routing where choice-order invariance matters."
+          },
+          {
+            model: "Verdict_1.4_151M_CPU",
+            mode: "live_gpu_hf",
+            phi: true,
+            what: "Ultra-compact 151M ModernBERT-based GLiClass zero-shot classifier (heman10x/rlcd-modernbert-151m) running locally in one forward pass.",
+            strengths: "0.0% key-shuffle flip & 0.000 batch drift; fastest CPU-capable System-1 (55–70 ms), best AA Score among System-1 on Pooled NHAMCS (68.50) & NHAMCS 2022 (65.56), nearly matching 2B OpenJev on Isfahan (0.6225).",
+            weaknesses: "95% NOUL negation flip sensitivity and limited semantic clinical nuance compared to 4B MedGemma.",
+            bestFor: "Ultra-low-cost CPU triage/routing screening with strict key-order & batch stability."
+          },
+          {
+            model: "Liquid_d1_omni_600M",
+            mode: "live_gpu_hf",
+            phi: true,
+            what: "Liquid AI's 600M open-weight LFM2.5 omnimodal System-1 encoder (LiquidAI/d1-omni-600M) executed natively on local GPU.",
+            strengths: "Fastest GPU System-1 latency (~39–44 ms/patient on NHAMCS/Isfahan); well-calibrated Brier/AA on Isfahan (0.2501 / 65.50) and MIMIC Demo (0.1894 / 78.33).",
+            weaknesses: "Lowest Isfahan admission AUROC among HF System-1 models (0.5747) and 100% NOUL negation flip under prompt symmetry testing.",
+            bestFor: "Edge/mobile low-latency prototyping; upgrade to hosted d1.3-ultra or fine-tune for production."
+          },
+          {
+            model: "Ollama_SLMJev_1.7B",
+            mode: "live_ollama",
+            phi: true,
+            what: "Local 1.7B Qwen3 fine-tuned judge model (slmjev-judge-p5:latest) run via Ollama.",
+            strengths: "Tiny VRAM footprint (~1.2 GB) and scored 0.6194 AUROC on small-N MIMIC Demo.",
+            weaknesses: "Collapses on Isfahan admission (0.4740, below chance) and Pooled NHAMCS (0.4549), with 100% negation flip and poor calibration (MIMIC Brier 0.6390).",
+            bestFor: "Lightweight local Ollama sanity check showing why small generic judges struggle on uncalibrated clinical tabular prompts."
+          }
+        ]
+      },
+      {
+        paradigm: "8_ClinicalNLP — Clinical Transformer NLP Baseline",
+        desc: "Encoder-only clinical language representation of triage complaints paired with structured vitals.",
+        rows: [
+          {
+            model: "Clinical_ModernBERT_Control",
+            mode: "fallback",
+            phi: true,
+            what: "Long-context encoder-only Clinical ModernBERT control pipeline (falls back to calibrated TF-IDF + SVD embeddings when local weights aren't fine-tuned).",
+            strengths: "Reasonable mid-pack discrimination on Pooled NHAMCS (0.6721) and NHAMCS 2022 (0.6439) with fast inference (0.12–4.5 ms).",
+            weaknesses: "In fallback mode it lacks deep contextual clinical pretraining; trails native CatBoost text trees (0.7039) and modern tabular foundation models.",
+            bestFor: "Control baseline isolating unstructured chief-complaint text signal."
+          }
+        ]
+      },
+      {
+        paradigm: "1_TimeSeries, 2_DeepForecasting & Hourly TSFM — Temporal & Foundation Forecasters",
+        desc: "Autoregressive, state-space, deep transformer forecasters, and Google/Amazon Time-Series Foundation Models.",
+        rows: [
+          {
+            model: "amazon/chronos-2 (Hourly 45-bed TSFM)",
+            mode: "native_gpu",
+            phi: true,
+            what: "Native cached Chronos2Pipeline Time-Series Foundation Model run on 217 test hours of the 45-bed calibrated SimPy ED stream with exogenous hour_of_day.",
+            strengths: "Exceptional hourly wait forecasting accuracy: MAE 1.43 min, RMSE 5.03 min, and 98.16% empirical p10–p90 coverage (mean width 8.68 min in 1.94s).",
+            weaknesses: "Forecasts aggregate hourly department wait times rather than patient-level individual triage risk.",
+            bestFor: "Real-time 1h–24h ED crowding & diversion early-warning dashboards."
+          },
+          {
+            model: "SARIMAX(1,0,1)(1,0,1,24) & AR(1)",
+            mode: "native",
+            phi: true,
+            what: "Classical seasonal ARIMA with exogenous hourly arrival/queue covariates and lag-1 autoregressive baseline.",
+            strengths: "Instantaneous, interpretable temporal drift features; useful inputs inside Hybrid_NoSys1_Base.",
+            weaknesses: "At individual patient level without vitals/acuity, discrimination is near chance (0.504–0.525 AUROC).",
+            bestFor: "Department-level diurnal baselines and meta-features inside hybrid stacks."
+          },
+          {
+            model: "TemporalFusionTransformer & PatchTST",
+            mode: "fallback",
+            phi: true,
+            what: "Deep sequence forecasting architectures (running in lightweight deterministic fallback mode on tabular lags).",
+            strengths: "Capture multi-horizon temporal dynamics in hourly streams when trained on long continuous sequences.",
+            weaknesses: "Weak on patient-level survey rows (0.515–0.553 AUROC) and high MIMIC MAE (~936 min) due to sparse/short non-continuous patient timelines.",
+            bestFor: "Hourly/daily census forecasting rather than single-visit triage classification."
+          }
+        ]
+      },
+      {
+        paradigm: "3_MarkovPhaseType, 4_QueueingDES & 5_PointProcessSDE — Operations Research & Queueing",
+        desc: "Mechanistic hospital flow, phase-type absorption, discrete-event simulation, and Hawkes self-exciting crowding processes.",
+        rows: [
+          {
+            model: "CoxianPhaseType_2Phase / CTMC_Expm / DTMC_15min",
+            mode: "native",
+            phi: true,
+            what: "2-phase Coxian absorbing Markov chains, continuous-time matrix exponential (expm), and 15-minute discrete-time Markov transitions conditioned on acuity.",
+            strengths: "Sub-0.005 ms runtime, lowest raw calibration error on Pooled NHAMCS (ECE 0.0195–0.0223), analytically exact sojourn-time distributions.",
+            weaknesses: "Conditioned on coarse acuity states only—AUROC plateaus at ~0.606 (same ceiling as ESI alone).",
+            bestFor: "Analytical capacity planning, bed-absorption math, and calibrated operational priors."
+          },
+          {
+            model: "SimPy_DES_PM4Py",
+            mode: "native",
+            phi: true,
+            what: "Discrete-Event Simulation of ED arrival -> triage -> bed/provider service -> boarding coupled with PM4Py process discovery.",
+            strengths: "Directly simulates counterfactual bed scaling (e.g., calibrating 32 -> 51 beds cures 4,781m queue blowup to 20.6m) and what-if staffing shocks.",
+            weaknesses: "Per-patient discriminatory AUROC is moderate (0.611) and breaks on uncalibrated small-N MIMIC stream (MAE 6,681m without local bed capacity).",
+            bestFor: "Counterfactual staffing, bed expansion, and bottleneck simulation—not individual patient scoring."
+          },
+          {
+            model: "Hawkes_CrowdingSDE",
+            mode: "native",
+            phi: true,
+            what: "Self-exciting Hawkes point-process SDE modeling how recent ED arrivals and boarding clusters amplify downstream wait times.",
+            strengths: "Captures bursty crowding contagion; surprisingly strong AUROC on MIMIC Demo (0.7389, #2 overall) and solid 0.6145–0.6147 on NHAMCS.",
+            weaknesses: "Blind to patient clinical complaints/vitals beyond arrival clustering.",
+            bestFor: "Modeling surge cascades and arrival-burst contagion."
+          }
+        ]
+      },
+      {
+        paradigm: "10_HybridStack, UQ & Track B — Meta-Stacking, Conformal Intervals & Live Wait",
+        desc: "Ensemble meta-learners, distribution-free conformal prediction intervals, and real-time Track B queue estimators.",
+        rows: [
+          {
+            model: "Hybrid_NoSys1_Base",
+            mode: "native",
+            phi: true,
+            what: "Nested two-head meta-stack (LogisticRegression + Ridge) combining CatBoost, SARIMAX, CoxianPhaseType_2Phase, queue_length_t0, and lagged_wait_min—specifically omitting System-1 features as the LRT ablation baseline.",
+            strengths: "Top AA Decision Score on Pooled NHAMCS (72.68, AUROC 0.7036) in <0.4 ms CPU; serves as the strict nested comparator to prove whether any LLM/System-1 model adds real signal.",
+            weaknesses: "Inherent ceiling equals its base models; zero-shot System-1 additions failed to beat it on LOS > 4h.",
+            bestFor: "Fast multi-paradigm stacking and statistically rigorous nested ablation testing."
+          },
+          {
+            model: "MAPIE_CQR (90% Conformal Intervals)",
+            mode: "native",
+            phi: true,
+            what: "Conformalized Quantile Regression (Romano et al.) wrapping gradient-boosted quantile models to guarantee finite-sample 90% LOS coverage.",
+            strengths: "Achieves 91.38% overall / 92.07% Surge D10 coverage on NHAMCS 2022, and 33.7% tighter intervals (678.65m width, 87.95% cov) on Pooled NHAMCS 63k.",
+            weaknesses: "Wide absolute intervals (~679–1,024m) reflect true irreducible ED LOS variance when hospital inpatient bed delays are unobserved.",
+            bestFor: "Uncertainty-aware operational planning where point estimates mislead staff."
+          },
+          {
+            model: "Q_Lasso / Rolling_Average_3h / Erlang_C_A_R",
+            mode: "native",
+            phi: true,
+            what: "Track B real-time waiting-room wait estimator (L1-regularized queue-state regression vs 3h rolling mean vs analytical 1917 Erlang C/A/R staffing formulas).",
+            strengths: "Q_Lasso cuts Track B wait MSE by 72.3% vs Rolling_Average_3h (5,023 vs 18,134; MAE 35.50m); Erlang A/R accurately models abandonment/re-triage saturation.",
+            weaknesses: "Requires accurate live queue length & active server counts; Erlang steady-state assumptions lag rapid diurnal arrival shifts.",
+            bestFor: "Live waiting-room wait-time boards and hourly nurse/physician shift staffing."
+          }
+        ]
+      }
+    ];
+
     const tooltip = document.getElementById("tooltip");
     let sortKey = "auroc";
     let sortAsc = false;
@@ -1286,6 +1666,60 @@
         </div>`).join("");
     }
 
+    function populateModelGuideFilter() {
+      const sel = document.getElementById("guide-paradigm");
+      MODEL_GUIDE_SECTIONS.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.paradigm;
+        opt.textContent = s.paradigm;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderModelGuide() {
+      const pf = document.getElementById("guide-paradigm").value;
+      const q = document.getElementById("guide-search").value.trim().toLowerCase();
+      let visibleCount = 0;
+      const html = MODEL_GUIDE_SECTIONS.filter(sec => pf === "ALL" || sec.paradigm === pf).map(sec => {
+        const rows = sec.rows.filter(r => {
+          if (!q) return true;
+          return `${sec.paradigm} ${r.model} ${r.mode} ${r.what} ${r.strengths} ${r.weaknesses} ${r.bestFor}`.toLowerCase().includes(q);
+        });
+        if (!rows.length) return "";
+        visibleCount += rows.length;
+        return `
+          <div class="surface-muted">
+            <h3>${sec.paradigm}</h3>
+            <p class="xs muted-text" style="margin-bottom:8px;">${sec.desc}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Model &amp; Runtime</th><th>What It Is</th><th>Strengths</th><th>Weaknesses &amp; Limitations</th><th>Best Use Case</th></tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr>
+                      <td style="min-width:190px;font-family:inherit;">
+                        <div style="font-weight:700;">${r.model}</div>
+                        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                          ${modeBadge(r.mode)}
+                          <span class="badge ${r.phi ? 'b-native' : 'b-api'}">${r.phi ? 'PHI-Safe' : 'Cloud API'}</span>
+                        </div>
+                      </td>
+                      <td style="font-family:inherit;min-width:210px;">${r.what}</td>
+                      <td style="font-family:inherit;min-width:210px;color:var(--foreground);">${r.strengths}</td>
+                      <td style="font-family:inherit;min-width:210px;">${r.weaknesses}</td>
+                      <td style="font-family:inherit;min-width:165px;"><strong>${r.bestFor}</strong></td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join("");
+      document.getElementById("guide-count").textContent = visibleCount;
+      document.getElementById("model-guide-content").innerHTML = html || `<div class="surface-muted xs muted-text">No models match the current filter.</div>`;
+    }
+
     document.querySelectorAll("#leaderboard-table th[data-sort]").forEach(th => {
       th.addEventListener("click", () => {
         const k = th.dataset.sort;
@@ -1301,6 +1735,10 @@
     });
     ["fairness-model","fairness-axis"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderFairnessTable);
+    });
+    ["guide-paradigm","guide-search"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderModelGuide);
+      document.getElementById(id).addEventListener("change", renderModelGuide);
     });
 
     function renderWave1Table() {
@@ -1319,6 +1757,7 @@
     }
 
     populateParadigms();
+    populateModelGuideFilter();
     renderErlangChart();
     renderLeaderboard();
     renderSys1Tab();
@@ -1326,6 +1765,7 @@
     renderFairnessTable();
     renderWave1Table();
     renderAppendix();
+    renderModelGuide();
   </script>
 </body>
 </html>
