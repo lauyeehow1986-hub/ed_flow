@@ -445,11 +445,27 @@ class DecisionModelAdapter:
             client_kwargs["transport"] = self.transport
         elif self.base_url.lower().startswith(("http://localhost", "http://127.0.0.1")):
             client_kwargs["trust_env"] = False
+        max_attempts = 4 if self.transport is None else 1
+        data: dict[str, Any] = {}
+        server_timing = ""
         with httpx.Client(**client_kwargs) as client:
-            resp = client.post(self.base_url, headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            data["_server_timing"] = resp.headers.get("server-timing", "")
+            for attempt in range(max_attempts):
+                try:
+                    resp = client.post(self.base_url, headers=headers, json=payload)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    server_timing = resp.headers.get("server-timing", "")
+                    break
+                except httpx.HTTPStatusError as exc:
+                    status = exc.response.status_code if exc.response is not None else 0
+                    if attempt == max_attempts - 1 or (status != 429 and status < 500):
+                        raise
+                    time.sleep(1.5 * (attempt + 1))
+                except (httpx.TimeoutException, httpx.TransportError):
+                    if attempt == max_attempts - 1:
+                        raise
+                    time.sleep(1.5 * (attempt + 1))
+        data["_server_timing"] = server_timing
         return normalize_decision_response(data, questions), (time.perf_counter() - t0) * 1000.0
 
     def _load_local_hf_bundle(self) -> dict[str, Any]:

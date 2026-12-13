@@ -1,0 +1,5 @@
+cohort,n_visits,model,mode,auroc,pr_auc,brier,ece_15bin,aa_decision_score,prob_std,prob_unique,all_pass_visit_acc,mae_los_min,rmse_los_min,native_interval_coverage_all,native_interval_coverage_surge_d10,native_interval_mean_width_min,abstain_rate,mean_latency_ms,p95_latency_ms
+Tier1A_Pooled_NHAMCS_63k,200,Liquid_d1_3_Ultra,live_api,0.662,0.536,0.2225,0.0714,71.63,0.1107,107,0.32,236.63,524.2,0.65,0.6875,375.98,0.02,342.8,359.1
+CDC_NHAMCS_2022,200,Liquid_d1_3_Ultra,live_api,0.6501,0.5731,0.2308,0.0585,68.96,0.1063,115,0.31,157.85,275.39,0.75,0.85,381.9,0.045,345.2,358.3
+MIMIC_IV_ED_Demo_v2.2,41,Liquid_d1_3_Ultra,live_api,0.4556,0.886,0.2383,0.3466,68.57,0.098,36,0.2439,205.63,309.03,0.7317,1.0,455.12,0.0732,345.1,381.3
+Tier1B_Isfahan_143k,200,Liquid_d1_3_Ultra,live_api,0.6284,0.6084,0.3233,0.2915,59.33,0.0653,184,,,,,,,0.795,348.8,374.7
