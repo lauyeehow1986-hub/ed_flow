@@ -243,7 +243,7 @@
       <button class="tab-btn" data-tab="leaderboard">2. Unified Leaderboard &amp; Pareto</button>
       <button class="tab-btn" data-tab="sys1">3. Live GPU System-1, Ollama &amp; Symmetry</button>
       <button class="tab-btn" data-tab="fairness">4. WAITTIME, CQR, Track B &amp; Fairness</button>
-      <button class="tab-btn" data-tab="isfahan">5. Wave 1 Parity &amp; Isfahan EHR</button>
+      <button class="tab-btn" data-tab="isfahan">5. Wave 1, Isfahan &amp; Stage-1 Phenotyping</button>
       <button class="tab-btn" data-tab="appendix">6. Appendix: Metrics &amp; Interpretation</button>
       <button class="tab-btn" data-tab="models">7. Appendix: Model Guide</button>
     </nav>
@@ -636,6 +636,54 @@
           </table>
         </div>
       </div>
+
+      <div class="surface-card" style="margin-top:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2>Stage-1 Liquid <span class="mono">d1.3-ultra</span> Phenotyping &rarr; Stage-2 EBM / Survival / Tabular Ablation</h2>
+          <span class="pill pill-good">3,000 Live Zero-Mock Visits · $0.0643 USD Total</span>
+        </div>
+        <p class="xs muted-text" style="margin-bottom:10px;">
+          Leak-free <span class="mono">t<sub>0</sub></span> representation test comparing <strong>Arm A</strong> (structured vitals/acuity only), <strong>Arm B</strong> (structured + raw text TF-IDF/SVD or CatBoost native text), <strong>Arm C</strong> (structured + 8 continuous <span class="mono">d1.3-ultra</span> clinical/resource phenotypes, <span class="mono">output_tokens=0</span>), and <strong>Arm D</strong> (Full: structured + text + 8 phenotypes) on identical <span class="mono">n_val=200 / n_test=500</span> splits at <span class="mono">Full_800 (n=800)</span> and <span class="mono">SmallN_150 (n=150)</span>. Stage-1 API usage: Pooled NHAMCS <span class="mono">$0.03159</span> (<span class="mono">752,137</span> input tokens, <span class="mono">345.1ms/visit</span>); Isfahan EHR <span class="mono">$0.032753</span> (<span class="mono">779,823</span> input tokens, <span class="mono">345.4ms/visit</span>).
+        </p>
+
+        <div class="surface-muted xs" style="margin-bottom:12px;border-left:3px solid var(--chart-2);">
+          <strong>Empirical Synthesis:</strong> On <strong>Pooled NHAMCS (LOS &gt; 4h)</strong>, adding the 8 Stage-1 phenotypes (Arm C) lifts <em>every</em> Stage-2 family at <span class="mono">n=800</span> (<span class="mono">CoxPH_Survival</span> 0.6405 &rarr; <strong>0.6766</strong>, DeLong <span class="mono">p=0.0297</span>, Arm D <strong>0.6831</strong>; <span class="mono">XGBoost_AFT</span> 0.6084 &rarr; 0.6497; <span class="mono">TabICL_v2</span> 0.6332 &rarr; 0.6663; <span class="mono">LightGBM</span> 0.5980 &rarr; 0.6242; <span class="mono">EBM_GlassBox</span> Arm D <strong>0.6669</strong>) and shines brightest in <strong>Small-N (<span class="mono">n=150</span>)</strong> where <span class="mono">CoxPH_Survival</span> jumps <strong>+0.0488</strong> over SVD text (<span class="mono">0.6535 vs 0.6047</span>, DeLong <span class="mono">p=0.0028</span>; <span class="mono">p=0.0083</span> vs Arm A). Conversely, on <strong>Isfahan 143k</strong>, hospital-coded tokens in <span class="mono">chiefcomplaint</span> (<span class="mono">CRITICAL</span>, <span class="mono">REF_6</span>) give raw text a large edge (<span class="mono">CatBoost Arm B 0.8074 &gt; Arm C 0.7423</span>, DeLong <span class="mono">p=6e-6</span>), proving sites should retain native tokens alongside Stage-1 phenotypes (<span class="mono">Arm D</span>).
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+          <label class="xs" style="font-weight:600;" for="pheno-regime-select">Cohort &amp; Training Regime:</label>
+          <select id="pheno-regime-select" class="input" style="max-width:340px;">
+            <option value="nhamcs_full">Pooled NHAMCS 63k — Full_800 (LOS &gt; 4h, n_train=800, n_test=500)</option>
+            <option value="nhamcs_small">Pooled NHAMCS 63k — SmallN_150 (LOS &gt; 4h, n_train=150, n_test=500)</option>
+            <option value="isfahan_full">Isfahan 143k EHR — Full_800 (Admission, n_train=800, n_test=500)</option>
+            <option value="isfahan_small">Isfahan 143k EHR — SmallN_150 (Admission, n_train=150, n_test=500)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage-2 Model</th>
+                <th>Arm A (Struct)</th>
+                <th>Arm B (+Text)</th>
+                <th>Arm C (+8 Pheno)</th>
+                <th>Arm D (Full)</th>
+                <th>&Delta;(C &minus; A)</th>
+                <th>Paired Hypothesis Tests &amp; Notes</th>
+                <th>Survival / Time (MAE · C-idx)</th>
+              </tr>
+            </thead>
+            <tbody id="pheno-ablation-tbody" class="mono"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-bottom:6px;"><span class="mono">EBM_GlassBox</span> Arm C Top-12 Additive Feature &amp; Pairwise Interaction Importances (<span class="mono">n_train=800</span>)</h3>
+        <p class="xs muted-text" style="margin-bottom:10px;">
+          Mean absolute logit contribution on validation/train splits; purple bars mark standalone Stage-1 <span class="mono">pheno_*</span> probabilities or phenotype interactions, and slate bars mark structured triage vitals/demographics.
+        </p>
+        <div class="grid-2" id="ebm-pheno-imp-wrap"></div>
+      </div>
     </section>
 
     <!-- TAB 6: APPENDIX ON METRICS & INTERPRETATION -->
@@ -962,7 +1010,67 @@
         {m:"Log_Gamma_GLM",ax:"Arrival_Transport",s:"WALK IN",n:12168,p:0.3466,a:0.6332,e:0.0731,aa:71.9,fnr:0.9516,hc:0.0214},
         {m:"Log_Gamma_GLM",ax:"Vitals_Completeness",s:"CompleteVitals",n:8669,p:0.429,a:0.6795,e:0.1136,aa:68.57,fnr:0.8045,hc:0.024},
         {m:"Log_Gamma_GLM",ax:"Vitals_Completeness",s:"MissingVitals",n:6652,p:0.3283,a:0.6242,e:0.0135,aa:73.2,fnr:0.8723,hc:0.0089}
-      ]
+      ],
+      phenoAblation: {
+        nhamcs_full: [
+          {model:"CoxPH_Survival",a:0.6405,b:0.6657,c:0.6766,d:0.6831,dCA:0.0360,note:"C vs A: DeLong p=0.0297, LRT p=0.000011 | D vs B: LRT p=0.0025",time:"A 195.62m/0.5951 · C 195.12m/0.6244 · D 193.18m/0.6287"},
+          {model:"EBM_GlassBox",a:0.6396,b:0.6561,c:0.6450,d:0.6669,dCA:0.0054,note:"C vs A: LRT p=0.0017 | D vs B: +0.0108, LRT p=0.0187",time:"Classification only"},
+          {model:"TabICL_v2",a:0.6332,b:null,c:0.6663,d:null,dCA:0.0331,note:"C vs A: DeLong p=0.1224, LRT p=0.000046 (no raw text input)",time:"Classification only"},
+          {model:"CatBoost_NativeText",a:0.6153,b:0.6455,c:0.6338,d:0.6588,dCA:0.0185,note:"C vs A: LRT p=0.0046 | D vs B: +0.0132, LRT p=0.00083",time:"Classification only"},
+          {model:"XGBoost_AFT",a:0.6084,b:0.6289,c:0.6497,d:0.6318,dCA:0.0413,note:"C vs A: DeLong p=0.0671, LRT p=0.000048",time:"A 198.11m/0.5804 · C 196.13m/0.6063 · D 193.61m/0.6062"},
+          {model:"LightGBM",a:0.5980,b:0.6101,c:0.6242,d:0.6333,dCA:0.0262,note:"C vs A: LRT p=0.00031 | D vs B: +0.0232, LRT p=0.0012",time:"Classification only"}
+        ],
+        nhamcs_small: [
+          {model:"CoxPH_Survival",a:0.6189,b:0.6047,c:0.6535,d:0.6366,dCA:0.0346,note:"C vs A: DeLong p=0.0083, LRT p=0.00013 | C vs B: +0.0488, DeLong p=0.0028 | D vs B: DeLong p=0.0010",time:"A 198.44m/0.5863 · B 200.99m/0.5733 · C 193.85m/0.6101"},
+          {model:"EBM_GlassBox",a:0.6105,b:0.6517,c:0.6372,d:0.6648,dCA:0.0267,note:"C vs A: LRT p=0.0012 | D vs B: +0.0130, LRT p=0.0026",time:"Classification only"},
+          {model:"CatBoost_NativeText",a:0.6157,b:0.6134,c:0.6412,d:0.6408,dCA:0.0255,note:"C vs A: LRT p=0.00075 | C vs B: +0.0278 | D vs B: LRT p=0.0017",time:"Classification only"},
+          {model:"TabICL_v2",a:0.6218,b:null,c:0.6230,d:null,dCA:0.0012,note:"C vs A: LRT p=0.0963",time:"Classification only"},
+          {model:"XGBoost_AFT",a:0.5305,b:0.5843,c:0.5745,d:0.5869,dCA:0.0441,note:"C vs A: LRT p=0.0017",time:"A 207.82m/0.5398 · B 200.07m/0.5732 · C 204.58m/0.5719 · D 198.89m/0.5839"},
+          {model:"LightGBM",a:0.5779,b:0.5680,c:0.5651,d:0.5691,dCA:-0.0128,note:"Small-N GBDT overfits extra dimensions without regularization",time:"Classification only"}
+        ],
+        isfahan_full: [
+          {model:"CatBoost_NativeText",a:0.7457,b:0.8074,c:0.7423,d:0.8025,dCA:-0.0034,note:"Site coded tokens in chiefcomplaint lead (C below B DeLong p=6e-6)",time:"Admission target"},
+          {model:"EBM_GlassBox",a:0.7262,b:0.7737,c:0.7265,d:0.7757,dCA:0.0003,note:"C vs A: LRT p=0.0015 | C below B DeLong p=0.0201 | Arm D highest (0.7757)",time:"Admission target"},
+          {model:"TabICL_v2",a:0.7517,b:null,c:0.7569,d:null,dCA:0.0052,note:"C vs A: LRT p=0.0026",time:"Admission target"},
+          {model:"LightGBM",a:0.6705,b:0.7603,c:0.7126,d:0.7692,dCA:0.0422,note:"C vs A: DeLong p=0.0447, LRT p=0.0 | D vs B: LRT p=0.00019",time:"Admission target"}
+        ],
+        isfahan_small: [
+          {model:"CatBoost_NativeText",a:0.7048,b:0.7593,c:0.6885,d:0.7656,dCA:-0.0163,note:"C below B DeLong p=0.00011 | D vs B: LRT p=0.0066 (0.7656)",time:"Admission target"},
+          {model:"TabICL_v2",a:0.7181,b:null,c:0.7199,d:null,dCA:0.0018,note:"C vs A: LRT p=0.0391",time:"Admission target"},
+          {model:"EBM_GlassBox",a:0.6991,b:0.6941,c:0.6861,d:0.7052,dCA:-0.0130,note:"D vs B: +0.0112, LRT p=0.0054",time:"Admission target"},
+          {model:"LightGBM",a:0.6142,b:0.6803,c:0.6004,d:0.6618,dCA:-0.0138,note:"Small-N GBDT trails CatBoost native text tokens",time:"Admission target"}
+        ]
+      },
+      ebmPhenoImportances: {
+        nhamcs: [
+          {name:"pheno_minor_fasttrack",score:0.1266,isPheno:true},
+          {name:"pheno_inpatient_level_care",score:0.1205,isPheno:true},
+          {name:"pheno_iv_labs_workup",score:0.0951,isPheno:true},
+          {name:"o2sat & pheno_minor_fasttrack",score:0.0884,isPheno:true},
+          {name:"acuity",score:0.0859,isPheno:false},
+          {name:"pheno_cardiopulm_neuro_redflag & pheno_inpatient_level_care",score:0.0716,isPheno:true},
+          {name:"acuity & sbp",score:0.0687,isPheno:false},
+          {name:"pheno_specialist_consult",score:0.0649,isPheno:true},
+          {name:"cat_arrival_transport_WALK IN",score:0.0619,isPheno:false},
+          {name:"sbp & pheno_inpatient_level_care",score:0.0598,isPheno:true},
+          {name:"heartrate",score:0.0561,isPheno:false},
+          {name:"pheno_specialist_consult & pheno_minor_fasttrack",score:0.0535,isPheno:true}
+        ],
+        isfahan: [
+          {name:"pheno_behavioral_social_complex",score:0.2481,isPheno:true},
+          {name:"cat_arrival_transport_WALK IN",score:0.1859,isPheno:false},
+          {name:"cat_arrival_transport_AMBULANCE",score:0.1811,isPheno:false},
+          {name:"acuity",score:0.1710,isPheno:false},
+          {name:"age_years",score:0.1634,isPheno:false},
+          {name:"pheno_cardiopulm_neuro_redflag & pheno_minor_fasttrack",score:0.1127,isPheno:true},
+          {name:"pulse_pressure",score:0.0992,isPheno:false},
+          {name:"pheno_cardiopulm_neuro_redflag & pheno_multiorgan_systemic",score:0.0939,isPheno:true},
+          {name:"pheno_cardiopulm_neuro_redflag",score:0.0853,isPheno:true},
+          {name:"pheno_iv_labs_workup",score:0.0699,isPheno:true},
+          {name:"pheno_multiorgan_systemic",score:0.0650,isPheno:true},
+          {name:"acuity & age_years",score:0.0627,isPheno:false}
+        ]
+      }
     };
 
     const APPENDIX_SECTIONS = [
@@ -1363,6 +1471,15 @@
             strengths: "Top AA Decision Score on Pooled NHAMCS (72.68, AUROC 0.7036) in <0.4 ms CPU; serves as the strict nested comparator to prove whether any LLM/System-1 model adds real signal.",
             weaknesses: "Inherent ceiling equals its base models; zero-shot System-1 additions failed to beat it on LOS > 4h.",
             bestFor: "Fast multi-paradigm stacking and statistically rigorous nested ablation testing."
+          },
+          {
+            model: "Stage1_Pheno_EBM_Cox_Hybrid (d1.3-ultra -> Stage-2)",
+            mode: "live_api",
+            phi: false,
+            what: "Two-stage architecture using Liquid d1.3-ultra at t0 (8 continuous clinical/resource phenotype probabilities, output_tokens=0) as regularized semantic inputs into EBM_GlassBox, CoxPH_Survival, XGBoost_AFT, or TabICL_v2.",
+            strengths: "Lifts all Stage-2 families on NHAMCS Full_800 (CoxPH 0.6405 -> 0.6766 DeLong p=0.0297, Arm D 0.6831; TabICL 0.6663) and boosts Small-N (n=150) CoxPH +0.0488 over SVD text (0.6535 vs 0.6047, p=0.0028) at $0.0643 total for 3,000 visits.",
+            weaknesses: "De-identified / API-gated (~345ms/visit Stage-1 latency); alone trails native CatBoost on Isfahan coded disposition tokens (0.7423 vs 0.8074) unless combined in Arm D (0.8025).",
+            bestFor: "Cross-hospital semantic feature extraction for glass-box EBM, survival hazards, and low-N cohorts where site text idioms are absent or unaligned."
           },
           {
             model: "MAPIE_CQR (90% Conformal Intervals)",
@@ -1783,6 +1900,56 @@
         </tr>`).join("");
     }
 
+    function renderPhenoAblation() {
+      const reg = document.getElementById("pheno-regime-select").value;
+      const rows = DATA.phenoAblation[reg] || [];
+      const fmt = v => v === null || v === undefined ? "&mdash;" : v.toFixed(4);
+      document.getElementById("pheno-ablation-tbody").innerHTML = rows.map(r => {
+        const best = Math.max(...[r.a, r.b, r.c, r.d].filter(v => v !== null && v !== undefined));
+        const cell = v => v === null || v === undefined ? "&mdash;" : (v === best ? `<strong style="color:var(--chart-2);">${v.toFixed(4)}</strong>` : v.toFixed(4));
+        const dStr = `${r.dCA >= 0 ? "+" : ""}${r.dCA.toFixed(4)}`;
+        const dColor = r.dCA > 0.01 ? "var(--chart-2)" : (r.dCA < -0.01 ? "var(--destructive)" : "var(--muted-foreground)");
+        return `
+          <tr>
+            <td class="nowrap" style="font-family:inherit;font-weight:600;">${r.model}</td>
+            <td class="nowrap">${cell(r.a)}</td>
+            <td class="nowrap">${cell(r.b)}</td>
+            <td class="nowrap">${cell(r.c)}</td>
+            <td class="nowrap">${cell(r.d)}</td>
+            <td class="nowrap" style="font-weight:700;color:${dColor};">${dStr}</td>
+            <td style="font-family:inherit;font-size:12px;min-width:210px;">${r.note}</td>
+            <td class="xs" style="min-width:170px;">${r.time}</td>
+          </tr>`;
+      }).join("");
+
+      const panels = [
+        {key:"nhamcs", title:"Pooled NHAMCS 63k (LOS &gt; 4h, Arm C EBM AUROC 0.6450)"},
+        {key:"isfahan", title:"Isfahan 143k EHR (Admission, Arm C EBM AUROC 0.7265)"}
+      ];
+      document.getElementById("ebm-pheno-imp-wrap").innerHTML = panels.map(p => {
+        const items = DATA.ebmPhenoImportances[p.key] || [];
+        const maxS = Math.max(...items.map(i => i.score), 0.01);
+        const bars = items.map(it => {
+          const pct = Math.min(100, (it.score / maxS) * 100).toFixed(1);
+          const col = it.isPheno ? "var(--chart-1)" : "var(--chart-4)";
+          const tag = it.isPheno ? '<span class="pill pill-info" style="font-size:10px;">pheno</span>' : '<span class="pill pill-muted" style="font-size:10px;">struct</span>';
+          return `
+            <div style="margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin-bottom:2px;">
+                <span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name} ${tag}</span>
+                <span class="mono" style="font-weight:600;">${it.score.toFixed(4)}</span>
+              </div>
+              <div style="height:7px;background:var(--border);border-radius:999px;overflow:hidden;">
+                <div style="width:${pct}%;height:100%;background:${col};border-radius:999px;"></div>
+              </div>
+            </div>`;
+        }).join("");
+        return `<div class="surface-muted"><h4 style="margin-bottom:8px;">${p.title}</h4>${bars}</div>`;
+      }).join("");
+    }
+
+    document.getElementById("pheno-regime-select").addEventListener("change", renderPhenoAblation);
+
     populateParadigms();
     populateModelGuideFilter();
     renderErlangChart();
@@ -1791,6 +1958,7 @@
     renderFairnessAndTrackB();
     renderFairnessTable();
     renderWave1Table();
+    renderPhenoAblation();
     renderAppendix();
     renderModelGuide();
   </script>

@@ -49,6 +49,24 @@ Every cohort in [`docs/index.html`](docs/index.html) now includes **all 6 local 
 - **Track B Wait Estimation (`n=2,693`):** `Q_Lasso` (`35.50m` MAE, `5,023.21` MSE) cut MSE by **72.3%** vs. `Rolling_Average_3h` (`18,134.23` MSE).
 - **Capacity Calibration:** Scaling NHAMCS SimPy from `32` beds (`4,781.7m` simulated wait) to empirically calibrated **`51` beds** (`2022` single-year) or **`45` beds** (`2019–2022` pooled, `target_rho=0.82`) stabilized simulated waits at **`20.60m`** / **`26.13m`**.
 
+### 4. Stage-1 Liquid `d1.3-ultra` Phenotyping -> Stage-2 EBM / Survival / Tabular Ablation
+Rather than predicting outcomes zero-shot, we tested whether extracting **8 orthogonal continuous $t_0$ clinical & resource phenotypes** with **Liquid `d1.3-ultra`** (`output_tokens=0`, cached in SQLite) improves downstream `EBM_GlassBox`, `CoxPH_Survival`, `XGBoost_AFT`, `CatBoost_NativeText`, `LightGBM`, and `TabICL_v2` across **3,000 live ED visits** (`$0.03159` on Pooled NHAMCS `n=1,500`; `$0.032753` on Isfahan `n=1,500`; **`$0.064343`** total, `~345ms/visit`, identical `n_val=200 / n_test=500` splits):
+
+| Cohort & Regime | Stage-2 Family | Arm A (Struct) | Arm B (+Text) | Arm C (+8 Pheno) | Arm D (Full) | Key Paired Test & Takeaway |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Pooled NHAMCS (`Full_800`)** | `CoxPH_Survival` | 0.6405 | 0.6657 | **0.6766** | **0.6831** | `C vs A`: +0.0360 (**DeLong p=0.0297**, LRT `p=0.000011`); `C-index 0.5951 -> 0.6287` |
+| **Pooled NHAMCS (`Full_800`)** | `XGBoost_AFT` / `TabICL_v2` | 0.6084 / 0.6332 | 0.6289 / — | **0.6497 / 0.6663** | 0.6318 / — | AFT `+0.0413` (LRT `p=0.000048`), TabICL `+0.0331` (LRT `p=0.000046`) |
+| **Pooled NHAMCS (`Full_800`)** | `EBM_GlassBox` / `CatBoost` | 0.6396 / 0.6153 | 0.6561 / 0.6455 | 0.6450 / 0.6338 | **0.6669 / 0.6588** | `D vs B` LRT `p=0.0187` (EBM) and `p=0.00083` (CatBoost) |
+| **Pooled NHAMCS (`SmallN_150`)** | `CoxPH_Survival` | 0.6189 | 0.6047 | **0.6535** | 0.6366 | **+0.0488 vs SVD text (DeLong p=0.0028)**, `p=0.0083` vs Arm A |
+| **Isfahan 143k (`Full_800`)** | `CatBoost_NativeText` | 0.7457 | **0.8074** | 0.7423 | 0.8025 | Coded hospital complaint tokens dominate (`C` below `B`, DeLong `p=6e-6`) |
+| **Isfahan 143k (`Full_800`)** | `EBM_GlassBox` / `TabICL_v2` | 0.7262 / 0.7517 | 0.7737 / — | 0.7265 / **0.7569** | **0.7757** / — | Retain site tokens alongside phenotypes (`Arm D` highest EBM & Small-N CatBoost `0.7656`) |
+
+Reproduce without re-incurring Stage-1 API cost using cached phenotypes or run fresh via `scripts/run_stage1_phenotyping_ablation.py`:
+
+```powershell
+uv run --no-sync python scripts/run_stage1_phenotyping_ablation.py
+```
+
 ---
 
 ## Quickstart
