@@ -683,6 +683,30 @@
           Mean absolute logit contribution on validation/train splits; purple bars mark standalone Stage-1 <span class="mono">pheno_*</span> probabilities or phenotype interactions, and slate bars mark structured triage vitals/demographics.
         </p>
         <div class="grid-2" id="ebm-pheno-imp-wrap"></div>
+
+        <h3 style="margin:16px 0 6px;">Calibration Head-to-Head: Phenotype + CoxPH vs <span class="mono">TabPFN v4 API</span> (Platt-calibrated, val-only fit)</h3>
+        <p class="xs muted-text" style="margin-bottom:10px;">
+          Identical leak-free splits (<span class="mono">n_train=800, n_val=200, n_test=500</span>), same features (Arm A structured; Arm C + 8 Stage-1 phenotypes). TabPFN v4 API is the cloud <span class="mono">v4_default</span> checkpoint run on de-identified public cohorts only. Lower Brier and 15-bin ECE are better. With <span class="mono">n_test=500</span>, ECE gaps of ~0.01 are within noise.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cohort &amp; Regime</th><th>Model</th><th>Inputs</th><th>AUROC</th><th>Brier</th><th>15-bin ECE</th></tr></thead>
+            <tbody class="mono">
+              <tr><td>Pooled NHAMCS, n=800</td><td>TabPFN4_API</td><td>Arm A</td><td>0.6472</td><td>0.2251</td><td>0.0666</td></tr>
+              <tr><td>Pooled NHAMCS, n=800</td><td>TabPFN4_API</td><td>Arm C (+8 pheno)</td><td>0.6657</td><td>0.2206</td><td>0.0721</td></tr>
+              <tr><td>Pooled NHAMCS, n=800</td><td>CoxPH_Survival</td><td>Arm A</td><td>0.6405</td><td>0.2251</td><td>0.0586</td></tr>
+              <tr><td>Pooled NHAMCS, n=800</td><td>CoxPH_Survival</td><td>Arm C (+8 pheno)</td><td>0.6766</td><td>0.2188</td><td>0.0682</td></tr>
+              <tr><td>Pooled NHAMCS, n=800</td><td>CoxPH_Survival</td><td>Arm D (Full)</td><td>0.6831</td><td>0.2178</td><td>0.0939</td></tr>
+              <tr><td>Pooled NHAMCS, n=150</td><td>TabPFN4_API</td><td>Arm A / Arm C</td><td>0.6396 / 0.6651</td><td>0.2261 / 0.2254</td><td>0.0802 / 0.0838</td></tr>
+              <tr><td>Isfahan 143k, n=800</td><td>TabPFN4_API</td><td>Arm A / Arm C</td><td>0.7587 / 0.7612</td><td>0.2000 / 0.1989</td><td>0.0527 / 0.0615</td></tr>
+              <tr><td>Isfahan 143k, n=150</td><td>TabPFN4_API</td><td>Arm A / Arm C</td><td>0.7146 / 0.7221</td><td>0.2147 / 0.2123</td><td>0.0560 / 0.0505</td></tr>
+              <tr><td>Pooled NHAMCS, ~32k rows (full-data reference)</td><td>TabPFN4_API</td><td>Structured + text</td><td>0.7061</td><td>0.2094</td><td>0.0334</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="surface-muted xs" style="margin-top:8px;border-left:3px solid var(--chart-2);">
+          <strong>Takeaway:</strong> At equal training size (800 rows) calibration is about the same: CoxPH + phenotypes Brier 0.2188 / ECE 0.0682 vs TabPFN v4 API Brier 0.2206 / ECE 0.0721. TabPFN's better ECE at ~32k rows (0.0334) reflects training size, not model family. Phenotypes improve AUROC and Brier for both models but nudge ECE slightly up, so recalibrate before deployment.
+        </div>
       </div>
     </section>
 

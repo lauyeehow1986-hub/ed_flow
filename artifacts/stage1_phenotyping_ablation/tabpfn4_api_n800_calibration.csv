@@ -1,0 +1,9 @@
+cohort,regime,model,arm,auroc,pr_auc,brier,ece_15bin,aa_decision_score,mae_los_min,c_index,seconds
+Pooled_NHAMCS_63k,Full_800,TabPFN4_API,ArmA_Structured,0.6472,0.4996,0.2251,0.0666,70.35,,,8.56
+Pooled_NHAMCS_63k,Full_800,TabPFN4_API,ArmC_Struct_Phenotypes,0.6657,0.5078,0.2206,0.0721,69.87,,,13.51
+Pooled_NHAMCS_63k,SmallN_150,TabPFN4_API,ArmA_Structured,0.6396,0.4941,0.2261,0.0802,70.19,,,3.39
+Pooled_NHAMCS_63k,SmallN_150,TabPFN4_API,ArmC_Struct_Phenotypes,0.6651,0.4916,0.2254,0.0838,70.23,,,6.07
+Isfahan_143k,Full_800,TabPFN4_API,ArmA_Structured,0.7587,0.7427,0.2,0.0527,74.7,,,3.79
+Isfahan_143k,Full_800,TabPFN4_API,ArmC_Struct_Phenotypes,0.7612,0.7264,0.1989,0.0615,74.65,,,5.03
+Isfahan_143k,SmallN_150,TabPFN4_API,ArmA_Structured,0.7146,0.6776,0.2147,0.056,71.17,,,3.53
+Isfahan_143k,SmallN_150,TabPFN4_API,ArmC_Struct_Phenotypes,0.7221,0.7054,0.2123,0.0505,71.98,,,15.2

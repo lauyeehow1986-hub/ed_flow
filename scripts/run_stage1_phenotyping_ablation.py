@@ -320,6 +320,32 @@ def _build_matrices(
     }
 
 
+def _run_tabpfn4_api_arms(cohort_name, regime_label, mats, y_tr, y_va, y_te, seed) -> list[dict[str, Any]]:
+    """TabPFN v4 API (tabpfn-client v4_default) on identical Arm A / Arm C matrices, val-only Platt scaling."""
+    import time
+
+    import tabpfn_client  # type: ignore[import-untyped]
+
+    token = os.environ.get("TABPFN_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("TABPFN_TOKEN is required in environment or .env")
+    tabpfn_client.set_access_token(token)
+    rows: list[dict[str, Any]] = []
+    for arm in ("ArmA_Structured", "ArmC_Struct_Phenotypes"):
+        Xtr, Xva, Xte, _ = mats[arm]
+        t0 = time.perf_counter()
+        clf = tabpfn_client.TabPFNClassifier(model_path="v4_default", n_estimators=4, ignore_pretraining_limits=True, random_state=seed)
+        clf.fit(Xtr, y_tr)
+        p_va = clf.predict_proba(Xva)[:, 1]
+        p_te_raw = clf.predict_proba(Xte)[:, 1]
+        sec = time.perf_counter() - t0
+        p_te = _platt_calibrate(p_va, y_va, p_te_raw)
+        row = {"cohort": cohort_name, "regime": regime_label, "model": "TabPFN4_API", "arm": arm, **_score_binary(y_te, p_te), "mae_los_min": None, "c_index": None, "seconds": round(sec, 2)}
+        rows.append(row)
+        logger.info("[%s | %s | TabPFN4_API | %s] AUROC=%.4f Brier=%.4f ECE=%.4f (%.1fs)", cohort_name, regime_label, arm, row["auroc"], row["brier"], row["ece_15bin"], sec)
+    return rows
+
+
 def _run_cohort_regime(
     cohort_name: str,
     regime_label: str,
@@ -331,12 +357,16 @@ def _run_cohort_regime(
     cat_cols: list[str],
     is_los_cohort: bool,
     seed: int = 42,
+    tabpfn4_only: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     num_cols_eff = [c for c in num_cols if tr_df[c].notna().any()]
     mats = _build_matrices(tr_df, va_df, te_df, num_cols_eff, cat_cols, seed=seed)
     y_tr = tr_df[target_col].to_numpy(dtype=int)
     y_va = va_df[target_col].to_numpy(dtype=int)
     y_te = te_df[target_col].to_numpy(dtype=int)
+
+    if tabpfn4_only:
+        return _run_tabpfn4_api_arms(cohort_name, regime_label, mats, y_tr, y_va, y_te, seed), [], []
 
     rows: list[dict[str, Any]] = []
     tests: list[dict[str, Any]] = []
@@ -524,6 +554,8 @@ def main() -> None:
     parser.add_argument("--n-test", type=int, default=500)
     parser.add_argument("--max-workers", type=int, default=6)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--tabpfn4-only", action="store_true", help="Run only TabPFN v4 API on Arm A/C using cached phenotypes (no new Stage-1 cost)")
+    parser.add_argument("--cache-path", type=str, default=None, help="Phenotype SQLite cache path (default: <output-dir>/phenotype_cache.sqlite)")
     args = parser.parse_args()
 
     _load_local_dotenv()
@@ -534,7 +566,7 @@ def main() -> None:
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    cache = ThreadSafePhenotypeCache(out_dir / "phenotype_cache.sqlite")
+    cache = ThreadSafePhenotypeCache(Path(args.cache_path) if args.cache_path else out_dir / "phenotype_cache.sqlite")
 
     try:
         # ---- Cohort 1: Pooled CDC NHAMCS 2019-2022 ----
@@ -569,6 +601,20 @@ def main() -> None:
 
         all_rows, all_tests = [], []
         ebm_imp: dict[str, list[dict[str, Any]]] = {}
+
+        if args.tabpfn4_only:
+            for cohort, reg_lbl, tr_sub, va_p, te_p, tgt, nc, cc in [
+                ("Pooled_NHAMCS_63k", "Full_800", nh_tr_p, nh_va_p, nh_te_p, "exceeds_4hr", nh_num, nh_cat),
+                ("Pooled_NHAMCS_63k", "SmallN_150", nh_tr_small, nh_va_p, nh_te_p, "exceeds_4hr", nh_num, nh_cat),
+                ("Isfahan_143k", "Full_800", isf_tr_p, isf_va_p, isf_te_p, "admitted_from_ed", isf_num, isf_cat),
+                ("Isfahan_143k", "SmallN_150", isf_tr_small, isf_va_p, isf_te_p, "admitted_from_ed", isf_num, isf_cat),
+            ]:
+                r, _, _ = _run_cohort_regime(cohort, reg_lbl, tr_sub, va_p, te_p, tgt, nc, cc, False, args.seed, tabpfn4_only=True)
+                all_rows.extend(r)
+            pd.DataFrame(all_rows).to_csv(out_dir / "tabpfn4_api_n800_calibration.csv", index=False)
+            (out_dir / "tabpfn4_api_n800_calibration.json").write_text(json.dumps({"status": "ok", "model": "TabPFN4_API v4_default", "seed": args.seed, "rows": all_rows}, indent=2), encoding="utf-8")
+            logger.info("TabPFN4_API n=800/150 calibration run complete (%d rows)", len(all_rows))
+            return
 
         for reg_lbl, tr_sub in [("Full_800", nh_tr_p), ("SmallN_150", nh_tr_small)]:
             r, t, imp = _run_cohort_regime("Pooled_NHAMCS_63k", reg_lbl, tr_sub, nh_va_p, nh_te_p, "exceeds_4hr", nh_num, nh_cat, True, args.seed)

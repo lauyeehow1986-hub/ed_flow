@@ -61,6 +61,8 @@ Rather than predicting outcomes zero-shot, we tested whether extracting **8 orth
 | **Isfahan 143k (`Full_800`)** | `CatBoost_NativeText` | 0.7457 | **0.8074** | 0.7423 | 0.8025 | Coded hospital complaint tokens dominate (`C` below `B`, DeLong `p=6e-6`) |
 | **Isfahan 143k (`Full_800`)** | `EBM_GlassBox` / `TabICL_v2` | 0.7262 / 0.7517 | 0.7737 / — | 0.7265 / **0.7569** | **0.7757** / — | Retain site tokens alongside phenotypes (`Arm D` highest EBM & Small-N CatBoost `0.7656`) |
 
+**Calibration vs `TabPFN v4 API` (Pooled NHAMCS, `n_train=800`, Platt on val only):** `CoxPH_Survival` + 8 phenotypes Brier `0.2188` / 15-bin ECE `0.0682` vs `TabPFN4_API` + 8 phenotypes Brier `0.2206` / ECE `0.0721` (structured-only: CoxPH `0.2251 / 0.0586`, TabPFN `0.2251 / 0.0666`). Differences are within noise at `n_test=500`; TabPFN's ECE of `0.0334` at ~32k rows reflects training size. Run `scripts/run_stage1_phenotyping_ablation.py --tabpfn4-only` (cached phenotypes, requires `TABPFN_TOKEN`) to reproduce; outputs in `artifacts/stage1_phenotyping_ablation/tabpfn4_api_n800_calibration.{csv,json}`.
+
 Reproduce without re-incurring Stage-1 API cost using cached phenotypes or run fresh via `scripts/run_stage1_phenotyping_ablation.py`:
 
 ```powershell
